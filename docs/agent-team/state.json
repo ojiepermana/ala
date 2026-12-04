@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 1,
+  "revision": 3,
   "run_id": "af-20261204-000",
   "objective": "Finish scope 000 Stack and Architecture: scaffold from spec 0001, then check verify, test, check review (fresh model), document (GA tier).",
   "repository": "/Users/ojiepermana/Development/ojiepermana/bun",
@@ -18,11 +18,22 @@
   },
   "workflow_depth": "GA",
   "execution_mode": "sessions",
-  "decision_policy": { "default_mode": "auto", "workflow_overrides": {}, "source": "skill_default" },
+  "decision_policy": {
+    "default_mode": "auto",
+    "workflow_overrides": {},
+    "source": "skill_default"
+  },
   "capability_assessment_ref": "team.md",
   "model_resolution_ref": null,
   "agents": [
-    { "agent_id": "leader", "workflow_skill": null, "context_provenance": "inline", "status": "RUNNING", "runtime_kind": "claude_code", "model": "claude-opus-5-5 (session)" }
+    {
+      "agent_id": "leader",
+      "workflow_skill": null,
+      "context_provenance": "inline",
+      "status": "RUNNING",
+      "runtime_kind": "claude_code",
+      "model": "claude-opus-5-5 (session)"
+    }
   ],
   "tasks": [
     {
@@ -34,17 +45,113 @@
       "specification": "docs/specs/0001-stack-and-architecture/index.md",
       "acceptance_criteria": "Spec 0001 'First scaffold' and 'Commands': bun install, bun run build, bun check, bun test, bun run outside-view all exit 0 on Bun 1.4.5.",
       "dependencies": [],
-      "owned_paths": ["package.json", "bun.lock", "tsconfig.base.json", "tsconfig.json", "LICENSE", ".gitignore", "scripts/", "packages/", "docs/reviews/", "CHANGELOG.md", "test-preferences.json"],
+      "owned_paths": [
+        "package.json",
+        "bun.lock",
+        "tsconfig.base.json",
+        "tsconfig.json",
+        "LICENSE",
+        ".gitignore",
+        "scripts/",
+        "packages/",
+        "docs/reviews/",
+        "CHANGELOG.md",
+        "test-preferences.json"
+      ],
       "decision_mode": "auto",
       "decision_policy_source": "skill_default",
-      "status": "ASSIGNED",
-      "next_action": "Launch linked session scaffold-000."
+      "status": "COMPLETED",
+      "next_action": "Launch linked session scaffold-000.",
+      "verification_results": [
+        {
+          "criterion": "bun install --frozen-lockfile",
+          "status": "passed",
+          "command": "bun install --frozen-lockfile",
+          "environment": "main @167b23d, Bun 1.4.5"
+        },
+        {
+          "criterion": "bun run build",
+          "status": "passed",
+          "command": "bun run build",
+          "environment": "main @167b23d, Bun 1.4.5"
+        },
+        {
+          "criterion": "bun check",
+          "status": "passed",
+          "command": "bun check",
+          "environment": "main @167b23d, Bun 1.4.5"
+        },
+        {
+          "criterion": "bun test",
+          "status": "passed",
+          "command": "bun test",
+          "environment": "main @167b23d, Bun 1.4.5"
+        },
+        {
+          "criterion": "bun run outside-view",
+          "status": "passed",
+          "command": "bun run outside-view",
+          "environment": "main @167b23d, Bun 1.4.5"
+        }
+      ]
     }
   ],
-  "sessions": [],
+  "sessions": [
+    {
+      "session_id": "scaffold-000",
+      "native_id": "local_f5057849-5b1c-4570-89c9-00bf3d9fcf7e",
+      "native_kind": "claude_desktop_linked_session",
+      "launch_mechanism": "host_launcher",
+      "worktree": "/Users/ojiepermana/Worktrees/bun/scaffold-000-cfe6e8",
+      "branch": "claude/scaffold-000-cfe6e8",
+      "base": "034a2d8",
+      "spec": "docs/specs/0001-stack-and-architecture/index.md",
+      "owned_paths": [
+        "package.json",
+        "bun.lock",
+        "tsconfig.base.json",
+        "tsconfig.json",
+        "LICENSE",
+        ".gitignore",
+        "scripts/",
+        "packages/",
+        "docs/reviews/",
+        "CHANGELOG.md",
+        "test-preferences.json"
+      ],
+      "model": {
+        "accepted": "claude-opus-5-5",
+        "effort": "medium",
+        "via": "host session metadata",
+        "note": "effort inherited medium; develop recommends high (advisory mismatch)"
+      },
+      "permission_mode": "acceptEdits",
+      "linked_parent": "local_330d4d7e-9690-438e-a5f3-5bb02117e8d0",
+      "status": "INTEGRATED",
+      "head": "fac11e6",
+      "merge_commit": "167b23d",
+      "stages": {
+        "develop": "ran through its skill",
+        "check verify": "ran through its skill (PASS)",
+        "test": "ran through its skill (17 pass)",
+        "check review": "ran through its skill (Sonnet 5.5, fresh, approve with nits; weaker than author)",
+        "document": "ran through its skill (changelog)"
+      },
+      "review_fixes": "minor/nit fixes accepted on Leader rechecks, not re-reviewed"
+    }
+  ],
   "decisions": [
-    { "id": "D1", "workflow": "agent-flow", "topic": "execution mode", "recommendation": "sessions", "choice": "sessions (Linked Sessions, 1 session)", "reason": "Claude Code default; single tightly coupled scaffold target, so one session.", "mode": "ask", "source": "user intake confirmation 2026-12-04" }
+    {
+      "id": "D1",
+      "workflow": "agent-flow",
+      "topic": "execution mode",
+      "recommendation": "sessions",
+      "choice": "sessions (Linked Sessions, 1 session)",
+      "reason": "Claude Code default; single tightly coupled scaffold target, so one session.",
+      "mode": "ask",
+      "source": "user intake confirmation 2026-12-04"
+    }
   ],
   "outstanding": [],
-  "updated_at": "2026-12-04T00:00:00+07:00"
+  "updated_at": "2026-12-05T06:10:00+07:00"
 }
