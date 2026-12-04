@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M1
 
-Use Web `Request` and `Response` as the public HTTP abstraction. Keep the engine behind a contract; Ala supplies routing, validated data and request context, not a second set of HTTP objects.
+Use Web `Request` and `Response` as the public HTTP abstraction, with native `Bun.serve` as the default zero dependency engine and Elysia supported as a replaceable adapter. Ala supplies routing, validated data, and request context, not a second set of HTTP objects.
 
-**Done when:** `await app.fetch(request)` returns a standard `Response` without a listening port. The Elysia adapter and a minimal `Bun.serve` adapter pass the same contract tests, including a streamed response and request cancellation. Correlation IDs reach the logs, and the core imports neither engine.
+**Done when:** `await app.fetch(request)` returns a standard `Response` without a listening port. Native `Bun.serve` runs by default with zero external framework dependencies, and the Elysia adapter passes the exact same contract suite, including streamed responses, Server Sent Events (`text/event-stream`), and request cancellation. Correlation IDs reach the logs, and the core imports no external HTTP framework.
 
 - [ ] Design it (spec): `/architect HTTP Kernel and Engine Adapter`
 

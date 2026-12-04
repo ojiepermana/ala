@@ -4,7 +4,7 @@
 
 The thinnest real thread through every layer, run from the reference app: one command boots the app, loads config, registers one provider and one module, resolves a service from the container, and serves one validated route through the HTTP engine adapter. Nothing is faked. It leans on the decisions from 000 and 002, and every later scope thickens one segment of it.
 
-**Done when:** one command boots the reference app; a plain function validates input, calls an injected service and returns JSON through the real HTTP adapter. Bad input returns a consistent error, a stop signal shuts down cleanly, and an HTTP test proves the path. Do not require a database or generated client to complete this scope.
+**Done when:** one command boots the reference app; a plain function validates input, calls a service, and returns JSON through the default native `Bun.serve` HTTP engine. Bad input returns a consistent error, a stop signal shuts down cleanly, and a portless `app.fetch` HTTP test proves the path. Do not require a database, an external HTTP framework, or a generated client to complete this scope.
 
 Next, run the [employee proof in the scope index](./index.md#what-to-prove-first) before building out the subsystems. This is where persistence, a scaffold and a test without a port first meet.
 

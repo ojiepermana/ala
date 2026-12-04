@@ -4,7 +4,7 @@
 
 Stateless sign in for APIs: signed access tokens with refresh, and API tokens that a user can create and revoke.
 
-**Done when:** sign in returns an access token and a refresh token; expired or tampered tokens are rejected, and refresh rotates the pair and invalidates the old refresh token. An API token can be issued, limited, used and revoked. The token guard works on a standard `Request` without requiring session middleware; concurrent bearer requests keep separate identities.
+**Done when:** sign in supports both Sanctum style revocable hashed personal API tokens (hashed with Web Crypto or `Bun.CryptoHasher`) for simple bearer clients and signed access tokens with rotating refresh tokens where stateless verification is needed. Expired or tampered tokens are rejected, and refresh invalidates the old refresh token. An API token can be issued with abilities, limited, used, and revoked. The token guard works on a standard `Request` without requiring session middleware; concurrent bearer requests keep separate identities.
 
 - [ ] Design it (spec): `/architect Token Authentication`
 

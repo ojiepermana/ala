@@ -4,7 +4,7 @@
 
 Keep computed values for a while behind one contract, in memory for one process or in a shared store for many.
 
-**Done when:** the memory and Redis stores pass the shared get, set, delete, expiry and invalidation tests. Stores declare support for tags and atomic operations; an unsupported operation reports that limit rather than silently doing less. Choosing the memory store needs no Redis client or connection.
+**Done when:** memory, SQL (`Bun.SQL`), and Redis (built on native `Bun.redis` without external npm Redis clients where Bun's primitive suffices) pass the shared get, set, delete, expiry, and invalidation tests. Stores declare support for tags and atomic operations; an unsupported operation reports that limit rather than silently doing less. Choosing memory or SQL cache needs no Redis client or connection.
 
 - [ ] Design it (spec): `/architect Cache`
 

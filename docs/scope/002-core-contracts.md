@@ -4,7 +4,7 @@
 
 Start from the [employee quickstart](../quickstart.md) before defining the first application, container, provider, module and HTTP engine contracts. For each one, point to the caller or replaceable boundary that needs it.
 
-**Done when:** the first contracts depend on no adapter; an engine can hand a Web `Request` to the app and receive a `Response` without exposing a vendor type; one sample adapter passes a test written against the contract alone. Later capabilities add contracts at their first use, not in anticipation of a package.
+**Done when:** the first contracts depend on no adapter; an engine can hand a Web `Request` to the app and receive a `Response` without exposing a vendor type; one sample adapter passes a test written against the contract alone. Plain functions and internal module services need no container tokens to collaborate, and later capabilities add contracts along with their test fakes at first use rather than in anticipation of a package.
 
 - [ ] Design it (spec): `/architect Core Contracts`
 

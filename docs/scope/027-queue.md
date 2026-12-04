@@ -4,7 +4,7 @@
 
 Run work in a separate worker with visible retry and failure handling. A job carries data, not a live request, database transaction or container instance.
 
-**Done when:** `queue:work` runs each job in a fresh scope; delayed jobs and queued listeners run, failures retry with backoff and exhausted jobs remain visible. Workers finish current work on shutdown and recover after a crash. Redis and NATS pass the same contract tests; the quickstart starts neither a worker nor a broker connection.
+**Done when:** `queue:work` runs each job in a fresh scope; delayed jobs and queued listeners run, failures retry with backoff, and exhausted jobs remain visible. Workers finish current work on shutdown and recover after a crash. Memory, SQL (`Bun.SQL`), Redis (built on native `Bun.redis`), and NATS adapters pass the shared contract suite, so single server deployments can run background jobs on SQLite or PostgreSQL before adding an external broker. A deterministic queue fake ships with the contract for fast feature tests, and the quickstart starts neither a worker nor a broker connection.
 
 - [ ] Design it (spec): `/architect Queue`
 

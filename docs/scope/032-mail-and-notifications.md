@@ -4,7 +4,7 @@
 
 Send mail through a transport that can be replaced, and send one notification through several channels.
 
-**Done when:** a templated message can be sent and awaited through the SMTP adapter without a queue. Notifications reach the selected channels; queued delivery uses the job contract, records status and retries or reports failure. The default API app does not load a mail transport or require credentials to boot.
+**Done when:** local `memory` and `log` transports work out of the box alongside the SMTP adapter so development and automated `Mail` and `Notification` fake assertions never require a live mail server. A templated message can be sent and awaited synchronously without a queue, while queued delivery uses the job contract, records status, and retries or reports failure. The default API app does not load a mail transport or require credentials to boot.
 
 - [ ] Design it (spec): `/architect Mail and Notifications`
 

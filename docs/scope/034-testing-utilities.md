@@ -4,7 +4,7 @@
 
 The test helpers an app developer gets from the framework, so feature tests are short and trustworthy.
 
-**Done when:** promote the quickstart's portless `app.fetch(new Request(...))` test into reusable examples for `bun test`. Database tests start clean; factories, queue and event fakes and container overrides are available when needed. External adapters can run the conformance suites. `ala test` forwards to Bun Test and preserves failure exit codes; using helpers does not require the CLI.
+**Done when:** consolidate the early portless `app.fetch(new Request(...))` harness and the contract fakes introduced across M2 (`Events`, `Queue`, `Cache`, `Storage`, `Mail`) into one cohesive testing package for `bun test`. Provide fluent request and `actingAs` auth helpers, JSON and validation error assertions, instant `:memory:` SQLite database isolation per test, typed record factories, and container overrides. External adapters can import and run the conformance suites. `ala test` forwards to Bun Test and preserves failure exit codes; using helpers never requires the CLI.
 
 - [ ] Design it (spec): `/architect Testing Utilities`
 

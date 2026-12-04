@@ -44,12 +44,14 @@ The planned workspace has four top-level groups: `packages/` (framework), `adapt
 
 ## Bun idioms
 
-Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun idioms are a standing concern in every design and code decision.
+Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun idioms and progressive developer experience are standing concerns in every design and code decision.
 
-- Use the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) when writing a spec or reviewing a change. Check new abstractions, dependencies and default runtime costs against the [employee quickstart](./docs/quickstart.md) or a concrete PRD requirement.
-- Prefer what Bun provides natively (for example `Bun.serve`, `Bun.SQL`, `Bun.file`, `Bun.password`, `bun test`, Bun Workspaces) over a Node.js API or an npm package that does the same job.
+- Use the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) when writing a spec or reviewing a change. Check new abstractions, dependencies, and default runtime costs against the [employee quickstart](./docs/quickstart.md) or a concrete PRD requirement.
+- Prefer what Bun provides natively (for example `Bun.serve`, `Bun.SQL` tagged templates, `Bun.file`, `Bun.s3`, `Bun.redis`, `Bun.password`, `bun --hot`, `bun test`, Bun Workspaces) over a Node.js API or an npm package that does the same job.
+- Practice progressive disclosure: keep the default path flat and ceremony-free (plain functions, Standard Schema validators, subpath exports, SQLite/SQL defaults for queues, sessions, and cache), and let apps opt into controllers, container tokens, layered DDD folders, Kysely, Elysia, Redis, or NATS as complexity warrants.
+- Ship deterministic test fakes alongside every infrastructure contract rather than deferring test ergonomics to the end.
 - Add an external dependency only when Bun has no native equivalent, and say why in the spec or ADR.
-- Do not port a Laravel or Node.js pattern as is. Express the concept the way Bun and TypeScript would.
+- Do not port a Laravel or Node.js pattern as is (no reflection magic, decorators, ActiveRecord models, or mutable static facades). Express the concept the way Bun and TypeScript would.
 - Bun moves fast. Check the current Bun documentation for the targeted version (1.4+) before relying on an API from memory.
 
 ## Required skills

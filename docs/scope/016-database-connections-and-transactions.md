@@ -4,7 +4,7 @@
 
 Talk to a SQL database through a contract: managed connections, native SQL with parameters, and transactions. One driver first, proven end to end.
 
-**Done when:** the first adapter uses `Bun.SQL` to create and read an employee in a local SQLite file that survives restart. Values are parameters, not string fragments. Transactions pass their handle explicitly and roll back on failure; overlapping operations do not share transaction state. Named connections coexist, use pooling where the driver supports it and close on shutdown. Only infrastructure imports the driver; the quickstart needs no query builder.
+**Done when:** the first adapter uses `Bun.SQL` parameterized tagged template literals (`` db`SELECT ... WHERE id = ${id}` ``) to create and read an employee in a local SQLite file that survives restart. Values are bound parameters, never concatenated string fragments. Callback transactions pass their scoped query handle explicitly and roll back on failure; overlapping operations do not share transaction state. Named connections coexist, use pooling where the driver supports it, and close on shutdown. Only infrastructure imports the driver; the quickstart needs no query builder.
 
 - [ ] Design it (spec): `/architect Database Connections and Transactions`
 

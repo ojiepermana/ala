@@ -8,11 +8,12 @@ Ala is an application framework built on Bun and TypeScript for enterprise appli
 
 ## Principles
 
-- **Familiar without mandatory ceremony:** start with a plain function and Web `Request` and `Response`. Controllers, providers, policies, and an `ala` CLI give growing apps a familiar structure.
-- **Modular monolith first:** one deployable application made of modules with real boundaries, which can be split into services later.
-- **API first:** OpenAPI is generated from the application, and frontends consume a generated TypeScript SDK. Angular is the first official integration.
-- **Replaceable infrastructure:** the HTTP engine, database, queue, cache, storage, and mail are adapters behind contracts.
-- **No mandatory ORM:** native SQL and an optional query builder on PostgreSQL, MySQL, and SQLite.
+- **Progressive disclosure without ceremony:** start with a flat module, a plain `async` function, and Web `Request` and `Response`. Controllers, providers, policies, layered domain folders, and an `ala` CLI are ready as the app grows.
+- **Native Bun speed and zero bloat defaults:** built directly on `Bun.serve`, `Bun.SQL` tagged templates, `Bun.redis`, `Bun.s3`, `Bun.password`, and `bun test`. Run a full app with sessions, queues, cache, and local mail on SQLite or PostgreSQL before adding external brokers.
+- **Modular monolith first:** one deployable application made of modules with enforced public boundaries, ready to split into services later.
+- **API first for every frontend:** declare Standard Schema routes once to infer handler types, emit OpenAPI, and generate a framework-agnostic TypeScript SDK for React, Vue, Svelte, TanStack, or Angular (with Angular as the first official enterprise adapter).
+- **Replaceable infrastructure, testable by default:** the HTTP engine, database, queue, cache, storage, and mail live behind contracts and ship with deterministic test fakes (`Queue.fake()`, `Mail.fake()`, `Storage.fake()`).
+- **No mandatory ORM:** parameterized native SQL and first-class pagination on PostgreSQL, MySQL, and SQLite, with optional Kysely integration.
 
 Read [Your first employee endpoint](./docs/quickstart.md) for the developer experience we plan to prove first, and the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) for how we evaluate new abstractions and dependencies.
 
@@ -45,8 +46,10 @@ Version 1.0 covers seventeen functional areas. The Scope column links to the bui
 ```bash
 ala new my-app
 ala serve
+ala tinker
 ala make:module employee
 ala migrate
+ala db:types
 ala route:list
 ala queue:work
 ala test
@@ -58,12 +61,13 @@ ala test
 |---|---|
 | Runtime and tooling | Bun 1.4+, Bun Workspaces, Bun Test |
 | Language | TypeScript |
-| HTTP engine | Elysia adapter |
-| Database | Bun.SQL, optional Kysely |
-| Queue and cache | Redis, NATS, memory |
-| Storage | Local, S3 |
-| API and SDK | OpenAPI, `@hey-api/openapi-ts` |
-| Observability | OpenTelemetry |
+| HTTP engine | Native `Bun.serve` default, optional Elysia adapter |
+| Validation | Standard Schema compatible (`@standard-schema/spec`) |
+| Database | `Bun.SQL` tagged templates (PostgreSQL, MySQL, SQLite), optional Kysely |
+| Queue, session, and cache | SQLite / SQL (`Bun.SQL`), memory, native `Bun.redis`, NATS |
+| Storage | Local (`Bun.file`), S3 compatible (`Bun.s3`) |
+| API and SDK | OpenAPI, framework-agnostic `@hey-api/openapi-ts`, official Angular adapter |
+| Observability | Structured logs, OpenTelemetry |
 
 ## Roadmap
 

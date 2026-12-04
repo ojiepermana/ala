@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M3
 
-Turn the OpenAPI document into a typed client, and make that client feel at home in an Angular app that lives in its own project.
+Turn the OpenAPI document into a universal typed TypeScript client for any JavaScript frontend (React, Vue, Svelte, TanStack, or plain `fetch`), and ship an official adapter that makes that client feel native in a standalone Angular app.
 
-**Done when:** the generated TypeScript client calls the reference app without importing Bun server code, Angular or handwritten copies of DTOs. The early employee fixture still fails type checking when a used field is renamed and the client regenerated. In a separate Angular project, generated services sign in, call the API and handle the same standard errors. Angular remains the first official integration, not a dependency of the plain client.
+**Done when:** the generated framework agnostic TypeScript client calls the reference app without importing Bun server code, Angular, or handwritten copies of DTOs. The early employee fixture still fails type checking when a used field is renamed and the client regenerated. On top of that core SDK, a separate Angular project uses generated services to sign in, call the API, and handle the same standard errors. Angular remains the first official framework adapter, never a dependency of the core client.
 
 - [ ] Design it (spec): `/architect Frontend SDK and Angular Integration`
 

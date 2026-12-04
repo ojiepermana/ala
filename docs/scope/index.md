@@ -13,10 +13,11 @@ Use the [JavaScript and Bun design guide](../js-bun-idioms.md) when designing an
 
 | When | Evidence to collect |
 |---|---|
-| Before settling the contracts in [002](./002-core-contracts.md) | Read the [one page employee quickstart](../quickstart.md) from the app author's side. Use its call sites to decide which contracts the first route actually needs. |
-| In [003](./003-walking-skeleton.md) | Boot the real reference app; one validated route calls an injected service through the HTTP adapter. Prove the error path and shutdown. Keep persistence and client generation out of this skeleton. |
-| Immediately after 003, before expanding the subsystems | Make the quickstart runnable: borrow only the scaffold from [015](./015-scaffolding-and-generators.md), the SQLite write and migration from [016](./016-database-connections-and-transactions.md) and [017](./017-migrations-and-seeders.md), and the native HTTP test from [034](./034-testing-utilities.md). Try it with five new JS developers as described in the quickstart. Fix the defaults where people get stuck. [040](./040-documentation.md) owns the guide and repeat trials. |
-| Before settling the schema API in [012](./012-validation.md) | Use that same POST route to generate OpenAPI and a plain TypeScript client. Rename a public response field, regenerate, and confirm the unchanged consumer no longer type checks. [033](./033-openapi.md) and [035](./035-frontend-sdk-and-angular-integration.md) later expand this proof to all routes and Angular. |
+| Before settling the contracts in [002](./002-core-contracts.md) | Read the [one page employee quickstart](../quickstart.md) from the app author's side. Use its call sites to decide which contracts the first route actually needs, without requiring container tokens or four layer folders for a small module. |
+| In [003](./003-walking-skeleton.md) | Boot the real reference app; one validated route calls an injected service through the default `Bun.serve` HTTP engine, and [009](./009-http-kernel-and-engine-adapter.md) later proves the Elysia adapter against the same contract. Prove the error path and shutdown. Keep persistence and client generation out of this skeleton. |
+| Immediately after 003, before expanding the subsystems | Make the quickstart runnable: borrow only the flat module scaffold from [015](./015-scaffolding-and-generators.md), the parameterized `Bun.SQL` tagged template write and migration from [016](./016-database-connections-and-transactions.md) and [017](./017-migrations-and-seeders.md), and the portless HTTP and SQLite test harness from [034](./034-testing-utilities.md). Try it with five new JS developers as described in the quickstart. Fix the defaults where people get stuck. [040](./040-documentation.md) owns the guide and repeat trials. |
+| Before settling the schema API in [012](./012-validation.md) | Use a Standard Schema compatible validator on that same POST route to generate OpenAPI and a framework agnostic TypeScript client. Rename a public response field, regenerate, and confirm the unchanged consumer no longer type checks. [033](./033-openapi.md) and [035](./035-frontend-sdk-and-angular-integration.md) later expand this proof to all routes and Angular. |
+| As each M2 adapter contract lands | Borrow the fake pattern from [034](./034-testing-utilities.md) so events ([026](./026-events.md)), queues ([027](./027-queue.md)), cache ([028](./028-cache.md)), storage ([029](./029-storage.md)), and mail ([032](./032-mail-and-notifications.md)) each ship with deterministic in memory fakes and zero broker local or SQL defaults from day one. |
 
 These are early slices of the owning scopes, not new scopes or reasons to mark an entire subsystem done.
 
@@ -79,15 +80,19 @@ The scope number is the order for completing each capability. The early proofs a
 - **M3** (034 to 040, milestone M3 Release Candidate) · 0 of 7 done. Prove it: testing, frontend, observability, security, performance, a real deployment, and docs.
 - **M4** (041 to 042, milestone M4 Version 1.0) · 0 of 2 done. Stabilize and release.
 
-Two calls here go beyond what the requirements say, so change them if you disagree:
+Several calls here go beyond what the requirements say, so change them if you disagree:
 
-- Logging (006) moves forward from the M3 observability work, because every later scope needs to log.
+- Cohesive zero dependency core capabilities in [000](./000-stack-and-architecture.md) expose clean subpath exports rather than requiring apps to install dozens of tiny standalone packages, while optional vendor adapters and integrations remain separate installable packages.
+- Native `Bun.serve` ships as the default zero dependency HTTP engine in [009](./009-http-kernel-and-engine-adapter.md), and the required Elysia adapter passes the exact same contract suite without placing an extra framework on the default request path.
+- Logging (006) moves forward from the M3 observability work, because every later scope needs to log; similarly, portless HTTP test helpers and contract fakes are borrowed early from Testing Utilities ([034](./034-testing-utilities.md)) as each M1 and M2 capability lands rather than waiting until M3 to make features testable.
+- Sessions ([022](./022-session-authentication.md)), Queue ([027](./027-queue.md)), Cache ([028](./028-cache.md)), and Mail ([032](./032-mail-and-notifications.md)) include memory, log, or SQL (`Bun.SQL`) drivers so an app runs locally and on a single server without requiring Redis, NATS, or SMTP first; Redis and S3 adapters build on native `Bun.redis` and `Bun.s3` clients where supported.
 - HTTP Protection (030), Scheduler (031), and Mail and Notifications (032) have no milestone in the requirements, so they sit near the end of M2. HTTP Protection follows the authentication scopes it guards, and the other two follow the queue and cache they lean on.
 
 ## Deferred
 
 Out of scope for the current build pass, kept so the plan stays honest.
 
+- **Real time WebSockets and broadcasting**: bidirectional channels on top of `Bun.serve` native WebSockets (one way HTTP streaming and Server Sent Events are covered in [009](./009-http-kernel-and-engine-adapter.md), [011](./011-controllers-and-resources.md), and [033](./033-openapi.md)) · needs a decision
 - **MCP integration**: `integrations/mcp` is in the package list of the requirements but has no requirement, milestone, or acceptance criterion · needs a decision
 - **Service extraction**: tooling and guidance for moving a module out into its own service (the product principle "Microservices Ready") · needs a decision
 

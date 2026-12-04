@@ -4,7 +4,7 @@
 
 Business modules with real walls: each module registers explicitly, exposes a public API, and hides its internals, so a modular monolith can be split later.
 
-**Done when:** a module registers its provider and routes through explicit imports and follows the app lifecycle. Two reference modules communicate through public exports; imports of another module's internals and dependency cycles fail an automated check. The same rules work for a small module without requiring unused directories or base classes.
+**Done when:** a module registers its provider and routes through explicit imports and follows the app lifecycle. A small module starts flat (`index.ts`, `routes.ts`, and its service or data files) without requiring unused `domain`, `application`, `infrastructure`, or `presentation` folders or base classes, and scales cleanly into layered subdirectories when complexity grows. Two reference modules communicate only through public `index.ts` exports; imports of another module's internals and dependency cycles fail an automated check.
 
 - [ ] Design it (spec): `/architect Module System`
 

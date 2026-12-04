@@ -4,7 +4,7 @@
 
 Decide how the workspace is laid out and how packages, adapters, integrations, and templates relate, then scaffold an empty workspace that runs. Every later scope builds on this structure.
 
-**Done when:** the decision covers the workspace layout, package responsibilities, public APIs, dependencies, contracts, tests, compatibility and ADRs; the empty workspace installs, builds and passes one test. Use the [employee quickstart](../quickstart.md) to identify what the default API app needs. The other packages in the PRD are planned homes for capabilities, not mandatory runtime dependencies. Apply the [design guide](../js-bun-idioms.md) before introducing them.
+**Done when:** the decision covers the workspace layout, package responsibilities, public APIs, dependencies, contracts, tests, compatibility, and ADRs; the empty workspace installs, builds, and passes one test. Distinguish internal responsibility folders from published npm packages so zero dependency core capabilities expose clean subpath exports (such as `ala/http`, `ala/routing`, `ala/testing`) instead of forcing dozens of separate core installs, while optional vendor adapters and integrations stay isolated. Use the [employee quickstart](../quickstart.md) to identify what the default API app needs, and apply the [design guide](../js-bun-idioms.md) before introducing new packages.
 
 - [ ] Decide the stack (spec): `/architect Stack and Architecture`
 - [ ] Scaffold from the decision: `/develop Stack and Architecture`
