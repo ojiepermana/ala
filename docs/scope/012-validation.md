@@ -8,4 +8,29 @@ Validate input at runtime through one schema abstraction, and give handlers data
 
 - [ ] Design it (spec): `/architect Validation`
 
-**PRD:** FR-006 · package `validation`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-006 Validation**
+
+- Runtime validation.
+- Typed validated data.
+- Reusable schemas.
+- Custom validation rules.
+- Consistent validation errors.
+- OpenAPI compatibility.
+
+The shared error shape is in [013](./013-error-handling.md). The API description is in [033](./033-openapi.md).
+
+**Technology named in the requirements**
+
+- Validation: Runtime Schema Abstraction
+
+**Milestones**
+
+- M1 (Framework Alpha): Validation.
+
+**Packages**
+
+- `packages/validation`

@@ -2,10 +2,35 @@
 
 [Scope index](./index.md) · Phase: M3
 
-Close out the security list in the PRD, and keep a trustworthy record of who did what.
+Close out the security list in the requirements below, and keep a trustworthy record of who did what.
 
-**Done when:** sign in, permission changes, and other sensitive actions write audit records that normal code paths cannot change; every item on the PRD security list has an automated test that tries to break it; no known critical finding is left open.
+**Done when:** sign in, permission changes, and other sensitive actions write audit records that normal code paths cannot change; every item on the security list below has an automated test that tries to break it; no known critical finding is left open.
 
 - [ ] Design it (spec): `/architect Security Hardening and Audit Logging`
 
-**PRD:** section 10 (Security) · milestone M3 (security testing) · V1 criterion 16
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**Non functional requirements: Security**
+
+- SQL parameterization.
+- Secure password hashing.
+- Session protection.
+- CSRF protection where applicable.
+- CORS.
+- Rate limiting.
+- Request size limits.
+- File validation.
+- Secret management.
+- Audit logging.
+
+Most items are built by an earlier scope, and this scope tests all of them: SQL parameterization in [016](./016-database-connections-and-transactions.md), secure password hashing in [020](./020-authentication-core.md), session protection in [022](./022-session-authentication.md), CSRF protection, CORS, rate limiting, and request size limits in [030](./030-http-protection.md), file validation in [029](./029-storage.md), secret management in [005](./005-configuration.md). Audit logging is built here.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 16: Security requirements pass.
+
+**Milestones**
+
+- M3 (Release Candidate): Security testing.

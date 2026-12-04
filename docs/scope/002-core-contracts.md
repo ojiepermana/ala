@@ -8,4 +8,59 @@ The framework's version of a data model: the contracts between the core and ever
 
 - [ ] Design it (spec): `/architect Core Contracts`
 
-**PRD:** sections 4.1, 4.2, and 13 · packages `core`, `contracts`, `support`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**Framework layers, from the developer down to the runtime**
+
+- Developer Experience
+- Application Layer
+- Framework Core
+- Infrastructure Adapter Layer
+- Bun Runtime
+
+**Dependency rules**
+
+- Core must not depend on Elysia.
+- Domain must not depend on HTTP.
+- Application must not depend on database implementations.
+- Infrastructure implements application/domain contracts.
+- Modules communicate through explicit public contracts.
+- No circular module dependencies.
+- All external integrations must be replaceable.
+
+**Product principles** (the part this scope covers)
+
+- Database Independence.
+- Explicit Dependency Injection.
+- Adapter Based Infrastructure.
+
+**Product goals** (the part this scope covers)
+
+- Make infrastructure replaceable.
+
+**Engineering governance** (the part this scope covers)
+
+- Every new package must define:
+  - Responsibility.
+  - Public API.
+  - Dependencies.
+  - Contracts.
+  - Testing requirements.
+  - Compatibility policy.
+- Every new adapter must have conformance tests against its corresponding contract.
+
+**Project success metrics** (the part this scope covers)
+
+- Test coverage of framework contracts.
+
+**Milestones**
+
+- M0 (Architecture and RFC): API design.
+
+**Packages**
+
+- `packages/core`
+- `packages/contracts`
+- `packages/support`

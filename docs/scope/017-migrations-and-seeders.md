@@ -8,4 +8,39 @@ Change the database schema in versioned steps that can be reversed, and fill it 
 
 - [ ] Design it (spec): `/architect Migrations and Seeders`
 
-**PRD:** FR-007 (migration, seeder) · section 7 · section 10 (safe migration execution) · V1 criterion 7 · package `migration`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-007 Database** (the part this scope covers)
+
+- Migration.
+- Seeder.
+
+**FR-016 CLI** (the part this scope covers)
+
+- Database commands.
+
+**Expected commands**
+
+```bash
+ala make:migration create_employees
+ala migrate
+ala migrate:rollback
+```
+
+**Non functional requirements: Reliability** (the part this scope covers)
+
+- Safe migration execution.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 7: Migration and rollback are reliable.
+
+**Milestones**
+
+- M2 (Framework Beta): Migration.
+
+**Packages**
+
+- `packages/migration`

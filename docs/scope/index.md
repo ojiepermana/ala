@@ -1,6 +1,6 @@
 # Scope: Ala Framework
 
-Ala is an application framework on Bun and TypeScript with a developer experience that feels familiar to Laravel developers. It serves teams that build enterprise apps, SaaS platforms, and APIs as a modular monolith they can split later. This scope breaks the [PRD](../../plan/prd.md) into 43 numbered scopes, one file each.
+Ala is an application framework on Bun and TypeScript with a developer experience that feels familiar to Laravel developers. It serves teams that build enterprise apps, SaaS platforms, and APIs as a modular monolith they can split later. This scope breaks the product requirements (`BUN-PRD-001`, version 0.1.0) into 43 numbered scopes, one file each. The whole product is described in the [README](../../README.md), and each scope file carries the requirements it covers.
 
 **Build approach:** Tracer Bullet (prove one thin real thread through every layer first, then thicken one segment at a time).
 **Workflow:** GA (after develop: check verify, then test, then a fresh model check review, then document). The project default level of rigor. `/architect` is the recommended first stop for a scope with a real decision, but skippable when you already know the build. Any scope can carry its own tag (e.g. `· Beta`) to do more or less.
@@ -57,26 +57,26 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## Phases
 
-The scope number is the build order. Phases follow the PRD milestones.
+The scope number is the build order. Phases follow the milestones in the requirements.
 
-- **Foundation** (000 to 002, PRD milestone M0) · 0 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
-- **Skeleton** (003, PRD milestone M0) · 0 of 1 done. One thin real thread through every layer, running in the reference app.
-- **M1** (004 to 015, the PRD calls it Framework Alpha) · 0 of 12 done. Thicken the core and the HTTP path, then the command line.
-- **M2** (016 to 033, Framework Beta) · 0 of 18 done. Data, identity, and the application services.
-- **M3** (034 to 040, Release Candidate) · 0 of 7 done. Prove it: testing, frontend, observability, security, performance, a real deployment, and docs.
-- **M4** (041 to 042, Version 1.0) · 0 of 2 done. Stabilize and release.
+- **Foundation** (000 to 002, milestone M0 Architecture and RFC) · 0 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
+- **Skeleton** (003, milestone M0 Architecture and RFC) · 0 of 1 done. One thin real thread through every layer, running in the reference app.
+- **M1** (004 to 015, milestone M1 Framework Alpha) · 0 of 12 done. Thicken the core and the HTTP path, then the command line.
+- **M2** (016 to 033, milestone M2 Framework Beta) · 0 of 18 done. Data, identity, and the application services.
+- **M3** (034 to 040, milestone M3 Release Candidate) · 0 of 7 done. Prove it: testing, frontend, observability, security, performance, a real deployment, and docs.
+- **M4** (041 to 042, milestone M4 Version 1.0) · 0 of 2 done. Stabilize and release.
 
-Two calls here go beyond what the PRD says, so change them if you disagree:
+Two calls here go beyond what the requirements say, so change them if you disagree:
 
 - Logging (006) moves forward from the M3 observability work, because every later scope needs to log.
-- Scheduler (031) and Mail and Notifications (032) have no milestone in the PRD, so they sit near the end of M2, after the queue and cache they lean on.
+- HTTP Protection (030), Scheduler (031), and Mail and Notifications (032) have no milestone in the requirements, so they sit near the end of M2. HTTP Protection follows the authentication scopes it guards, and the other two follow the queue and cache they lean on.
 
 ## Deferred
 
 Out of scope for the current build pass, kept so the plan stays honest.
 
-- **MCP integration**: `integrations/mcp` is in the PRD package list but has no requirement, milestone, or acceptance criterion · needs a decision
-- **Service extraction**: tooling and guidance for moving a module out into its own service (the PRD principle "Microservices Ready") · needs a decision
+- **MCP integration**: `integrations/mcp` is in the package list of the requirements but has no requirement, milestone, or acceptance criterion · needs a decision
+- **Service extraction**: tooling and guidance for moving a module out into its own service (the product principle "Microservices Ready") · needs a decision
 
 ## Legend
 
@@ -100,6 +100,6 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **needs a decision** = run `/architect` first; otherwise go straight to `/develop` (or `/audit` for standards and tooling). The tag drops once the spec is captured.
 - **Build tasks live in the spec's `## Build plan`, not here**: a scope file carries only the milestone rollup.
 - **Status** `planned` → `in-progress` → `done`, plus `existing` (built before this workflow) and `dropped` (taken out of scope, kept for history).
-- **Workflow tier tag** beside a heading (e.g. `· Beta`) sets the rigor of that one scope above or below the project default; no tag inherits GA. Tier names describe rigor. They are not the PRD milestones of the same name.
+- **Workflow tier tag** beside a heading (e.g. `· Beta`) sets the rigor of that one scope above or below the project default; no tag inherits GA. Tier names describe rigor. They are not the milestones of the same name (Framework Alpha and Framework Beta).
 - **Workflow** (header line) is the project default, what runs after `/develop`: **Prototype** = nothing; **Alpha** = `/check verify`; **Beta** = `/check verify` then `/test`; **GA** = adds a fresh model `/check review` then `/document`. A scope built on a decision that is not ratified yet (an `Assumed` spec) stays flagged, but that never blocks `done`.
-- **Pointer line** (`spec <n> · code in <path>`): the spec link is added by `/architect`, the code path by `/develop`. The **PRD** line names the PRD parts the scope covers.
+- **Pointer line** (`spec <n> · code in <path>`): the spec link is added by `/architect`, the code path by `/develop`. The **Requirements** section at the end of each scope file holds the product requirements that scope covers, and `/architect` reads it as the input for the spec.

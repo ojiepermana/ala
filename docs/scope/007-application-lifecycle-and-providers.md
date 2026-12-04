@@ -8,4 +8,41 @@ The boot sequence of an app: providers register services and adapters, boot in d
 
 - [ ] Design it (spec): `/architect Application Lifecycle and Providers`
 
-**PRD:** FR-001 · FR-003 · V1 criteria 2 and 14 · packages `foundation`, `core`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-001 Application Bootstrap** (the part this scope covers)
+
+- Application initialization.
+- Provider registration.
+- Lifecycle management.
+- Graceful shutdown.
+
+Configuration loading and environment management are in [005](./005-configuration.md). Module discovery is in [008](./008-module-system.md).
+
+**FR-003 Service Providers**
+
+- Register application services.
+- Register infrastructure adapters.
+- Bootstrap services.
+- Manage provider dependencies.
+- Support application lifecycle.
+
+**Non functional requirements: Reliability** (the part this scope covers)
+
+- Graceful shutdown.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 2: Application bootstrap works consistently.
+- Criterion 14: Graceful shutdown works.
+
+**Milestones**
+
+- M1 (Framework Alpha): Core, bootstrap, providers.
+
+**Packages**
+
+- `packages/foundation`
+- `packages/core`

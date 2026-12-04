@@ -8,4 +8,30 @@ The official docs: how to start, a guide for each capability, and the architectu
 
 - [ ] Design it (spec): `/architect Documentation`
 
-**PRD:** milestone M3 (documentation) · milestone M4 (official documentation) · section 10 (Maintainability) · V1 criterion 17
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**Non functional requirements: Maintainability** (the part this scope covers)
+
+- Architecture documentation.
+
+**Engineering governance** (the part this scope covers)
+
+- Every major architectural decision must have an Architecture Decision Record (ADR).
+- Every new package must define:
+  - Responsibility.
+  - Public API.
+  - Dependencies.
+  - Contracts.
+  - Testing requirements.
+  - Compatibility policy.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 17: Documentation is complete.
+
+**Milestones**
+
+- M3 (Release Candidate): Documentation.
+- M4 (Version 1.0): Official documentation.

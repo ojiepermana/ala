@@ -8,4 +8,29 @@ Sessions kept on the server and a guard that uses them, for apps where people si
 
 - [ ] Design it (spec): `/architect Session Authentication`
 
-**PRD:** FR-008 (session authentication) · section 10 (session protection) · package `session`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-008 Authentication** (the part this scope covers)
+
+- Session authentication.
+
+**Non functional requirements: Security** (the part this scope covers)
+
+- Session protection.
+
+CSRF protection is in [030](./030-http-protection.md).
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 8: Authentication and authorization work.
+
+**Milestones**
+
+- M2 (Framework Beta): Authentication.
+
+**Packages**
+
+- `packages/session`
+- `packages/auth`

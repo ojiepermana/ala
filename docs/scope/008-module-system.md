@@ -8,4 +8,72 @@ Business modules with real walls: each module registers explicitly, exposes a pu
 
 - [ ] Design it (spec): `/architect Module System`
 
-**PRD:** section 8 · section 4.2 · V1 criterion 4
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**Module architecture**
+
+Each business module should have independent boundaries.
+
+```text
+modules/
+  employee/
+    domain/
+    application/
+    infrastructure/
+    presentation/
+    routes.ts
+    employee.provider.ts
+    index.ts
+```
+
+- Explicit module registration.
+- Module lifecycle.
+- Public module API.
+- Internal implementation isolation.
+- Cross module contracts.
+- No direct access to another module's internal repositories.
+- Module dependency validation.
+
+**Dependency rules** (the part this scope covers)
+
+- Domain must not depend on HTTP.
+- Application must not depend on database implementations.
+- Infrastructure implements application/domain contracts.
+- Modules communicate through explicit public contracts.
+- No circular module dependencies.
+
+**Default application architecture**
+
+- Modular Monolith with Domain, Application, Infrastructure, and Presentation boundaries.
+- Support Laravel familiar conventions such as Controllers, Services, Requests, Models, Policies, Providers, and Resources.
+
+**FR-001 Application Bootstrap** (the part this scope covers)
+
+- Module discovery.
+
+The rest of FR-001 is in [005](./005-configuration.md) and [007](./007-application-lifecycle-and-providers.md).
+
+**Product principles** (the part this scope covers)
+
+- Modular Architecture.
+- Modular Monolith First.
+- Microservices Ready.
+
+**Product goals** (the part this scope covers)
+
+- Standardize application architecture.
+- Support gradual application decomposition.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 4: Module boundaries are enforced.
+
+**Project success metrics** (the part this scope covers)
+
+- Number of architecture boundary violations.
+
+**Milestones**
+
+- M0 (Architecture and RFC): Module system prototype.

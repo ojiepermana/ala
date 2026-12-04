@@ -8,4 +8,30 @@ The base of sign in: guards that decide who the caller is, a way to look up user
 
 - [ ] Design it (spec): `/architect Authentication Core`
 
-**PRD:** FR-008 (guards, password hashing, multi guard support) · V1 criterion 8 · package `auth`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-008 Authentication** (the part this scope covers)
+
+- Guards.
+- Password hashing.
+- Multi guard support.
+
+JWT authentication, API tokens, and refresh tokens are in [021](./021-token-authentication.md). Session authentication is in [022](./022-session-authentication.md). OAuth2/OIDC integration is in [023](./023-oauth2-and-oidc.md).
+
+**Non functional requirements: Security** (the part this scope covers)
+
+- Secure password hashing.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 8: Authentication and authorization work.
+
+**Milestones**
+
+- M2 (Framework Beta): Authentication.
+
+**Packages**
+
+- `packages/auth`

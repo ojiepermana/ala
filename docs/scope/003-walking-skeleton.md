@@ -8,4 +8,21 @@ The thinnest real thread through every layer, run from the reference app: one co
 
 - [ ] Build it: `/develop Walking Skeleton`
 
-**PRD:** section 15 · milestone M0 (DI prototype, module system prototype)
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the build. The whole product is described in the [README](../../README.md).
+
+**Implementation strategy**
+
+- Build the framework from the inside out.
+- First establish the core, container, provider system, module boundaries, and HTTP contracts.
+- Then implement database, authentication, and application services.
+- Do not build all Laravel features simultaneously.
+- The first reference application should be a realistic modular monolith containing authentication, employee management, and basic transactional workflows.
+- This application becomes the integration test for Ala's architecture and developer experience.
+
+The reference app is finished in [039](./039-reference-application-and-deployment.md).
+
+**Milestones**
+
+- M0 (Architecture and RFC): DI prototype, module system prototype.

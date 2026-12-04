@@ -8,4 +8,32 @@ Keep computed values for a while behind one contract, in memory for one process 
 
 - [ ] Design it (spec): `/architect Cache`
 
-**PRD:** FR-011 · V1 criterion 10 · package `cache`, adapter `redis`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-011 Cache**
+
+- Memory cache.
+- Redis cache.
+- TTL.
+- Tags where supported.
+- Cache invalidation.
+- Atomic operations where supported.
+
+**Technology named in the requirements**
+
+- Cache: Memory / Redis
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 10: Cache and storage adapters work.
+
+**Milestones**
+
+- M2 (Framework Beta): Cache.
+
+**Packages**
+
+- `packages/cache`
+- `adapters/redis`

@@ -8,4 +8,53 @@ Run work in the background: you dispatch a job, a worker picks it up, and a fail
 
 - [ ] Design it (spec): `/architect Queue`
 
-**PRD:** FR-010 (job dispatch, queue workers, retry and backoff, failed jobs, delayed jobs, graceful worker shutdown) · section 10 (queue worker recovery) · V1 criterion 9 · package `queue`, adapters `redis`, `nats`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-010 Events and Queue** (the part this scope covers)
+
+- Job dispatch.
+- Queue workers.
+- Retry and backoff.
+- Failed jobs.
+- Delayed jobs.
+- Graceful worker shutdown.
+
+Event dispatching and listeners are in [026](./026-events.md).
+
+**FR-016 CLI** (the part this scope covers)
+
+- Queue commands.
+
+**Expected commands**
+
+```bash
+ala queue:work
+```
+
+**Technology named in the requirements**
+
+- Queue: Redis / NATS
+
+**Non functional requirements: Reliability** (the part this scope covers)
+
+- Queue worker recovery.
+
+**Non functional requirements: Performance** (the part this scope covers)
+
+- Configurable concurrency.
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 9: Queue processing and retries work.
+
+**Milestones**
+
+- M2 (Framework Beta): Queue.
+
+**Packages**
+
+- `packages/queue`
+- `adapters/redis`
+- `adapters/nats`

@@ -8,4 +8,22 @@ Send mail through a transport that can be replaced, and send one notification th
 
 - [ ] Design it (spec): `/architect Mail and Notifications`
 
-**PRD:** FR-014 · packages `mail`, `notifications`, adapter `smtp`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-014 Mail and Notifications**
+
+- SMTP adapter.
+- Mail templates.
+- Notification channels.
+- Queue integration.
+- Delivery status and failure handling.
+
+**Packages**
+
+- `packages/mail`
+- `packages/notifications`
+- `adapters/smtp`
+
+The requirements name no milestone for this. It sits in M2, after the queue it leans on.

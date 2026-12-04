@@ -8,4 +8,49 @@ Talk to a SQL database through a contract: managed connections, native SQL with 
 
 - [ ] Design it (spec): `/architect Database Connections and Transactions`
 
-**PRD:** FR-007 (connection management, native SQL, transactions, pooling, multiple connections) · section 10 (Reliability, Security) · package `database`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-007 Database** (the part this scope covers)
+
+- Database connection management.
+- Native SQL.
+- Transaction management.
+- Connection pooling.
+- Multiple connections.
+
+Migration and seeder are in [017](./017-migrations-and-seeders.md). Query builder, repository support, and soft delete are in [018](./018-query-builder-and-repositories.md). The first driver is built here, and the full set of PostgreSQL, MySQL, and SQLite is in [019](./019-database-drivers.md).
+
+**Product principles** (the part this scope covers)
+
+- Database Independence.
+
+**Dependency rules** (the part this scope covers)
+
+- Application must not depend on database implementations.
+- All external integrations must be replaceable.
+
+**Technology named in the requirements**
+
+- Database Drivers: Bun.SQL and external adapters
+
+**Non functional requirements: Performance** (the part this scope covers)
+
+- Connection pooling.
+
+**Non functional requirements: Reliability** (the part this scope covers)
+
+- Database connection cleanup.
+
+**Non functional requirements: Security** (the part this scope covers)
+
+- SQL parameterization.
+
+**Milestones**
+
+- M2 (Framework Beta): Database, transactions.
+
+**Packages**
+
+- `packages/database`

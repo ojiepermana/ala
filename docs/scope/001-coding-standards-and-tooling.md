@@ -10,4 +10,51 @@ Capture the conventions from the real scaffold, then install the checks that kee
 - [ ] Install the tooling: `/develop tooling`
 - [ ] Check it runs clean: `/test`
 
-**PRD:** section 4.2 · section 10 (Maintainability) · section 13
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for `/audit` and the tooling build. The whole product is described in the [README](../../README.md).
+
+**Dependency rules**
+
+- Core must not depend on Elysia.
+- Domain must not depend on HTTP.
+- Application must not depend on database implementations.
+- Infrastructure implements application/domain contracts.
+- Modules communicate through explicit public contracts.
+- No circular module dependencies.
+- All external integrations must be replaceable.
+
+**Non functional requirements: Maintainability** (the part this scope covers)
+
+- Strict TypeScript.
+- Explicit dependency boundaries.
+- Package level tests.
+
+Architecture documentation is in [040](./040-documentation.md). Semantic versioning and the backward compatibility policy are in [042](./042-release-policy-and-version-1.md).
+
+**Engineering governance** (the part this scope covers)
+
+- Every major architectural decision must have an Architecture Decision Record (ADR).
+- Every new package must define:
+  - Responsibility.
+  - Public API.
+  - Dependencies.
+  - Contracts.
+  - Testing requirements.
+  - Compatibility policy.
+
+**Technology named in the requirements**
+
+- Language: TypeScript
+- Package Manager: Bun
+- Workspace: Bun Workspaces
+- Testing: Bun Test
+
+**Project success metrics** (the part this scope covers)
+
+- Number of external dependencies.
+- Number of architecture boundary violations.
+
+**Milestones**
+
+- M0 (Architecture and RFC): Architecture decision records, package conventions, dependency rules.

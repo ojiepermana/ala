@@ -8,4 +8,32 @@ Controllers that receive their dependencies and the request, and resources that 
 
 - [ ] Design it (spec): `/architect Controllers and Resources`
 
-**PRD:** FR-005 · packages `controller`, `resources`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-005 Controllers** (the part this scope covers)
+
+- Constructor injection.
+- Request injection.
+- Response abstraction.
+- Resource serialization.
+
+Exception handling is in [013](./013-error-handling.md).
+
+**Default application architecture** (the part this scope covers)
+
+- Support Laravel familiar conventions such as Controllers, Services, Requests, Models, Policies, Providers, and Resources.
+
+**Non functional requirements: Performance** (the part this scope covers)
+
+- Efficient serialization.
+
+**Milestones**
+
+- M1 (Framework Alpha): Controllers.
+
+**Packages**
+
+- `packages/controller`
+- `packages/resources`

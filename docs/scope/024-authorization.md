@@ -8,4 +8,28 @@ Decide what a signed in user may do: roles and permissions, gates for simple che
 
 - [ ] Design it (spec): `/architect Authorization`
 
-**PRD:** FR-009 (roles, permissions, policies, gates, resource authorization) · V1 criterion 8 · package `authorization`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-009 Authorization** (the part this scope covers)
+
+- Roles.
+- Permissions.
+- Policies.
+- Gates.
+- Resource authorization.
+
+Multi tenant authorization is in [025](./025-multi-tenant-authorization.md).
+
+**Version 1.0 acceptance criteria**
+
+- Criterion 8: Authentication and authorization work.
+
+**Milestones**
+
+- M2 (Framework Beta): Authorization.
+
+**Packages**
+
+- `packages/authorization`

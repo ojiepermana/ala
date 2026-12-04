@@ -8,4 +8,30 @@ Run commands on a schedule defined in code, safely even when several servers are
 
 - [ ] Design it (spec): `/architect Scheduler`
 
-**PRD:** FR-013 · section 7 · package `scheduler`
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**FR-013 Scheduler**
+
+- Scheduled commands.
+- Cron expressions.
+- Overlap prevention.
+- Distributed execution controls.
+- Task logging.
+
+**FR-016 CLI** (the part this scope covers)
+
+- Scheduler commands.
+
+**Expected commands**
+
+```bash
+ala schedule:run
+```
+
+**Packages**
+
+- `packages/scheduler`
+
+The requirements name no milestone for this. It sits in M2, after the queue and cache it leans on.

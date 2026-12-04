@@ -8,4 +8,23 @@ Measure what the framework costs on top of the runtime, and stop it from getting
 
 - [ ] Design it (spec): `/architect Performance Benchmarking`
 
-**PRD:** section 10 (Performance) · section 14 · milestone M3
+## Requirements
+
+These come from the product requirements (`BUN-PRD-001`, version 0.1.0) and are the input for the spec. The whole product is described in the [README](../../README.md).
+
+**Non functional requirements: Performance**
+
+- Minimal framework overhead.
+- Efficient request lifecycle.
+- Connection pooling.
+- Streaming support.
+- Efficient serialization.
+- Configurable concurrency.
+
+**Project success metrics** (the part this scope covers)
+
+- Framework overhead under representative workloads.
+
+**Milestones**
+
+- M3 (Release Candidate): Performance benchmarking.
