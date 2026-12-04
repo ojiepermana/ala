@@ -1,189 +1,45 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 5,
-  "run_id": "af-20261204-000",
-  "objective": "Finish scope 000 Stack and Architecture: scaffold from spec 0001, then check verify, test, check review (fresh model), document (GA tier).",
+  "revision": 1,
+  "run_id": "af-20261205-001",
+  "previous_run": "af-20261204-000 (closed; see git history of this file)",
+  "objective": "Finish scope 001 Coding Standards and Tooling at GA: audit, architect spec 0002, then develop, check verify, test, check review (fresh model), document; Leader runs scope and sync.",
   "repository": "/Users/ojiepermana/Development/ojiepermana/bun",
   "workspace": "_root",
   "runtime_kind": "claude_code",
-  "runtime_evidence": "Claude desktop app (Code tab) session; ccd_session start_session host launcher, SendMessage and Agent tools in live schema; 2026-12-04T00:00:00+07:00",
+  "runtime_evidence": "Claude desktop app (Code tab); ccd_session start_session host launcher, Agent and SendMessage in live schema; 2026-12-05",
   "target_selection": {
-    "selector": "000 - Stack and Architecture",
-    "kind": "linked_bundle",
-    "canonical_path": "docs/scope/000-stack-and-architecture.md",
-    "linked_spec": "docs/specs/0001-stack-and-architecture/index.md",
-    "workspace": "_root",
-    "requested_action": "resume remaining work (develop onward)"
+    "selector": "001 - Coding Standards and Tooling",
+    "kind": "scope_feature",
+    "canonical_path": "docs/scope/001-coding-standards-and-tooling.md",
+    "linked_spec": "docs/specs/0002-coding-standards-and-tooling/index.md",
+    "requested_action": "run the scope end to end"
   },
   "workflow_depth": "GA",
   "execution_mode": "sessions",
-  "decision_policy": {
-    "default_mode": "auto",
-    "workflow_overrides": {},
-    "source": "skill_default"
-  },
-  "capability_assessment_ref": "team.md",
-  "model_resolution_ref": null,
+  "decision_policy": { "default_mode": "auto", "workflow_overrides": {}, "source": "skill_default" },
   "agents": [
-    {
-      "agent_id": "leader",
-      "workflow_skill": null,
-      "context_provenance": "inline",
-      "status": "COMPLETED",
-      "runtime_kind": "claude_code",
-      "model": "claude-opus-5-5 (session)"
-    }
+    { "agent_id": "leader", "workflow_skill": null, "context_provenance": "inline", "status": "RUNNING", "runtime_kind": "claude_code", "model": "claude-opus-5-5 (session)" }
   ],
   "tasks": [
-    {
-      "task_id": "T1-scaffold-000",
-      "feature_id": "000",
-      "workflow_skill": "develop,check verify,test,check review,document",
-      "assigned_agent": "session:scaffold-000",
-      "execution_placement": "inline (inside sub-session)",
-      "specification": "docs/specs/0001-stack-and-architecture/index.md",
-      "acceptance_criteria": "Spec 0001 'First scaffold' and 'Commands': bun install, bun run build, bun check, bun test, bun run outside-view all exit 0 on Bun 1.4.5.",
-      "dependencies": [],
-      "owned_paths": [
-        "package.json",
-        "bun.lock",
-        "tsconfig.base.json",
-        "tsconfig.json",
-        "LICENSE",
-        ".gitignore",
-        "scripts/",
-        "packages/",
-        "docs/reviews/",
-        "CHANGELOG.md",
-        "test-preferences.json"
-      ],
-      "decision_mode": "auto",
-      "decision_policy_source": "skill_default",
-      "status": "COMPLETED",
-      "next_action": "Launch linked session scaffold-000.",
-      "verification_results": [
-        {
-          "criterion": "bun install --frozen-lockfile",
-          "status": "passed",
-          "command": "bun install --frozen-lockfile",
-          "environment": "main @167b23d, Bun 1.4.5"
-        },
-        {
-          "criterion": "bun run build",
-          "status": "passed",
-          "command": "bun run build",
-          "environment": "main @167b23d, Bun 1.4.5"
-        },
-        {
-          "criterion": "bun check",
-          "status": "passed",
-          "command": "bun check",
-          "environment": "main @167b23d, Bun 1.4.5"
-        },
-        {
-          "criterion": "bun test",
-          "status": "passed",
-          "command": "bun test",
-          "environment": "main @167b23d, Bun 1.4.5"
-        },
-        {
-          "criterion": "bun run outside-view",
-          "status": "passed",
-          "command": "bun run outside-view",
-          "environment": "main @167b23d, Bun 1.4.5"
-        }
-      ]
-    }
+    { "task_id": "T1-audit", "workflow_skill": "audit", "execution_placement": "inline", "status": "COMPLETED", "result": "gap-fill: 3 convention lines added to AGENTS.md (commit 0f7bd2d)", "stage": "ran through its skill" },
+    { "task_id": "T2-architect", "workflow_skill": "architect", "execution_placement": "inline", "status": "COMPLETED", "result": "spec 0002 (CROSS-CUTTING, Proposed, feature linked) committed 0f7bd2d; scope 001 linked, in-progress", "stage": "ran through its skill", "helpers": [{ "role": "architect cross-check", "source": "contrast", "model": "sonnet (Sonnet 5.5)", "context": "fresh non-fork general-purpose", "read_only": true, "result": "16 gaps/soundness items; all recommended fixes applied under auto" }] },
+    { "task_id": "T3-build-001", "workflow_skill": "develop,check verify,test,check review,document", "assigned_agent": "session:tooling-001", "specification": "docs/specs/0002-coding-standards-and-tooling/index.md", "acceptance_criteria": "spec 0002 AC-1..AC-10", "dependencies": ["T2-architect"], "owned_paths": ["bunfig.toml", ".oxlintrc.json", "package.json", "bun.lock", "tsconfig.base.json", "tsconfig.json", "scripts/", "packages/", ".github/workflows/ci.yml", "docs/js-bun-idioms.md (Tooling row)", "docs/specs/0001-stack-and-architecture/index.md (Format and lint row)", "docs/specs/0002-coding-standards-and-tooling/index.md (status line)", "docs/reviews/", "CHANGELOG.md"], "decision_mode": "auto", "status": "PLANNED", "next_action": "User starts proposal card task_a795f152 (host refused a direct start from an event turn); then record native id, worktree, branch." }
   ],
   "sessions": [
-    {
-      "session_id": "scaffold-000",
-      "native_id": "local_f5057849-5b1c-4570-89c9-00bf3d9fcf7e",
-      "native_kind": "claude_desktop_linked_session",
-      "launch_mechanism": "host_launcher",
-      "worktree": "/Users/ojiepermana/Worktrees/bun/scaffold-000-cfe6e8",
-      "branch": "claude/scaffold-000-cfe6e8",
-      "base": "034a2d8",
-      "spec": "docs/specs/0001-stack-and-architecture/index.md",
-      "owned_paths": [
-        "package.json",
-        "bun.lock",
-        "tsconfig.base.json",
-        "tsconfig.json",
-        "LICENSE",
-        ".gitignore",
-        "scripts/",
-        "packages/",
-        "docs/reviews/",
-        "CHANGELOG.md",
-        "test-preferences.json"
-      ],
-      "model": {
-        "accepted": "claude-opus-5-5",
-        "effort": "medium",
-        "via": "host session metadata",
-        "note": "effort inherited medium; develop recommends high (advisory mismatch)"
-      },
-      "permission_mode": "acceptEdits",
-      "linked_parent": "local_330d4d7e-9690-438e-a5f3-5bb02117e8d0",
-      "status": "CLEANED",
-      "head": "fac11e6",
-      "merge_commit": "167b23d",
-      "stages": {
-        "develop": "ran through its skill",
-        "check verify": "ran through its skill (PASS)",
-        "test": "ran through its skill (17 pass)",
-        "check review": "ran through its skill (Sonnet 5.5, fresh, approve with nits; weaker than author)",
-        "document": "ran through its skill (changelog)"
-      },
-      "review_fixes": "minor/nit fixes accepted on Leader rechecks, not re-reviewed",
-      "cleanup": {
-        "at": "2026-12-05T06:30:00+07:00",
-        "steps": [
-          "host delete_session (user approved card)",
-          "host left worktree detached and branch; git worktree remove (no force), git branch -d claude/scaffold-000-cfe6e8",
-          "removed .agent-flow/ line from .git/info/exclude"
-        ]
-      }
-    }
+    { "session_id": "tooling-001", "proposal_id": "task_a795f152", "launch_mechanism": "host_launcher (own_initiative card)", "model": { "requested": "leader (inherit Opus 5.5)", "effort": "high" }, "permission_mode": "acceptEdits", "base": "0f7bd2d", "status": "PLANNED" }
   ],
   "decisions": [
-    {
-      "id": "D1",
-      "workflow": "agent-flow",
-      "topic": "execution mode",
-      "recommendation": "sessions",
-      "choice": "sessions (Linked Sessions, 1 session)",
-      "reason": "Claude Code default; single tightly coupled scaffold target, so one session.",
-      "mode": "ask",
-      "source": "user intake confirmation 2026-12-04"
-    },
-    {
-      "id": "D2",
-      "workflow": "scope/sync",
-      "topic": "scope 000 status",
-      "recommendation": "leave in-progress",
-      "choice": "left in-progress with all boxes ticked",
-      "reason": "AGENTS.md: the user decides when a scope is done",
-      "mode": "auto",
-      "source": "repository policy"
-    },
-    {
-      "id": "D3",
-      "workflow": "scope",
-      "topic": "scope 000 status",
-      "choice": "done; spec 0001 Accepted",
-      "mode": "ask",
-      "source": "user 2026-12-05 'Yes, mark done'"
-    }
+    { "id": "D1", "workflow": "agent-flow", "topic": "execution mode", "choice": "sessions (one linked session)", "mode": "ask", "source": "user intake confirmation 2026-12-05" },
+    { "id": "D2", "workflow": "architect", "topic": "tooling standard", "recommendation": "bun fmt + oxlint + own boundary script + 4 TS options + GitHub Actions", "choice": "as recommended", "reason": "lightest tools meeting scope 001; see spec 0002 rationale", "mode": "auto", "source": "skill_default", "spec_ref": "docs/specs/0002-coding-standards-and-tooling/index.md" },
+    { "id": "D3", "workflow": "architect", "topic": "cross-check", "choice": "Another model (Sonnet) and apply all recommended fixes", "mode": "auto", "source": "skill_default" },
+    { "id": "D4", "workflow": "audit", "topic": "apply root gaps", "choice": "Add them now", "mode": "auto", "source": "skill_default" }
   ],
   "outstanding": [
-    "Commits on main are not pushed (034a2d8..HEAD).",
-    "Review minor/nit fixes accepted on rechecks, not re-reviewed; reviewer Sonnet weaker than Opus author.",
-    "Spec 0001 follow-up: update docs that show bare `ala <command>` (README, quickstart, scopes 010,014,015,017,018,027,031,034,041) -> /architect or /scope owner.",
-    "Spec 0001 follow-up: reserve npm names ala-js, @ala-js, create-ala (user's npm account).",
-    "Scope 001 candidates from session: include scripts/ in root tsconfig, prerelease Bun vs floor, manifest rules test."
+    "Session tooling-001 waits for the user to start its card.",
+    "Unpushed commits on main (034a2d8..HEAD); CI (AC-8) cannot be observed until pushed.",
+    "Carried from run 000: bare `ala <command>` docs follow-up; npm name reservation."
   ],
-  "updated_at": "2026-12-05T06:30:00+07:00"
+  "updated_at": "2026-12-05T00:00:00+07:00"
 }
