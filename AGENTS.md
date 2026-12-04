@@ -42,6 +42,15 @@ These are fixed by the requirements and apply to any code written here. They are
 
 The planned workspace has four top-level groups: `packages/` (framework), `adapters/` (replaceable infrastructure), `integrations/` (Angular, openapi-ts, MCP), and `templates/` (starter apps).
 
+## Bun idioms
+
+Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun idioms are a standing concern in every design and code decision.
+
+- Prefer what Bun provides natively (for example `Bun.serve`, `Bun.SQL`, `Bun.file`, `Bun.password`, `bun test`, Bun Workspaces) over a Node.js API or an npm package that does the same job.
+- Add an external dependency only when Bun has no native equivalent, and say why in the spec or ADR.
+- Do not port a Laravel or Node.js pattern as is. Express the concept the way Bun and TypeScript would.
+- Bun moves fast. Check the current Bun documentation for the targeted version (1.4+) before relying on an API from memory.
+
 ## Required skills
 
 - Always use the `modern-web-guidance` skill in this repository. Invoke it before starting work on a task, and follow its guidance for any HTML, CSS, or client-side JavaScript.
