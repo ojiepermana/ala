@@ -4,7 +4,7 @@
 
 The test helpers an app developer gets from the framework, so feature tests are short and trustworthy.
 
-**Done when:** consolidate the early portless `app.fetch(new Request(...))` harness and the contract fakes introduced across M2 (`Events`, `Queue`, `Cache`, `Storage`, `Mail`) into one cohesive testing package for `bun test`. Provide fluent request and `actingAs` auth helpers, JSON and validation error assertions, instant `:memory:` SQLite database isolation per test, typed record factories, and container overrides. External adapters can import and run the conformance suites. `ala test` forwards to Bun Test and preserves failure exit codes; using helpers never requires the CLI.
+**Done when:** consolidate the early portless `app.fetch(new Request(...))` harness and the contract fakes introduced across M2 (`Events`, `Queue`, `Cache`, `Storage`, `Mail`) into one cohesive testing package for `bun test`. Provide fluent request and `actingAs` auth helpers, JSON and validation error assertions, instant `:memory:` SQLite database isolation per test, typed record factories, and container overrides. External adapters can import and run the conformance suites. `ala test` forwards to Bun Test and preserves failure exit codes; using helpers never requires the CLI. A fake belongs to one app instance, which the test app hands out, never to a global static. Tests in one file can then run under `test.concurrent`, and files under `bun test --parallel`, without sharing state.
 
 - [ ] Design it (spec): `/architect Testing Utilities`
 

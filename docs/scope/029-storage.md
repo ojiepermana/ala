@@ -4,7 +4,7 @@
 
 Save and read files through one contract, on local disk or an S3 compatible store, including uploads that arrive in a request.
 
-**Done when:** local (`Bun.file`) and S3 compatible (built on native `Bun.s3` without bloated cloud SDKs) adapters pass shared write, read, stream, and delete tests; uploads are checked for type and size before acceptance. A Web `ReadableStream` can reach a `Response` without loading the entire file into memory. Temporary URLs are available where supported, an isolated storage fake supports fast upload tests without touching real disks or buckets, and selecting local storage requires no S3 setup.
+**Done when:** local (`Bun.file`) and S3 compatible (built on native `Bun.s3` without bloated cloud SDKs) adapters pass shared write, read, stream, and delete tests; uploads are checked for type and size before acceptance. A Web `ReadableStream` can reach a `Response` without loading the entire file into memory. Temporary URLs are available where supported (local storage signs them with the shared signer from [005](./005-configuration.md)), an isolated storage fake supports fast upload tests without touching real disks or buckets, and selecting local storage requires no S3 setup.
 
 - [ ] Design it (spec): `/architect Storage`
 

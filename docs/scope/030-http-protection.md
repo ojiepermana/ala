@@ -4,7 +4,7 @@
 
 The safety defaults every public API needs at its front door.
 
-**Done when:** configurable cross origin rules, rate limits and request size limits have safe defaults; a request over a limit gets the standard error. CSRF protection covers routes that use sessions. A plain function and a controller receive the same protections through the HTTP pipeline, without reading a streaming body twice; tests cover each protection.
+**Done when:** configurable cross origin rules, rate limits and request size limits have safe defaults; a request over a limit gets the standard error. CSRF protection covers routes that use sessions. It builds on native `Bun.CSRF` and always binds a token to the session ID, because a token made without one is valid for every user. A plain function and a controller receive the same protections through the HTTP pipeline, without reading a streaming body twice; tests cover each protection.
 
 - [ ] Design it (spec): `/architect HTTP Protection`
 

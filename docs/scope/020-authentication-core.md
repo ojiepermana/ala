@@ -2,7 +2,7 @@
 
 [Scope index](./index.md) · Phase: M2
 
-The base of sign in: guards that decide who the caller is, a way to look up users, and safe password hashing.
+The base of sign in: guards that decide who the caller is, a way to look up users, and safe password hashing. The generated, app owned flows built on top of this (registration, sign in, password reset, email verification) are in [043](./043-authentication-starter.md).
 
 **Done when:** one guard supports registration, sign in and a protected reference route; a caller without credentials is rejected. Password handling uses Bun's password hashing and verification rather than a new hash format. Multiple guards can coexist; the resolved identity belongs to this request, not the guard singleton.
 

@@ -4,7 +4,7 @@
 
 Sessions kept on the server and a guard that uses them, for apps where people sign in through a browser.
 
-**Done when:** sign in creates a session and rotates its ID; sign out destroys it and expired sessions are rejected. Memory and SQL (`Bun.SQL`) session stores work out of the box without requiring Redis, the store remains replaceable, and Web Crypto signed cookies have safe defaults. A handler can return a standard `Response` without losing the session cookie; API routes that do not use sessions neither create a session nor access its store.
+**Done when:** sign in creates a session and rotates its ID; sign out destroys it and expired sessions are rejected. Memory and SQL (`Bun.SQL`) session stores work out of the box without requiring Redis, the store remains replaceable, and Web Crypto signed cookies have safe defaults. Cookies are read and written with `Bun.CookieMap` built from the standard `Request` headers, not the `BunRequest` only `cookies` property, so they also work in a portless test. Bun does not sign cookies, so signing uses the shared signer from [005](./005-configuration.md). A handler can return a standard `Response` without losing the session cookie; API routes that do not use sessions neither create a session nor access its store.
 
 - [ ] Design it (spec): `/architect Session Authentication`
 

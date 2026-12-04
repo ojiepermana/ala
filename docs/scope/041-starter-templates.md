@@ -2,7 +2,7 @@
 
 [Scope index](./index.md) · Phase: M4
 
-Starting points beyond the API template, for the common shapes of app.
+Starting points beyond the API template, for the common shapes of app. The generated sign in flows a starter can include are in [043](./043-authentication-starter.md).
 
 **Done when:** `new` can create `api`, `web` and `fullstack` apps that boot, pass their tests and have safe production defaults. The API starter still runs the SQLite quickstart with no frontend dependencies. A starter that selects a frontend consumes the public API from its own project; opting into that template does not change what an API app installs.
 

@@ -7,7 +7,7 @@ This file provides guidance to AI coding agents working in this repository.
 Ala is a planned application framework on Bun and TypeScript with a Laravel-style developer experience. The repository is in the planning stage and holds documentation only:
 
 - `README.md`: the short product overview.
-- `docs/scope/index.md`: the build plan, a status table of 43 numbered scopes plus the legend that defines how scope files work.
+- `docs/scope/index.md`: the build plan, a status table of 44 numbered scopes (43 from the requirements, plus 043 added by a design review) plus the legend that defines how scope files work.
 - `docs/scope/NNN-name.md`: one file per scope.
 
 There is no `package.json`, source code, or test suite yet, so there are no build, lint, or test commands. The workspace is scaffolded by scope 000 (Stack and Architecture). The requirements name Bun Workspaces and Bun Test, but the layout and tooling are not decided until that scope's spec exists. Update this file with real commands once 000 and 001 land.
@@ -47,12 +47,12 @@ The planned workspace has four top-level groups: `packages/` (framework), `adapt
 Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun idioms and progressive developer experience are standing concerns in every design and code decision.
 
 - Use the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) when writing a spec or reviewing a change. Check new abstractions, dependencies, and default runtime costs against the [employee quickstart](./docs/quickstart.md) or a concrete PRD requirement.
-- Prefer what Bun provides natively (for example `Bun.serve`, `Bun.SQL` tagged templates, `Bun.file`, `Bun.s3`, `Bun.redis`, `Bun.password`, `bun --hot`, `bun test`, Bun Workspaces) over a Node.js API or an npm package that does the same job.
+- Prefer what Bun provides natively (for example `Bun.serve`, `Bun.SQL` tagged templates, `Bun.file`, `Bun.s3`, `Bun.redis`, `Bun.password`, `Bun.cron`, `Bun.CSRF`, `bun --hot`, `bun test`, `bun check`, Bun Workspaces) over a Node.js API or an npm package that does the same job.
 - Practice progressive disclosure: keep the default path flat and ceremony-free (plain functions, Standard Schema validators, subpath exports, SQLite/SQL defaults for queues, sessions, and cache), and let apps opt into controllers, container tokens, layered DDD folders, Kysely, Elysia, Redis, or NATS as complexity warrants.
-- Ship deterministic test fakes alongside every infrastructure contract rather than deferring test ergonomics to the end.
+- Ship deterministic test fakes alongside every infrastructure contract rather than deferring test ergonomics to the end. A fake belongs to an app instance, not a global static.
 - Add an external dependency only when Bun has no native equivalent, and say why in the spec or ADR.
 - Do not port a Laravel or Node.js pattern as is (no reflection magic, decorators, ActiveRecord models, or mutable static facades). Express the concept the way Bun and TypeScript would.
-- Bun moves fast. Check the current Bun documentation for the targeted version (1.4+) before relying on an API from memory.
+- Bun moves fast. Check the current Bun documentation for the targeted version (1.4+) before relying on an API from memory. The design guide keeps a [table of Bun behaviors](./docs/js-bun-idioms.md#bun-behaviors-to-design-around) already checked (for example, SQLite transactions share one connection). Read it before database, queue, scheduler, session, or telemetry work, and update it when you check a newer version.
 
 ## Required skills
 

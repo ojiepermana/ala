@@ -4,7 +4,7 @@
 
 Add the remaining SQL databases, so PostgreSQL, MySQL, and SQLite all work behind the same contract.
 
-**Done when:** PostgreSQL, MySQL and SQLite pass the same contract tests for transactions, migrations and the optional query builder. The reference app uses that tested subset and switches by configuration alone. Document dialect specific SQL as such: changing configuration does not promise to translate arbitrary application SQL.
+**Done when:** PostgreSQL, MySQL and SQLite pass the same contract tests for transactions, migrations and the optional query builder. The reference app uses that tested subset and switches by configuration alone. Document dialect specific SQL as such: changing configuration does not promise to translate arbitrary application SQL. `Bun.SQL` already speaks all three databases, so this scope delivers the shared conformance suite and a documented list of dialect differences (MySQL has no `INSERT ... RETURNING` and commits on a schema change; SQLite has one connection and no `reserve`), not three packages that wrap the same client. A separate adapter package exists only where an external driver is really needed.
 
 - [ ] Design it (spec): `/architect Database Drivers`
 

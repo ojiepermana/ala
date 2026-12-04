@@ -4,7 +4,7 @@
 
 Start a new app and add pieces to it from the command line, in the standard layout, so a CRUD module takes minutes.
 
-**Done when:** `new` creates a local SQLite API app that boots on native `Bun.serve` and passes `bun test` without Docker or external brokers. `make:module` creates a flat module (`index.ts`, `routes.ts`, and service files) by default so the employee route needs no empty architecture directories, while an opt in flag scaffolds layered `domain`, `application`, `infrastructure`, and `presentation` folders when a complex module needs them. `make:controller` and `make:service` remain available on demand; generated files follow module boundaries and pass lint and type checks unchanged. Other packages can register generators. The first working scaffold is exercised in the [early employee proof](../quickstart.md).
+**Done when:** `new` creates a local SQLite API app that boots on native `Bun.serve` and passes `bun test` without Docker or external brokers. `make:module` creates a flat module (`index.ts`, `routes.ts`, and service files) by default so the employee route needs no empty architecture directories, while an opt in flag scaffolds layered `domain`, `application`, `infrastructure`, and `presentation` folders when a complex module needs them. `make:controller` and `make:service` remain available on demand; generated files follow module boundaries and pass lint and type checks unchanged. Other packages can register generators. A `bun create` initializer (a `create-*` package) is the documented way in and produces the same app as `new`, so a newcomer installs nothing globally first. The first working scaffold is exercised in the [early employee proof](../quickstart.md).
 
 - [ ] Design it (spec): `/architect Scaffolding and Generators`
 

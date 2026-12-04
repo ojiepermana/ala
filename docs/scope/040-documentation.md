@@ -4,7 +4,7 @@
 
 The official docs: how to start, a guide for each capability, and the architecture behind it all.
 
-**Done when:** the [employee quickstart](../quickstart.md) contains runnable snippets from the reference app and passes its trial: at least 4 of 5 new JS developers each build a persistent endpoint, explain its validation error and pass `bun test` within 15 minutes without Docker or maintainer help. Run the first trial as soon as the early slice works and repeat for release. Full docs cover CRUD, every package's guide and API, the architecture decisions and boundary rules; examples are checked automatically.
+**Done when:** the [employee quickstart](../quickstart.md) contains runnable snippets from the reference app and passes its trial: at least 4 of 5 new JS developers each build a persistent endpoint, explain its validation error and pass `bun test` within 15 minutes without Docker or maintainer help. Run the first trial as soon as the early slice works and repeat for release. Full docs cover CRUD, every package's guide and API, the architecture decisions and boundary rules; examples are checked automatically. Each journey in the [scope index](./index.md#what-to-prove-first) has its own timed page, like the quickstart. A page for developers who come from Laravel maps each familiar concept to its Ala equivalent and says plainly what is absent (no Active Record models, no static facades).
 
 - [ ] Design it (spec): `/architect Documentation`
 

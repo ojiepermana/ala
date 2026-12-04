@@ -2,7 +2,7 @@
 
 [Scope index](./index.md) · Phase: Skeleton
 
-The thinnest real thread through every layer, run from the reference app: one command boots the app, loads config, registers one provider and one module, resolves a service from the container, and serves one validated route through the HTTP engine adapter. Nothing is faked. It leans on the decisions from 000 and 002, and every later scope thickens one segment of it.
+The thinnest real thread through every layer, run from the reference app: one command boots the app, loads config, registers one module through its setup function, hands a service its dependencies as plain arguments, and serves one validated route through the default HTTP engine. A container token appears only where a replaceable contract needs one. Nothing is faked. It leans on the decisions from 000 and 002, and every later scope thickens one segment of it.
 
 **Done when:** one command boots the reference app; a plain function validates input, calls a service, and returns JSON through the default native `Bun.serve` HTTP engine. Bad input returns a consistent error, a stop signal shuts down cleanly, and a portless `app.fetch` HTTP test proves the path. Do not require a database, an external HTTP framework, or a generated client to complete this scope.
 

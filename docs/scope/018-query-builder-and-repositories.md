@@ -4,7 +4,7 @@
 
 Offer typed query composition and repositories without turning records into Active Record objects. Native SQL remains a supported way to implement a module's data access contract.
 
-**Done when:** the employee module works without Kysely or a model base class; with Kysely enabled, typed queries still execute as parameterized SQL, and `db:types` generates table types from the database schema so developers write no duplicate row interfaces. First class offset and cursor pagination helpers return standardized metadata that matches resource and OpenAPI schemas. A repository that supports soft delete hides deleted rows by default and can restore them. `make:model` generates a data shape with no persistence methods required. A route can explicitly register a resolver backed by its module contract; a parameter name alone never selects a table.
+**Done when:** the employee module works without Kysely or a model base class; with Kysely enabled, typed queries still execute as parameterized SQL, and `db:types` generates table types from the database schema so developers write no duplicate row interfaces. The early employee proof borrows a first slice of `db:types`, because a tagged template result carries no type from the schema without it. First class offset and cursor pagination helpers return standardized metadata that matches resource and OpenAPI schemas. A repository that supports soft delete hides deleted rows by default and can restore them. `make:model` generates a data shape with no persistence methods required. A route can explicitly register a resolver backed by its module contract; a parameter name alone never selects a table.
 
 - [ ] Design it (spec): `/architect Query Builder and Repositories`
 

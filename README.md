@@ -12,7 +12,7 @@ Ala is an application framework built on Bun and TypeScript for enterprise appli
 - **Native Bun speed and zero bloat defaults:** built directly on `Bun.serve`, `Bun.SQL` tagged templates, `Bun.redis`, `Bun.s3`, `Bun.password`, and `bun test`. Run a full app with sessions, queues, cache, and local mail on SQLite or PostgreSQL before adding external brokers.
 - **Modular monolith first:** one deployable application made of modules with enforced public boundaries, ready to split into services later.
 - **API first for every frontend:** declare Standard Schema routes once to infer handler types, emit OpenAPI, and generate a framework-agnostic TypeScript SDK for React, Vue, Svelte, TanStack, or Angular (with Angular as the first official enterprise adapter).
-- **Replaceable infrastructure, testable by default:** the HTTP engine, database, queue, cache, storage, and mail live behind contracts and ship with deterministic test fakes (`Queue.fake()`, `Mail.fake()`, `Storage.fake()`).
+- **Replaceable infrastructure, testable by default:** the HTTP engine, database, queue, cache, storage, and mail live behind contracts and ship with deterministic test fakes for the queue, mail, and storage. A fake belongs to one app instance, not a global static, so tests can run side by side.
 - **No mandatory ORM:** parameterized native SQL and first-class pagination on PostgreSQL, MySQL, and SQLite, with optional Kysely integration.
 
 Read [Your first employee endpoint](./docs/quickstart.md) for the developer experience we plan to prove first, and the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) for how we evaluate new abstractions and dependencies.
@@ -77,7 +77,7 @@ ala test
 | M1: Alpha | Container, configuration, providers, modules, HTTP, routing, validation, CLI | 004 to 015 |
 | M2: Beta | Database, authentication, authorization, events, queue, cache, storage, OpenAPI | 016 to 033 |
 | M3: Release candidate | Testing, Angular SDK, observability, security, benchmarks, documentation | 034 to 040 |
-| M4: Version 1.0 | Starter templates, stable APIs, release policy | 041 to 042 |
+| M4: Version 1.0 | Starter templates, authentication starter, stable APIs, release policy | 041 to 043 |
 
 ## Repository
 

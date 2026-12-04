@@ -4,7 +4,7 @@
 
 Declare routes with imported functions or controllers. Keep Laravel's useful route names and groups without requiring annotations or automatic class discovery.
 
-**Done when:** reference routes support HTTP methods, names, groups, prefixes, parameters, resource routes and API versions; `route:list` shows them. Global, group and route middleware run in a predictable order for plain `async` handlers and controllers alike. An ordinary route parameter does not trigger a database lookup.
+**Done when:** reference routes support HTTP methods, names, groups, prefixes, parameters, resource routes and API versions; `route:list` shows them. Global, group and route middleware run in a predictable order for plain `async` handlers and controllers alike. An ordinary route parameter does not trigger a database lookup. Route parameters reach a handler the same way in a portless test and on a live server, following the matching decision in [009](./009-http-kernel-and-engine-adapter.md).
 
 - [ ] Design it (spec): `/architect Routing and Middleware`
 

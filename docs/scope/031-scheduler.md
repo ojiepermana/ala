@@ -4,7 +4,7 @@
 
 Run commands on a schedule defined in code, safely even when several servers are running.
 
-**Done when:** `schedule:run` runs a due command on its cron schedule and logs the result. Runs do not overlap, and only one server runs a given scheduled occurrence when distributed coordination is enabled. Importing the HTTP app starts no scheduler timers and acquires no scheduler locks.
+**Done when:** `schedule:run` runs a due command on its cron schedule and logs the result. Runs do not overlap, and only one server runs a given scheduled occurrence when distributed coordination is enabled. Importing the HTTP app starts no scheduler timers and acquires no scheduler locks. Build on native `Bun.cron` (in process scheduling with time zones, where runs never stack inside one process) and `Bun.cron.parse` rather than a cron parsing dependency. A long running `schedule:work` is the default way to run it, and `schedule:run` stays for a system cron entry. What Ala adds is coordination across servers, through the lock contract in [028](./028-cache.md).
 
 - [ ] Design it (spec): `/architect Scheduler`
 

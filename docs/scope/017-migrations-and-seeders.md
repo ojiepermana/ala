@@ -4,7 +4,7 @@
 
 Change the database schema in versioned steps that can be reversed, and fill it with starting data.
 
-**Done when:** a developer creates the quickstart's employee table from an empty SQLite file using `make:migration` and `migrate`, without a model or Docker. Pending migrations run in order and are recorded; a second run makes no change, rollback reverses the last batch, and failures leave a known state. Seeders run on demand.
+**Done when:** a developer creates the quickstart's employee table from an empty SQLite file using `make:migration` and `migrate`, without a model or Docker. Pending migrations run in order and are recorded; a second run makes no change, rollback reverses the last batch, and failures leave a known state. On MySQL a schema change commits the open transaction, so a failed migration there cannot be rolled back as a unit; the spec says what a known state means on each database, and the docs repeat it. Migrations load through static imports or embedded files, so `migrate` also runs from the single file executable. Seeders run on demand.
 
 - [ ] Design it (spec): `/architect Migrations and Seeders`
 

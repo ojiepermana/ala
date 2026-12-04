@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M1
 
-The boot sequence of an app: providers register services and adapters, boot in dependency order, and the app shuts down gracefully.
+The boot sequence of an app: providers register services and adapters, boot in dependency order, and the app shuts down gracefully. Design it in one pass with [004](./004-container.md) and [008](./008-module-system.md), following the wiring decision in [002](./002-core-contracts.md).
 
-**Done when:** the reference app's providers wire dependencies explicitly, then boot in declared dependency order. A missing dependency stops startup with a clear message. Importing a provider alone does not open a connection or start a listener; on shutdown, the app finishes work in flight and releases resources in reverse order.
+**Done when:** the reference app's providers wire dependencies explicitly, then boot in declared dependency order. A provider is a plain function that receives what it needs and returns what it registers; no class or base class is required. A missing dependency stops startup with a clear message. Importing a provider alone does not open a connection or start a listener; on shutdown, the app finishes work in flight and releases resources in reverse order.
 
 - [ ] Design it (spec): `/architect Application Lifecycle and Providers`
 

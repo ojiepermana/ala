@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M1
 
-Business modules with real walls: each module registers explicitly, exposes a public API, and hides its internals, so a modular monolith can be split later.
+Business modules with real walls: each module registers explicitly, exposes a public API, and hides its internals, so a modular monolith can be split later. Design it in one pass with [004](./004-container.md) and [007](./007-application-lifecycle-and-providers.md), following the wiring decision in [002](./002-core-contracts.md).
 
-**Done when:** a module registers its provider and routes through explicit imports and follows the app lifecycle. A small module starts flat (`index.ts`, `routes.ts`, and its service or data files) without requiring unused `domain`, `application`, `infrastructure`, or `presentation` folders or base classes, and scales cleanly into layered subdirectories when complexity grows. Two reference modules communicate only through public `index.ts` exports; imports of another module's internals and dependency cycles fail an automated check.
+**Done when:** a module registers its provider and routes through explicit imports and follows the app lifecycle. Its setup function receives infrastructure such as the database handle and passes it to the module's services as plain arguments. Registration uses static imports, never a directory scan, so the app also runs as a single file executable. A small module starts flat (`index.ts`, `routes.ts`, and its service or data files) without requiring unused `domain`, `application`, `infrastructure`, or `presentation` folders or base classes, and scales cleanly into layered subdirectories when complexity grows. Two reference modules communicate only through public `index.ts` exports; imports of another module's internals and dependency cycles fail an automated check.
 
 - [ ] Design it (spec): `/architect Module System`
 

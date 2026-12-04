@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: Foundation
 
-Start from the [employee quickstart](../quickstart.md) before defining the first application, container, provider, module and HTTP engine contracts. For each one, point to the caller or replaceable boundary that needs it.
+Start from the [employee quickstart](../quickstart.md) before defining the first application, container, provider, module and HTTP engine contracts. For each one, point to the caller or replaceable boundary that needs it. Write the quickstart's real code first (routes, service, migration, test), plus five day two call sites (a protected route, a dispatched job, a sent mail, a policy check, and a test that uses a fake), and let those call sites choose the contracts.
 
-**Done when:** the first contracts depend on no adapter; an engine can hand a Web `Request` to the app and receive a `Response` without exposing a vendor type; one sample adapter passes a test written against the contract alone. Plain functions and internal module services need no container tokens to collaborate, and later capabilities add contracts along with their test fakes at first use rather than in anticipation of a package.
+**Done when:** the first contracts depend on no adapter; an engine can hand a Web `Request` to the app and receive a `Response` without exposing a vendor type; one sample adapter passes a test written against the contract alone. Plain functions and internal module services need no container tokens to collaborate, and later capabilities add contracts along with their test fakes at first use rather than in anticipation of a package. The spec settles three questions those call sites raise. First, how a module service receives infrastructure such as the database handle: as a plain argument from the module's setup function, with no token, static facade, or ambient lookup, so a test can pass an isolated database. Second, what a handler returns (decided with [012](./012-validation.md)). Third, who matches routes (decided with [009](./009-http-kernel-and-engine-adapter.md)). Container, provider, and module wiring is designed here as one decision that [004](./004-container.md), [007](./007-application-lifecycle-and-providers.md), and [008](./008-module-system.md) then build.
 
 - [ ] Design it (spec): `/architect Core Contracts`
 

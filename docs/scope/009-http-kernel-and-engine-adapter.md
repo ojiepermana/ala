@@ -4,7 +4,7 @@
 
 Use Web `Request` and `Response` as the public HTTP abstraction, with native `Bun.serve` as the default zero dependency engine and Elysia supported as a replaceable adapter. Ala supplies routing, validated data, and request context, not a second set of HTTP objects.
 
-**Done when:** `await app.fetch(request)` returns a standard `Response` without a listening port. Native `Bun.serve` runs by default with zero external framework dependencies, and the Elysia adapter passes the exact same contract suite, including streamed responses, Server Sent Events (`text/event-stream`), and request cancellation. Correlation IDs reach the logs, and the core imports no external HTTP framework.
+**Done when:** `await app.fetch(request)` returns a standard `Response` without a listening port. Native `Bun.serve` runs by default with zero external framework dependencies, and the Elysia adapter passes the exact same contract suite, including streamed responses, Server Sent Events (`text/event-stream`), and request cancellation. Correlation IDs reach the logs, and the core imports no external HTTP framework. The spec decides who matches routes: Ala's own matcher, or native `Bun.serve` routes compiled from Ala's route table. Either way a request resolves the same through `app.fetch(new Request(...))` and through the listening server, and nothing in the kernel depends on a `BunRequest` only property such as `params` or `cookies`. The Elysia adapter stays a thin host for the same kernel and does not shape its contracts. The kernel publishes request start, end, and error on `node:diagnostics_channel`, so [036](./036-observability.md) can trace it later without patching.
 
 - [ ] Design it (spec): `/architect HTTP Kernel and Engine Adapter`
 

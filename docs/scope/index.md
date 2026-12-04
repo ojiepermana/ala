@@ -1,6 +1,6 @@
 # Scope: Ala Framework
 
-Ala is an application framework on Bun and TypeScript with a developer experience that feels familiar to Laravel developers. It serves teams that build enterprise apps, SaaS platforms, and APIs as a modular monolith they can split later. This scope breaks the product requirements (`BUN-PRD-001`, version 0.1.0) into 43 numbered scopes, one file each. The whole product is described in the [README](../../README.md), and each scope file carries the requirements it covers.
+Ala is an application framework on Bun and TypeScript with a developer experience that feels familiar to Laravel developers. It serves teams that build enterprise apps, SaaS platforms, and APIs as a modular monolith they can split later. This scope breaks the product requirements (`BUN-PRD-001`, version 0.1.0) into 43 numbered scopes, one file each, plus [043](./043-authentication-starter.md), which a design review added. The whole product is described in the [README](../../README.md), and each scope file carries the requirements it covers.
 
 **Build approach:** Tracer Bullet (prove one thin real thread through every layer first, then thicken one segment at a time).
 **Workflow:** GA (after develop: check verify, then test, then a fresh model check review, then document). The project default level of rigor. `/architect` is the recommended first stop for a scope with a real decision, but skippable when you already know the build. Any scope can carry its own tag (e.g. `· Beta`) to do more or less.
@@ -9,17 +9,20 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## What to prove first
 
-Use the [JavaScript and Bun design guide](../js-bun-idioms.md) when designing and reviewing any scope. The requirements in each file remain the delivery commitments. The criteria above them describe how to meet those commitments without making every feature a cost of the default API app.
+Use the [JavaScript and Bun design guide](../js-bun-idioms.md) when designing and reviewing any scope. Its [table of Bun behaviors](../js-bun-idioms.md#bun-behaviors-to-design-around) lists what was checked on Bun 1.4.5 and which scope owns each one. The requirements in each file remain the delivery commitments. The criteria above them describe how to meet those commitments without making every feature a cost of the default API app.
 
 | When | Evidence to collect |
 |---|---|
-| Before settling the contracts in [002](./002-core-contracts.md) | Read the [one page employee quickstart](../quickstart.md) from the app author's side. Use its call sites to decide which contracts the first route actually needs, without requiring container tokens or four layer folders for a small module. |
+| Before settling the contracts in [002](./002-core-contracts.md) | Read the [one page employee quickstart](../quickstart.md) from the app author's side. Use its call sites to decide which contracts the first route actually needs, without requiring container tokens or four layer folders for a small module. Write that code for real first, plus five day two call sites (a protected route, a dispatched job, a sent mail, a policy check, a test that uses a fake). Settle wiring once, for [004](./004-container.md), [007](./007-application-lifecycle-and-providers.md), and [008](./008-module-system.md) together. |
 | In [003](./003-walking-skeleton.md) | Boot the real reference app; one validated route calls an injected service through the default `Bun.serve` HTTP engine, and [009](./009-http-kernel-and-engine-adapter.md) later proves the Elysia adapter against the same contract. Prove the error path and shutdown. Keep persistence and client generation out of this skeleton. |
-| Immediately after 003, before expanding the subsystems | Make the quickstart runnable: borrow only the flat module scaffold from [015](./015-scaffolding-and-generators.md), the parameterized `Bun.SQL` tagged template write and migration from [016](./016-database-connections-and-transactions.md) and [017](./017-migrations-and-seeders.md), and the portless HTTP and SQLite test harness from [034](./034-testing-utilities.md). Try it with five new JS developers as described in the quickstart. Fix the defaults where people get stuck. [040](./040-documentation.md) owns the guide and repeat trials. |
+| Immediately after 003, before expanding the subsystems | Make the quickstart runnable: borrow only the flat module scaffold from [015](./015-scaffolding-and-generators.md), the parameterized `Bun.SQL` tagged template write and migration from [016](./016-database-connections-and-transactions.md) and [017](./017-migrations-and-seeders.md), the first slice of `db:types` from [018](./018-query-builder-and-repositories.md), and the portless HTTP and SQLite test harness from [034](./034-testing-utilities.md). Try it with five new JS developers as described in the quickstart. Fix the defaults where people get stuck. [040](./040-documentation.md) owns the guide and repeat trials. |
 | Before settling the schema API in [012](./012-validation.md) | Use a Standard Schema compatible validator on that same POST route to generate OpenAPI and a framework agnostic TypeScript client. Rename a public response field, regenerate, and confirm the unchanged consumer no longer type checks. [033](./033-openapi.md) and [035](./035-frontend-sdk-and-angular-integration.md) later expand this proof to all routes and Angular. |
+| After the employee proof, one journey at a time | Build by user journey, not by package. First, sign in and call a protected route: borrow from [020](./020-authentication-core.md), [021](./021-token-authentication.md), and [024](./024-authorization.md). Second, send a welcome mail from a job: borrow from [026](./026-events.md), [027](./027-queue.md), and [032](./032-mail-and-notifications.md). Third, call the API from a frontend with the generated client: borrow from [033](./033-openapi.md) and [035](./035-frontend-sdk-and-angular-integration.md). Each journey gets its own timed page, like the quickstart, owned by [040](./040-documentation.md). |
 | As each M2 adapter contract lands | Borrow the fake pattern from [034](./034-testing-utilities.md) so events ([026](./026-events.md)), queues ([027](./027-queue.md)), cache ([028](./028-cache.md)), storage ([029](./029-storage.md)), and mail ([032](./032-mail-and-notifications.md)) each ship with deterministic in memory fakes and zero broker local or SQL defaults from day one. |
 
 These are early slices of the owning scopes, not new scopes or reasons to mark an entire subsystem done.
+
+**First release for outside developers (0.1).** The employee proof plus token sign in, the SQL queue, the portless test harness, and the generated client. Nothing else has to be finished before someone outside the team can try Ala. This line says when to publish a first version. It does not mark any scope `done`.
 
 ## At a glance
 
@@ -68,6 +71,7 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 | 040 | [Documentation](./040-documentation.md) | M3 | planned |
 | 041 | [Starter Templates](./041-starter-templates.md) | M4 | planned |
 | 042 | [Release Policy and Version 1.0](./042-release-policy-and-version-1.md) | M4 | planned |
+| 043 | [Authentication Starter](./043-authentication-starter.md) | M4 | planned |
 
 ## Phases
 
@@ -78,12 +82,20 @@ The scope number is the order for completing each capability. The early proofs a
 - **M1** (004 to 015, milestone M1 Framework Alpha) · 0 of 12 done. Thicken the core and the HTTP path, then the command line.
 - **M2** (016 to 033, milestone M2 Framework Beta) · 0 of 18 done. Data, identity, and the application services.
 - **M3** (034 to 040, milestone M3 Release Candidate) · 0 of 7 done. Prove it: testing, frontend, observability, security, performance, a real deployment, and docs.
-- **M4** (041 to 042, milestone M4 Version 1.0) · 0 of 2 done. Stabilize and release.
+- **M4** (041 to 043, milestone M4 Version 1.0) · 0 of 3 done. Stabilize and release. [043](./043-authentication-starter.md) carries the next free number but completes beside 041, before the release in 042.
 
 Several calls here go beyond what the requirements say, so change them if you disagree:
 
 - Cohesive zero dependency core capabilities in [000](./000-stack-and-architecture.md) expose clean subpath exports rather than requiring apps to install dozens of tiny standalone packages, while optional vendor adapters and integrations remain separate installable packages.
-- Native `Bun.serve` ships as the default zero dependency HTTP engine in [009](./009-http-kernel-and-engine-adapter.md), and the required Elysia adapter passes the exact same contract suite without placing an extra framework on the default request path.
+- Native `Bun.serve` ships as the default zero dependency HTTP engine in [009](./009-http-kernel-and-engine-adapter.md), and the required Elysia adapter passes the exact same contract suite without placing an extra framework on the default request path. It stays a thin host for the same kernel and does not shape its contracts.
+- Wiring is one decision. [002](./002-core-contracts.md) settles how a module's setup function hands infrastructure to its services, and [004](./004-container.md), [007](./007-application-lifecycle-and-providers.md), and [008](./008-module-system.md) are designed in one pass from it, so the container, providers, and modules do not grow into three overlapping abstractions.
+- A handler returns plain data that is checked against its response schema ([012](./012-validation.md)). A raw `Response` is the escape hatch for streams, Server Sent Events, and files.
+- The database contract an app sees is the `Bun.SQL` tagged template shape ([016](./016-database-connections-and-transactions.md)), and [019](./019-database-drivers.md) is a conformance suite with a list of dialect differences rather than three wrapper packages.
+- One application key and signer live in [005](./005-configuration.md), and one lock contract in [028](./028-cache.md). Every scope that signs or locks shares them.
+- The scheduler ([031](./031-scheduler.md)) builds on native `Bun.cron` and adds a long running `schedule:work` beside the `schedule:run` the requirements name.
+- Test fakes belong to an app instance, not a global static ([034](./034-testing-utilities.md)), so tests can run side by side.
+- The deployment target is a single file executable ([014](./014-cli.md), [039](./039-reference-application-and-deployment.md)), so modules, commands, and migrations register through static imports.
+- [043](./043-authentication-starter.md) is not in the requirements. It adds generated registration, sign in, password reset, and email verification as code the app owns.
 - Logging (006) moves forward from the M3 observability work, because every later scope needs to log; similarly, portless HTTP test helpers and contract fakes are borrowed early from Testing Utilities ([034](./034-testing-utilities.md)) as each M1 and M2 capability lands rather than waiting until M3 to make features testable.
 - Sessions ([022](./022-session-authentication.md)), Queue ([027](./027-queue.md)), Cache ([028](./028-cache.md)), and Mail ([032](./032-mail-and-notifications.md)) include memory, log, or SQL (`Bun.SQL`) drivers so an app runs locally and on a single server without requiring Redis, NATS, or SMTP first; Redis and S3 adapters build on native `Bun.redis` and `Bun.s3` clients where supported.
 - HTTP Protection (030), Scheduler (031), and Mail and Notifications (032) have no milestone in the requirements, so they sit near the end of M2. HTTP Protection follows the authentication scopes it guards, and the other two follow the queue and cache they lean on.

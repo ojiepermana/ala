@@ -4,7 +4,7 @@
 
 Keep computed values for a while behind one contract, in memory for one process or in a shared store for many.
 
-**Done when:** memory, SQL (`Bun.SQL`), and Redis (built on native `Bun.redis` without external npm Redis clients where Bun's primitive suffices) pass the shared get, set, delete, expiry, and invalidation tests. Stores declare support for tags and atomic operations; an unsupported operation reports that limit rather than silently doing less. Choosing memory or SQL cache needs no Redis client or connection.
+**Done when:** memory, SQL (`Bun.SQL`), and Redis (built on native `Bun.redis` without external npm Redis clients where Bun's primitive suffices) pass the shared get, set, delete, expiry, and invalidation tests. Stores declare support for tags and atomic operations; an unsupported operation reports that limit rather than silently doing less. Choosing memory or SQL cache needs no Redis client or connection. An atomic lock (acquire with an expiry, release only by its owner) is part of the contract where the store supports it; the scheduler in [031](./031-scheduler.md) and unique jobs in [027](./027-queue.md) use it and do not build their own. The Redis adapter documents what native `Bun.redis` lacks (Cluster and Sentinel) and the server version it needs.
 
 - [ ] Design it (spec): `/architect Cache`
 

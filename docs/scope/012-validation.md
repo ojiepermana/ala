@@ -4,7 +4,7 @@
 
 Validate input at runtime through a Standard Schema compatible abstraction, and give handlers data that is already typed.
 
-**Done when:** reusable runtime schemas (accepting `@standard-schema/spec` validators such as Zod, Valibot, or ArkType alongside JSON Schema extraction) infer validated data for handlers and reject bad input with the standard error shape. Declare the employee POST input and public response once each in a reusable `FormRequest` style route schema; before settling the API, generate OpenAPI and a framework agnostic TypeScript client, change a used response field, regenerate, and observe a type error in the unchanged consumer. Custom rules still run when they cannot be expressed in OpenAPI; document that limit rather than inventing a schema guarantee.
+**Done when:** reusable runtime schemas (accepting `@standard-schema/spec` validators such as Zod, Valibot, or ArkType alongside JSON Schema extraction) infer validated data for handlers and reject bad input with the standard error shape. Declare the employee POST input and public response once each in a reusable `FormRequest` style route schema; before settling the API, generate OpenAPI and a framework agnostic TypeScript client, change a used response field, regenerate, and observe a type error in the unchanged consumer. Custom rules still run when they cannot be expressed in OpenAPI; document that limit rather than inventing a schema guarantee. A handler that returns data has it type checked against the declared response schema, and a field the schema does not list never reaches the client. A handler that returns a raw `Response` skips that check, and the docs say so.
 
 - [ ] Design it (spec): `/architect Validation`
 
