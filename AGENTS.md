@@ -86,3 +86,6 @@ Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun id
 
 - Documentation is written in English. The repository owner usually writes requests in Indonesian.
 - Commits have gone directly to `main` so far, and the remote is `origin`.
+- Code is ES modules with named exports only. Every relative import ends in `.ts`, and a folder exposes its public surface through its own `index.ts`.
+- Each responsibility folder in `packages/ala-js/src` and each published package has a `README.md` with the six package facts (Responsibility, Public API, Dependencies, Contracts, Testing requirements, Compatibility policy). A folder README opens with `Tier: N` and lists the folders it imports under Dependencies ([spec 0001 governance](./docs/specs/0001-stack-and-architecture/index.md#governance)).
+- Format, lint, the boundary check, the extra TypeScript options, and CI are decided in [spec 0002](./docs/specs/0002-coding-standards-and-tooling/index.md).

@@ -29,7 +29,7 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | 000 | [Stack and Architecture](./000-stack-and-architecture.md) | Foundation | done |
-| 001 | [Coding Standards and Tooling](./001-coding-standards-and-tooling.md) | Foundation | planned |
+| 001 | [Coding Standards and Tooling](./001-coding-standards-and-tooling.md) | Foundation | in-progress |
 | 002 | [Core Contracts](./002-core-contracts.md) | Foundation | planned |
 | 003 | [Walking Skeleton](./003-walking-skeleton.md) | Skeleton | planned |
 | 004 | [Container](./004-container.md) | M1 | planned |

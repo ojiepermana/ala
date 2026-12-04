@@ -1,14 +1,21 @@
 # 001 - Coding Standards and Tooling
 
-[Scope index](./index.md) · Phase: Foundation
+[Scope index](./index.md) · Phase: Foundation · spec [0002](../specs/0002-coding-standards-and-tooling/index.md)
 
 Capture the conventions from the real scaffold, then install the checks that keep every later package honest: strict types, lint, format, and the dependency rules.
 
 **Done when:** root `AGENTS.md` reflects the real workspace; lint, format, strict type checks, package boundary checks and `bun test` run locally and in CI. A forbidden adapter import fails the boundary check. The starter needs neither decorator metadata nor another test runner to pass. Type checks run through `bun check` and tests through `bun test` (with `--parallel` in CI), so only lint, format, and the boundary check may need a tool from outside Bun, and each one answers the [design guide](../js-bun-idioms.md) questions before it is added.
 
-- [ ] Capture conventions + tooling choices: `/audit`
+- [x] Capture conventions + tooling choices: `/audit`
+- [x] Decide the tooling (spec): `/architect`
 - [ ] Install the tooling: `/develop tooling`
+  - [ ] Format, lint, and stricter TypeScript (AC-1, AC-2, AC-3, AC-9, AC-10)
+  - [ ] Boundary check with every automated rule (AC-4, AC-5, AC-6)
+  - [ ] Local gate, CI workflow, design guide row (AC-7, AC-8)
+- [ ] Verify it: `/check verify tooling`
 - [ ] Check it runs clean: `/test`
+- [ ] Review it (fresh model): `/check review tooling`
+- [ ] Document it: `/document tooling`
 
 ## Requirements
 
