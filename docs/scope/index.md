@@ -1,0 +1,105 @@
+# Scope: Ala Framework
+
+Ala is an application framework on Bun and TypeScript with a developer experience that feels familiar to Laravel developers. It serves teams that build enterprise apps, SaaS platforms, and APIs as a modular monolith they can split later. This scope breaks the [PRD](../../plan/prd.md) into 43 numbered scopes, one file each.
+
+**Build approach:** Tracer Bullet (prove one thin real thread through every layer first, then thicken one segment at a time).
+**Workflow:** GA (after develop: check verify, then test, then a fresh model check review, then document). The project default level of rigor. `/architect` is the recommended first stop for a scope with a real decision, but skippable when you already know the build. Any scope can carry its own tag (e.g. `· Beta`) to do more or less.
+
+_These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a scope, use `/develop` and skip `/architect`. You decide when a scope is `done`._
+
+## At a glance
+
+| # | Feature | Phase | Status |
+|---|---------|-------|--------|
+| 000 | [Stack and Architecture](./000-stack-and-architecture.md) | Foundation | planned |
+| 001 | [Coding Standards and Tooling](./001-coding-standards-and-tooling.md) | Foundation | planned |
+| 002 | [Core Contracts](./002-core-contracts.md) | Foundation | planned |
+| 003 | [Walking Skeleton](./003-walking-skeleton.md) | Skeleton | planned |
+| 004 | [Container](./004-container.md) | M1 | planned |
+| 005 | [Configuration](./005-configuration.md) | M1 | planned |
+| 006 | [Logging](./006-logging.md) | M1 | planned |
+| 007 | [Application Lifecycle and Providers](./007-application-lifecycle-and-providers.md) | M1 | planned |
+| 008 | [Module System](./008-module-system.md) | M1 | planned |
+| 009 | [HTTP Kernel and Engine Adapter](./009-http-kernel-and-engine-adapter.md) | M1 | planned |
+| 010 | [Routing and Middleware](./010-routing-and-middleware.md) | M1 | planned |
+| 011 | [Controllers and Resources](./011-controllers-and-resources.md) | M1 | planned |
+| 012 | [Validation](./012-validation.md) | M1 | planned |
+| 013 | [Error Handling](./013-error-handling.md) | M1 | planned |
+| 014 | [CLI](./014-cli.md) | M1 | planned |
+| 015 | [Scaffolding and Generators](./015-scaffolding-and-generators.md) | M1 | planned |
+| 016 | [Database Connections and Transactions](./016-database-connections-and-transactions.md) | M2 | planned |
+| 017 | [Migrations and Seeders](./017-migrations-and-seeders.md) | M2 | planned |
+| 018 | [Query Builder and Repositories](./018-query-builder-and-repositories.md) | M2 | planned |
+| 019 | [Database Drivers](./019-database-drivers.md) | M2 | planned |
+| 020 | [Authentication Core](./020-authentication-core.md) | M2 | planned |
+| 021 | [Token Authentication](./021-token-authentication.md) | M2 | planned |
+| 022 | [Session Authentication](./022-session-authentication.md) | M2 | planned |
+| 023 | [OAuth2 and OIDC](./023-oauth2-and-oidc.md) | M2 | planned |
+| 024 | [Authorization](./024-authorization.md) | M2 | planned |
+| 025 | [Multi Tenant Authorization](./025-multi-tenant-authorization.md) | M2 | planned |
+| 026 | [Events](./026-events.md) | M2 | planned |
+| 027 | [Queue](./027-queue.md) | M2 | planned |
+| 028 | [Cache](./028-cache.md) | M2 | planned |
+| 029 | [Storage](./029-storage.md) | M2 | planned |
+| 030 | [HTTP Protection](./030-http-protection.md) | M2 | planned |
+| 031 | [Scheduler](./031-scheduler.md) | M2 | planned |
+| 032 | [Mail and Notifications](./032-mail-and-notifications.md) | M2 | planned |
+| 033 | [OpenAPI](./033-openapi.md) | M2 | planned |
+| 034 | [Testing Utilities](./034-testing-utilities.md) | M3 | planned |
+| 035 | [Frontend SDK and Angular Integration](./035-frontend-sdk-and-angular-integration.md) | M3 | planned |
+| 036 | [Observability](./036-observability.md) | M3 | planned |
+| 037 | [Security Hardening and Audit Logging](./037-security-hardening-and-audit-logging.md) | M3 | planned |
+| 038 | [Performance Benchmarking](./038-performance-benchmarking.md) | M3 | planned |
+| 039 | [Reference Application and Deployment](./039-reference-application-and-deployment.md) | M3 | planned |
+| 040 | [Documentation](./040-documentation.md) | M3 | planned |
+| 041 | [Starter Templates](./041-starter-templates.md) | M4 | planned |
+| 042 | [Release Policy and Version 1.0](./042-release-policy-and-version-1.md) | M4 | planned |
+
+## Phases
+
+The scope number is the build order. Phases follow the PRD milestones.
+
+- **Foundation** (000 to 002, PRD milestone M0) · 0 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
+- **Skeleton** (003, PRD milestone M0) · 0 of 1 done. One thin real thread through every layer, running in the reference app.
+- **M1** (004 to 015, the PRD calls it Framework Alpha) · 0 of 12 done. Thicken the core and the HTTP path, then the command line.
+- **M2** (016 to 033, Framework Beta) · 0 of 18 done. Data, identity, and the application services.
+- **M3** (034 to 040, Release Candidate) · 0 of 7 done. Prove it: testing, frontend, observability, security, performance, a real deployment, and docs.
+- **M4** (041 to 042, Version 1.0) · 0 of 2 done. Stabilize and release.
+
+Two calls here go beyond what the PRD says, so change them if you disagree:
+
+- Logging (006) moves forward from the M3 observability work, because every later scope needs to log.
+- Scheduler (031) and Mail and Notifications (032) have no milestone in the PRD, so they sit near the end of M2, after the queue and cache they lean on.
+
+## Deferred
+
+Out of scope for the current build pass, kept so the plan stays honest.
+
+- **MCP integration**: `integrations/mcp` is in the PRD package list but has no requirement, milestone, or acceptance criterion · needs a decision
+- **Service extraction**: tooling and guidance for moving a module out into its own service (the PRD principle "Microservices Ready") · needs a decision
+
+## Legend
+
+**Scope and feature.** Each numbered scope is one feature in the words of the workflow. Skills find it by its row in the table above and by its file.
+
+**Numbering.** Three digits, in build order, written as `000 - Name` in the heading and `000-name.md` as the file. A new scope takes the next free number. A number is never reused.
+
+**The decision box.** Every scope has exactly one, the box whose label ends with `(spec)`. Its wording varies (`Design it (spec)` normally, `Decide the stack (spec)` on 000), so skills find it by that `(spec)` ending, never by an exact label. Every other box is an execution box, and `/architect` never ticks one.
+
+**Scope lifecycle**: the scope file updates as the work moves. Each row is what it shows and who sets it.
+
+| State | Set by | The scope file shows |
+|---|---|---|
+| `planned` · needs a decision | `/scope` | one box: `Design it (spec): /architect <scope>` |
+| `in-progress` (designed) | **`/architect` at spec capture** | `Design it` ticked; spec linked; `Build it: /develop <scope>` with **2 to 5 milestones**; then `Verify it`, `Test it`, `Review it`, and `Document it` |
+| `in-progress` (building) | `/develop` | milestone boxes tick one by one; code pointer filled |
+| `in-progress` (verified) | `/check verify` | `Build it` and its milestones ticked; `Verify it` ticked |
+| `done` | **you, when you decide it is** (any skill sets it when you say so); `/sync` reconciles | the boxes you ran are ticked and the skipped ones are marked skipped; after `/test` is the suggested point to call it done |
+
+- **Next step** = the first unticked box (always a command or a tracked milestone).
+- **needs a decision** = run `/architect` first; otherwise go straight to `/develop` (or `/audit` for standards and tooling). The tag drops once the spec is captured.
+- **Build tasks live in the spec's `## Build plan`, not here**: a scope file carries only the milestone rollup.
+- **Status** `planned` → `in-progress` → `done`, plus `existing` (built before this workflow) and `dropped` (taken out of scope, kept for history).
+- **Workflow tier tag** beside a heading (e.g. `· Beta`) sets the rigor of that one scope above or below the project default; no tag inherits GA. Tier names describe rigor. They are not the PRD milestones of the same name.
+- **Workflow** (header line) is the project default, what runs after `/develop`: **Prototype** = nothing; **Alpha** = `/check verify`; **Beta** = `/check verify` then `/test`; **GA** = adds a fresh model `/check review` then `/document`. A scope built on a decision that is not ratified yet (an `Assumed` spec) stays flagged, but that never blocks `done`.
+- **Pointer line** (`spec <n> · code in <path>`): the spec link is added by `/architect`, the code path by `/develop`. The **PRD** line names the PRD parts the scope covers.
