@@ -1,0 +1,49 @@
+# CI for the Ala workspace (spec 0002, "CI").
+# Format and lint run on the Bun floor only, so a newer Bun that formats
+# differently cannot turn CI red by itself. Type checks, tests, the build, and
+# the outside view run on the floor and on the latest stable Bun.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  static:
+    name: Format, lint, boundaries (Bun 1.4.5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
+      - run: bun fmt --check
+      - run: bun run lint
+      - run: bun run boundaries
+
+  test:
+    name: Check, test, build (Bun ${{ matrix.bun-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bun-version: ["1.4.5", "latest"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.bun-version }}
+      - run: bun install --frozen-lockfile
+      - run: bun check
+      - run: bun test --parallel
+      - run: bun run build
+      - run: bun run outside-view

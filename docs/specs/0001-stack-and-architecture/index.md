@@ -41,7 +41,7 @@ Reasoning, the options that lost, and the evidence from the probes: see [rationa
 | Observability | Events on `node:diagnostics_channel` inside `ala-js`. `@ala-js/opentelemetry` subscribes. | The OpenTelemetry packages are npm dependencies. | 036 |
 | Testing | `bun test`. Fakes and conformance suites in `ala-js/testing`. | A contract ships with its fake. | 034 |
 | CLI | The `ala` command is a bin of `ala-js`, with an `ala-js/cli` subpath | Production commands ship with the runtime. | Home here, commands in 014 |
-| Format and lint | `bun fmt` is native in 1.4.5. Lint and the boundary check are picked in scope 001. | `bun lint` is documented but not in stable 1.4.5 (basis: probe log). | 001 |
+| Format and lint | `bun fmt`, oxlint, and the `bun run boundaries` check, as decided in spec [0002](../0002-coding-standards-and-tooling/index.md). | `bun lint` is documented but not in stable 1.4.5 (basis: probe log). | 001, spec 0002 |
 | Deployment | A single file executable through `bun build --compile` | Static imports only (basis: `docs/js-bun-idioms.md`). | 014, 039 |
 | Release | One shared version, published with `bun publish` | The release tool is chosen in scope 042. | Version rule here, tool in 042 |
 | License | MIT, `Copyright (c) 2026 Ala contributors` | Same license as Bun, Elysia, and Laravel. | Here |
