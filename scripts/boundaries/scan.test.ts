@@ -1,0 +1,180 @@
+import { describe, expect, test } from "bun:test";
+import { ScanError, scanImports } from "./scan.ts";
+
+const specifiers = (source: string) => scanImports(source).map((ref) => ref.specifier);
+
+describe("scanImports finds every import form", () => {
+  test("static imports, with and without bindings", () => {
+    const source = [
+      'import a from "a";',
+      'import { b, c as d } from "b";',
+      'import * as e from "e";',
+      'import f, { g } from "f";',
+      'import "side-effect";',
+      'import json from "./data.json" with { type: "json" };',
+    ].join("\n");
+    expect(scanImports(source)).toEqual([
+      { specifier: "a", line: 1, typeOnly: false },
+      { specifier: "b", line: 2, typeOnly: false },
+      { specifier: "e", line: 3, typeOnly: false },
+      { specifier: "f", line: 4, typeOnly: false },
+      { specifier: "side-effect", line: 5, typeOnly: false },
+      { specifier: "./data.json", line: 6, typeOnly: false },
+    ]);
+  });
+
+  test("type only imports and exports are marked typeOnly", () => {
+    const source = [
+      'import type { A } from "a";',
+      'import type B from "b";',
+      'export type { C } from "c";',
+      'export type * from "d";',
+      'import { type E } from "e";',
+    ].join("\n");
+    expect(scanImports(source).map((ref) => [ref.specifier, ref.typeOnly])).toEqual([
+      ["a", true],
+      ["b", true],
+      ["c", true],
+      ["d", true],
+      ["e", false],
+    ]);
+  });
+
+  test("a default import named type is not type only", () => {
+    expect(scanImports('import type from "t";')).toEqual([
+      { specifier: "t", line: 1, typeOnly: false },
+    ]);
+    expect(scanImports('import type, { x } from "t";')[0]?.typeOnly).toBe(false);
+  });
+
+  test("re-exports", () => {
+    const source = [
+      'export * from "a";',
+      'export * as ns from "b";',
+      'export { c } from "c";',
+      "export { local };",
+      "export const x = 1;",
+      'export default "not-a-module";',
+    ].join("\n");
+    expect(specifiers(source)).toEqual(["a", "b", "c"]);
+  });
+
+  test("dynamic import, import in type positions, and require", () => {
+    const source = [
+      'const a = await import("a");',
+      'type B = import("b").Cache;',
+      'let c: typeof import("c");',
+      'const d = require("d");',
+      'const e = await import("e", { with: { type: "json" } });',
+    ].join("\n");
+    expect(specifiers(source)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  test("the line is the line of the specifier in a multi line import", () => {
+    const source = 'import {\n  a,\n  b,\n} from\n  "multi";\n';
+    expect(scanImports(source)).toEqual([{ specifier: "multi", line: 5, typeOnly: false }]);
+  });
+});
+
+describe("scanImports ignores what is not an import", () => {
+  test("comments", () => {
+    const source = [
+      '// import a from "a";',
+      '/* import b from "b";',
+      '   require("c") */',
+      'import real from "real";',
+    ].join("\n");
+    expect(scanImports(source)).toEqual([{ specifier: "real", line: 4, typeOnly: false }]);
+  });
+
+  test("strings and templates that look like imports", () => {
+    const source = [
+      "const a = 'import x from \"a\"';",
+      'const b = "require(\\"b\\")";',
+      'const c = `import d from "d"`;',
+      'import real from "real";',
+    ].join("\n");
+    expect(specifiers(source)).toEqual(["real"]);
+  });
+
+  test("methods and properties named import or require", () => {
+    const source = [
+      'loader.import("a");',
+      'obj?.require("b");',
+      "const o = { import: 1, require: 2 };",
+      "const m = import.meta.dir;",
+      'this.#import("c");',
+    ].join("\n");
+    expect(specifiers(source)).toEqual([]);
+  });
+
+  test("a dynamic import whose argument is not a plain string", () => {
+    const source = ["const a = await import(name);", 'const b = await import("x" + y);'].join("\n");
+    expect(specifiers(source)).toEqual([]);
+  });
+
+  test("regular expression literals, including quotes and slashes inside", () => {
+    const source = [
+      'const a = /import x from "a"/;',
+      "const b = x.match(/['\"]/g);",
+      "const c = [/[/]/, /\\//];",
+      "if (!/^a/.test(s)) {}",
+      'function f() { return /"/; }',
+      'import real from "real";',
+    ].join("\n");
+    expect(specifiers(source)).toEqual(["real"]);
+  });
+
+  test("division is not a regular expression", () => {
+    const source = ["const a = b / c / d;", 'const e = (f) / 2; import g from "g";'].join("\n");
+    expect(specifiers(source)).toEqual(["g"]);
+  });
+
+  test("a hashbang line", () => {
+    expect(specifiers('#!/usr/bin/env bun\nimport a from "a";\n')).toEqual(["a"]);
+  });
+});
+
+describe("template literal parts are scanned as code", () => {
+  test("an import inside ${ } is found, nested to any depth", () => {
+    const source = [
+      'const a = `x ${await import("one")} y`;',
+      'const b = `outer ${`inner ${require("two")} ${"}"}`} end`;',
+      "const c = `${{ k: 1 }.k}`;",
+      'import after from "after";',
+    ].join("\n");
+    expect(scanImports(source)).toEqual([
+      { specifier: "one", line: 1, typeOnly: false },
+      { specifier: "two", line: 2, typeOnly: false },
+      { specifier: "after", line: 4, typeOnly: false },
+    ]);
+  });
+
+  test("a regular expression right after ${ is skipped", () => {
+    expect(specifiers('const a = `${/"/.source}`;\nimport b from "b";\n')).toEqual(["b"]);
+  });
+
+  test("line numbers stay right across multi line templates", () => {
+    const source = 'const t = `a\nb\n${1}\nc`;\nimport x from "x";\n';
+    expect(scanImports(source)).toEqual([{ specifier: "x", line: 5, typeOnly: false }]);
+  });
+});
+
+describe("input still open at the end is a scan error", () => {
+  const cases: [string, string][] = [
+    ["string", 'import a from "a;\n'],
+    ["block comment", "/* never closed\n"],
+    ["template literal", "const a = `open\n"],
+    ["template part", "const a = `x ${ 1 + \n"],
+    ["regular expression", "const a = /open\n"],
+  ];
+  for (const [label, source] of cases) {
+    test(label, () => {
+      expect(() => scanImports(source)).toThrow(ScanError);
+    });
+  }
+
+  test("the error names the line where the literal opened", () => {
+    expect(() => scanImports('\n\nconst a = "x\n')).toThrow("opened on line 3");
+  });
+});
