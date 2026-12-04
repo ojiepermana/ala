@@ -1,7 +1,7 @@
 # 0001. Stack and architecture for the Ala workspace
 
 **Date**: 2026-12-04
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

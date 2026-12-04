@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 4,
+  "revision": 5,
   "run_id": "af-20261204-000",
   "objective": "Finish scope 000 Stack and Architecture: scaffold from spec 0001, then check verify, test, check review (fresh model), document (GA tier).",
   "repository": "/Users/ojiepermana/Development/ojiepermana/bun",
@@ -168,10 +168,17 @@
       "reason": "AGENTS.md: the user decides when a scope is done",
       "mode": "auto",
       "source": "repository policy"
+    },
+    {
+      "id": "D3",
+      "workflow": "scope",
+      "topic": "scope 000 status",
+      "choice": "done; spec 0001 Accepted",
+      "mode": "ask",
+      "source": "user 2026-12-05 'Yes, mark done'"
     }
   ],
   "outstanding": [
-    "User: mark scope 000 done (then spec 0001 Status becomes Accepted via /sync).",
     "Commits on main are not pushed (034a2d8..HEAD).",
     "Review minor/nit fixes accepted on rechecks, not re-reviewed; reviewer Sonnet weaker than Opus author.",
     "Spec 0001 follow-up: update docs that show bare `ala <command>` (README, quickstart, scopes 010,014,015,017,018,027,031,034,041) -> /architect or /scope owner.",
