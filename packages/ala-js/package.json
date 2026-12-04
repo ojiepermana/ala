@@ -3,10 +3,16 @@
   "version": "0.0.0",
   "description": "Ala: an application framework for Bun and TypeScript.",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/ojiepermana/ala.git", "directory": "packages/ala-js" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ojiepermana/ala.git",
+    "directory": "packages/ala-js"
+  },
   "type": "module",
   "sideEffects": false,
-  "engines": { "bun": ">=1.4.5" },
+  "engines": {
+    "bun": ">=1.4.5"
+  },
   "exports": {
     ".": {
       "@ala-js/source": "./src/index.ts",
@@ -14,7 +20,17 @@
       "bun": "./src/index.ts"
     }
   },
-  "files": ["src", "dist", "!src/**/*.test.ts"],
-  "scripts": { "build": "tsc -p tsconfig.build.json", "prepack": "bun run build" },
-  "devDependencies": { "typescript": "catalog:", "@types/bun": "catalog:" }
+  "files": [
+    "src",
+    "dist",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/bun": "catalog:"
+  }
 }

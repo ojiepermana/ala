@@ -67,7 +67,9 @@ try {
 
   console.log(`step pack: ala-js into ${dir}`);
   await $`${bun} pm pack --destination ${dir}`.cwd(join(root, "packages/ala-js")).quiet();
-  const tarballs = (await Array.fromAsync(new Bun.Glob("ala-js-*.tgz").scan({ cwd: dir }))).sort();
+  const tarballs = (
+    await Array.fromAsync(new Bun.Glob("ala-js-*.tgz").scan({ cwd: dir }))
+  ).toSorted();
   const tarball = tarballs.at(-1);
   if (tarball === undefined) throw new Error(`bun pm pack wrote no ala-js tarball into ${dir}`);
 

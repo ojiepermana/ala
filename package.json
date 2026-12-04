@@ -3,12 +3,28 @@
   "private": true,
   "type": "module",
   "workspaces": {
-    "packages": ["packages/*", "adapters/*", "integrations/*", "apps/*"],
-    "catalog": { "typescript": "^7.0.2", "@types/bun": "^1.4.5" }
+    "packages": [
+      "packages/*",
+      "adapters/*",
+      "integrations/*",
+      "apps/*"
+    ],
+    "catalog": {
+      "typescript": "^7.0.2",
+      "@types/bun": "^1.4.5",
+      "oxlint": "1.96.0"
+    }
   },
   "scripts": {
     "build": "bun run --filter '*' build",
-    "outside-view": "bun scripts/outside-view.ts"
+    "lint": "oxlint --deny-warnings",
+    "boundaries": "bun scripts/check-boundaries.ts",
+    "outside-view": "bun scripts/outside-view.ts",
+    "gate": "bun fmt --check && bun run lint && bun run boundaries && bun check && bun test --parallel && bun run build"
   },
-  "devDependencies": { "typescript": "catalog:", "@types/bun": "catalog:" }
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/bun": "catalog:",
+    "oxlint": "catalog:"
+  }
 }
