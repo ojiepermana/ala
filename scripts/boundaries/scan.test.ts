@@ -178,3 +178,18 @@ describe("input still open at the end is a scan error", () => {
     expect(() => scanImports('\n\nconst a = "x\n')).toThrow("opened on line 3");
   });
 });
+
+describe("line endings", () => {
+  test("Windows line endings keep line numbers right", () => {
+    const source = '// note\r\nimport a from "a";\r\n\r\nexport * from "b";\r\n';
+    expect(scanImports(source).map((ref) => [ref.specifier, ref.line])).toEqual([
+      ["a", 2],
+      ["b", 4],
+    ]);
+  });
+
+  test("a string continued with a backslash newline counts the line", () => {
+    const source = 'const s = "a\\\nb";\nimport x from "x";\n';
+    expect(scanImports(source)).toEqual([{ specifier: "x", line: 3, typeOnly: false }]);
+  });
+});
