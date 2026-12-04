@@ -1,0 +1,50 @@
+{
+  "schema_version": 2,
+  "kind": "agent_flow_run_state",
+  "revision": 1,
+  "run_id": "af-20261204-000",
+  "objective": "Finish scope 000 Stack and Architecture: scaffold from spec 0001, then check verify, test, check review (fresh model), document (GA tier).",
+  "repository": "/Users/ojiepermana/Development/ojiepermana/bun",
+  "workspace": "_root",
+  "runtime_kind": "claude_code",
+  "runtime_evidence": "Claude desktop app (Code tab) session; ccd_session start_session host launcher, SendMessage and Agent tools in live schema; 2026-12-04T00:00:00+07:00",
+  "target_selection": {
+    "selector": "000 - Stack and Architecture",
+    "kind": "linked_bundle",
+    "canonical_path": "docs/scope/000-stack-and-architecture.md",
+    "linked_spec": "docs/specs/0001-stack-and-architecture/index.md",
+    "workspace": "_root",
+    "requested_action": "resume remaining work (develop onward)"
+  },
+  "workflow_depth": "GA",
+  "execution_mode": "sessions",
+  "decision_policy": { "default_mode": "auto", "workflow_overrides": {}, "source": "skill_default" },
+  "capability_assessment_ref": "team.md",
+  "model_resolution_ref": null,
+  "agents": [
+    { "agent_id": "leader", "workflow_skill": null, "context_provenance": "inline", "status": "RUNNING", "runtime_kind": "claude_code", "model": "claude-opus-5-5 (session)" }
+  ],
+  "tasks": [
+    {
+      "task_id": "T1-scaffold-000",
+      "feature_id": "000",
+      "workflow_skill": "develop,check verify,test,check review,document",
+      "assigned_agent": "session:scaffold-000",
+      "execution_placement": "inline (inside sub-session)",
+      "specification": "docs/specs/0001-stack-and-architecture/index.md",
+      "acceptance_criteria": "Spec 0001 'First scaffold' and 'Commands': bun install, bun run build, bun check, bun test, bun run outside-view all exit 0 on Bun 1.4.5.",
+      "dependencies": [],
+      "owned_paths": ["package.json", "bun.lock", "tsconfig.base.json", "tsconfig.json", "LICENSE", ".gitignore", "scripts/", "packages/", "docs/reviews/", "CHANGELOG.md", "test-preferences.json"],
+      "decision_mode": "auto",
+      "decision_policy_source": "skill_default",
+      "status": "ASSIGNED",
+      "next_action": "Launch linked session scaffold-000."
+    }
+  ],
+  "sessions": [],
+  "decisions": [
+    { "id": "D1", "workflow": "agent-flow", "topic": "execution mode", "recommendation": "sessions", "choice": "sessions (Linked Sessions, 1 session)", "reason": "Claude Code default; single tightly coupled scaffold target, so one session.", "mode": "ask", "source": "user intake confirmation 2026-12-04" }
+  ],
+  "outstanding": [],
+  "updated_at": "2026-12-04T00:00:00+07:00"
+}
