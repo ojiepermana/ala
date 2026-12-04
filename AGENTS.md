@@ -4,13 +4,25 @@ This file provides guidance to AI coding agents working in this repository.
 
 ## State of the repository
 
-Ala is a planned application framework on Bun and TypeScript with a Laravel-style developer experience. The repository is in the planning stage and holds documentation only:
+Ala is a planned application framework on Bun and TypeScript with a Laravel-style developer experience. The repository is early in the build: mostly planning documents plus the empty workspace scaffold. The key documents:
 
 - `README.md`: the short product overview.
 - `docs/scope/index.md`: the build plan, a status table of 44 numbered scopes (43 from the requirements, plus 043 added by a design review) plus the legend that defines how scope files work.
 - `docs/scope/NNN-name.md`: one file per scope.
 
-There is no `package.json`, source code, or test suite yet, so there are no build, lint, or test commands. The workspace is scaffolded by scope 000 (Stack and Architecture). The requirements name Bun Workspaces and Bun Test, but the layout and tooling are not decided until that scope's spec exists. Update this file with real commands once 000 and 001 land.
+The workspace is scaffolded (scope 000, spec [0001](./docs/specs/0001-stack-and-architecture/index.md)): a private root `ala-workspace`, the main package `packages/ala-js` (TypeScript source plus `.d.ts`, subpath exports, zero runtime dependencies), and the `packages/create-ala` stub. Lint and the boundary check arrive with scope 001.
+
+## Commands
+
+All run from the repository root on Bun 1.4.5 or newer, and all exit 0 on a clean clone:
+
+- `bun install` (CI adds `--frozen-lockfile`)
+- `bun run build` writes `dist/*.d.ts` for each package with a `build` script
+- `bun check` type checks every workspace through the root `tsconfig.json`, no build needed
+- `bun test` runs every `*.test.ts`; tests sit next to the source they cover (`test-preferences.json`)
+- `bun run outside-view` packs `ala-js` and checks it from a throwaway app, the way a user sees it
+
+Do not add a `check` or `fmt` script to the root `package.json`: it would hide the built in `bun check` and `bun fmt`.
 
 ## How the plan is organized
 
@@ -40,7 +52,15 @@ These are fixed by the requirements and apply to any code written here. They are
 - No mandatory ORM: native SQL, with an optional query builder.
 - Major architectural decisions need an ADR, and breaking changes need migration documentation.
 
-The planned workspace has four top-level groups: `packages/` (framework), `adapters/` (replaceable infrastructure), `integrations/` (Angular, openapi-ts, MCP), and `templates/` (starter apps).
+The workspace has five top-level groups: `packages/` (framework), `adapters/` (replaceable infrastructure), `integrations/` (Angular, openapi-ts, MCP), `templates/` (starter apps), and `apps/` (private apps such as the reference app). A group's folder appears when its first scope lands.
+
+## Stack
+
+Bun 1.4.5+ and TypeScript, one main package `ala-js` with `@ala-js/*` add ons only where an npm dependency is needed, `create-ala` as the initializer, `bun test`, MIT license. The full table lives in [spec 0001](./docs/specs/0001-stack-and-architecture/index.md#proposed-stack).
+
+## Build approach
+
+Tracer Bullet, as recorded in the [scope index](./docs/scope/index.md).
 
 ## Bun idioms
 
@@ -57,6 +77,10 @@ Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun id
 ## Required skills
 
 - Always use the `modern-web-guidance` skill in this repository. Invoke it before starting work on a task, and follow its guidance for any HTML, CSS, or client-side JavaScript.
+
+## Agent skills
+
+- Declined: Agent Skill and MCP search for Bun and TypeScript (spec 0001).
 
 ## Conventions
 
