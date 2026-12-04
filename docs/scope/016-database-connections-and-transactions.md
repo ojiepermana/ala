@@ -4,7 +4,7 @@
 
 Talk to a SQL database through a contract: managed connections, native SQL with parameters, and transactions. One driver first, proven end to end.
 
-**Done when:** the reference app writes and reads an employee record in a real database; every value goes in as a parameter, never by building strings; a failed transaction rolls back fully; connections are pooled, several named connections can live side by side, and all of them close on shutdown.
+**Done when:** the first adapter uses `Bun.SQL` to create and read an employee in a local SQLite file that survives restart. Values are parameters, not string fragments. Transactions pass their handle explicitly and roll back on failure; overlapping operations do not share transaction state. Named connections coexist, use pooling where the driver supports it and close on shutdown. Only infrastructure imports the driver; the quickstart needs no query builder.
 
 - [ ] Design it (spec): `/architect Database Connections and Transactions`
 

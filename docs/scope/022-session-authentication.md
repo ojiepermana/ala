@@ -4,7 +4,7 @@
 
 Sessions kept on the server and a guard that uses them, for apps where people sign in through a browser.
 
-**Done when:** sign in creates a session and sign out destroys it; the session id changes on sign in; session storage sits behind a contract and can be replaced; cookies ship with safe defaults; an expired session is rejected.
+**Done when:** sign in creates a session and rotates its ID; sign out destroys it and expired sessions are rejected. The store is replaceable and cookies have safe defaults. A handler can return a standard `Response` without losing the session cookie; API routes that do not use sessions neither create a session nor access its store.
 
 - [ ] Design it (spec): `/architect Session Authentication`
 

@@ -4,7 +4,7 @@
 
 Keep each tenant's users and data apart, so one app can serve many organizations safely.
 
-**Done when:** every request resolves to a tenant; roles and permissions are scoped to a tenant; a user of one tenant cannot read or change another tenant's records, proven by tests that try.
+**Done when:** in a tenant enabled app, each tenant request resolves its tenant and scopes roles, permissions and record access to it. Two tenants' requests pause at the same `await` and resume with their original contexts. Neither can read or change the other's employee, including through a route resolver. A single tenant starter does not need a tenancy service.
 
 - [ ] Design it (spec): `/architect Multi Tenant Authorization`
 

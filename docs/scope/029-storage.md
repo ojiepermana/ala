@@ -4,7 +4,7 @@
 
 Save and read files through one contract, on local disk or an S3 compatible store, including uploads that arrive in a request.
 
-**Done when:** an upload is checked for type and size before it is stored; files can be written, read, streamed, and deleted on both stores; a temporary link can be created where the store supports it; both stores pass the same conformance tests.
+**Done when:** the local and S3 adapters pass shared write, read, stream and delete tests; uploads are checked for type and size before acceptance. A Web `ReadableStream` can reach a `Response` without loading the entire file into memory. Temporary URLs are available where supported, and selecting local storage requires no S3 setup.
 
 - [ ] Design it (spec): `/architect Storage`
 

@@ -4,7 +4,7 @@
 
 The official docs: how to start, a guide for each capability, and the architecture behind it all.
 
-**Done when:** a new developer can go from install to a working CRUD module by following the docs alone; every package has a guide and an API reference; the architecture decisions and the dependency rules are published; code samples in the docs are checked automatically.
+**Done when:** the [employee quickstart](../quickstart.md) contains runnable snippets from the reference app and passes its trial: at least 4 of 5 new JS developers each build a persistent endpoint, explain its validation error and pass `bun test` within 15 minutes without Docker or maintainer help. Run the first trial as soon as the early slice works and repeat for release. Full docs cover CRUD, every package's guide and API, the architecture decisions and boundary rules; examples are checked automatically.
 
 - [ ] Design it (spec): `/architect Documentation`
 

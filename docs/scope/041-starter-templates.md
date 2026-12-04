@@ -4,7 +4,7 @@
 
 Starting points beyond the API template, for the common shapes of app.
 
-**Done when:** `new` can create an app from each of the `api`, `web`, and `fullstack` templates; each one boots, passes its own tests, and ships with safe production defaults.
+**Done when:** `new` can create `api`, `web` and `fullstack` apps that boot, pass their tests and have safe production defaults. The API starter still runs the SQLite quickstart with no frontend dependencies. A starter that selects a frontend consumes the public API from its own project; opting into that template does not change what an API app installs.
 
 - [ ] Design it (spec): `/architect Starter Templates`
 

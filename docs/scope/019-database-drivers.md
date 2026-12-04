@@ -4,7 +4,7 @@
 
 Add the remaining SQL databases, so PostgreSQL, MySQL, and SQLite all work behind the same contract.
 
-**Done when:** all three drivers pass the same database conformance tests, including transactions, migrations, and the query builder; switching the reference app from one to another is a config change only.
+**Done when:** PostgreSQL, MySQL and SQLite pass the same contract tests for transactions, migrations and the optional query builder. The reference app uses that tested subset and switches by configuration alone. Document dialect specific SQL as such: changing configuration does not promise to translate arbitrary application SQL.
 
 - [ ] Design it (spec): `/architect Database Drivers`
 

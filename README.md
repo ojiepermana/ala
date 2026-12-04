@@ -8,11 +8,13 @@ Ala is an application framework built on Bun and TypeScript for enterprise appli
 
 ## Principles
 
-- **Familiar:** Laravel conventions such as controllers, services, providers, policies, and an `ala` CLI.
+- **Familiar without mandatory ceremony:** start with a plain function and Web `Request` and `Response`. Controllers, providers, policies, and an `ala` CLI give growing apps a familiar structure.
 - **Modular monolith first:** one deployable application made of modules with real boundaries, which can be split into services later.
 - **API first:** OpenAPI is generated from the application, and frontends consume a generated TypeScript SDK. Angular is the first official integration.
 - **Replaceable infrastructure:** the HTTP engine, database, queue, cache, storage, and mail are adapters behind contracts.
 - **No mandatory ORM:** native SQL and an optional query builder on PostgreSQL, MySQL, and SQLite.
+
+Read [Your first employee endpoint](./docs/quickstart.md) for the developer experience we plan to prove first, and the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) for how we evaluate new abstractions and dependencies.
 
 ## Features
 
@@ -76,6 +78,8 @@ ala test
 ## Repository
 
 ```text
-README.md      what Ala is (this file)
-docs/scope/    the build plan: index.md plus one file per scope
+README.md               what Ala is (this file)
+docs/quickstart.md      the first developer journey (design target)
+docs/js-bun-idioms.md   design and review criteria
+docs/scope/             the build plan: index.md plus one file per scope
 ```

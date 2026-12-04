@@ -4,7 +4,7 @@
 
 Produce the API description straight from the routes and schemas already written, so the docs and the client code never drift from the real API.
 
-**Done when:** the generated document covers every route with its request and response schemas, its API version, its authentication needs, and the standard error shapes; generating twice from the same code gives the same output; a documentation page serves it; the output is ready to feed a client generator.
+**Done when:** extend the employee contract proof from [012](./012-validation.md) to every route. Generate request, public response and error schemas, API versions and authentication requirements from the route declarations, without a second set of DTOs. Two runs produce identical output, a docs page serves it, and the document feeds the client generator without exposing private record fields.
 
 - [ ] Design it (spec): `/architect OpenAPI`
 

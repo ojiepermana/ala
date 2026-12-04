@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M1
 
-Declare routes the way a Laravel developer expects, and run every request through a middleware pipeline.
+Declare routes with imported functions or controllers. Keep Laravel's useful route names and groups without requiring annotations or automatic class discovery.
 
-**Done when:** routes support all HTTP methods, names, groups, prefixes, parameters, resource routes, and API versions; middleware runs globally, per group, and per route in a predictable order; `route:list` prints every registered route; the reference app defines its routes this way.
+**Done when:** reference routes support HTTP methods, names, groups, prefixes, parameters, resource routes and API versions; `route:list` shows them. Global, group and route middleware run in a predictable order for plain `async` handlers and controllers alike. An ordinary route parameter does not trigger a database lookup.
 
 - [ ] Design it (spec): `/architect Routing and Middleware`
 

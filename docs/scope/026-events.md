@@ -4,7 +4,7 @@
 
 Let parts of an app react to what happened without knowing each other: one side dispatches an event, listeners handle it.
 
-**Done when:** an event reaches all of its listeners; listeners run in the same request by default and can be marked to run later; a failing listener is reported and does not hide the others; modules in the reference app talk through events.
+**Done when:** reference modules exchange events through public contracts and ordinary listener functions. Dispatch waits for local listeners, including promises, and reports failures without hiding other listeners. Only listeners explicitly marked for later use the queue; an `async` function alone does not require a broker.
 
 - [ ] Design it (spec): `/architect Events`
 

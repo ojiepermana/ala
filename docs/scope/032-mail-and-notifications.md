@@ -4,7 +4,7 @@
 
 Send mail through a transport that can be replaced, and send one notification through several channels.
 
-**Done when:** a templated mail goes out through the SMTP adapter; a notification goes out on each of its channels; sending can run through the queue; the delivery status is recorded, and a failure is retried or reported.
+**Done when:** a templated message can be sent and awaited through the SMTP adapter without a queue. Notifications reach the selected channels; queued delivery uses the job contract, records status and retries or reports failure. The default API app does not load a mail transport or require credentials to boot.
 
 - [ ] Design it (spec): `/architect Mail and Notifications`
 

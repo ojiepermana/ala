@@ -4,7 +4,7 @@
 
 Stateless sign in for APIs: signed access tokens with refresh, and API tokens that a user can create and revoke.
 
-**Done when:** sign in returns an access token and a refresh token; an expired or tampered token is rejected; a refresh issues a new pair and the old refresh token stops working; an API token can be created, limited in what it may do, used, and revoked.
+**Done when:** sign in returns an access token and a refresh token; expired or tampered tokens are rejected, and refresh rotates the pair and invalidates the old refresh token. An API token can be issued, limited, used and revoked. The token guard works on a standard `Request` without requiring session middleware; concurrent bearer requests keep separate identities.
 
 - [ ] Design it (spec): `/architect Token Authentication`
 

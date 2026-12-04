@@ -4,7 +4,7 @@
 
 See what a running app is doing: metrics, traces that follow a request across services, and endpoints that say whether the app is alive and ready.
 
-**Done when:** one request produces a trace that links its HTTP, database, and queue work under one correlation id; core metrics are exported through the open telemetry standard named in the requirements below; health and readiness checks report the state of the app and of what it depends on.
+**Done when:** with OpenTelemetry enabled, a trace links one request to its database and queued work under one correlation ID, and core metrics are exported. Health and readiness report on the app and its configured dependencies. With export disabled, local request logs and health checks still work without loading an exporter or contacting a collector.
 
 - [ ] Design it (spec): `/architect Observability`
 

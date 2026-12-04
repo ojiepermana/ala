@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M2
 
-A typed way to build queries, and a repository pattern on top of it, without forcing an ORM on anyone.
+Offer typed query composition and repositories without turning records into Active Record objects. Native SQL remains a supported way to implement a module's data access contract.
 
-**Done when:** queries are composed with their types checked at build time and still run as parameterized SQL; a repository gives a module its data access behind a contract; soft deleted rows are hidden by default and can be restored; `make:model` generates a model; a route parameter can resolve straight to a record.
+**Done when:** the employee module works without Kysely or a model base class; with Kysely enabled, typed queries still execute as parameterized SQL. A repository that supports soft delete hides deleted rows by default and can restore them. `make:model` generates a data shape with no persistence methods required. A route can explicitly register a resolver backed by its module contract; a parameter name alone never selects a table.
 
 - [ ] Design it (spec): `/architect Query Builder and Repositories`
 

@@ -4,7 +4,7 @@
 
 Capture the conventions from the real scaffold, then install the checks that keep every later package honest: strict types, lint, format, and the dependency rules.
 
-**Done when:** root `AGENTS.md` reflects the real workspace; lint, format, strict type checks, and the package dependency rules run clean on your machine and in continuous integration; breaking a rule fails the check.
+**Done when:** root `AGENTS.md` reflects the real workspace; lint, format, strict type checks, package boundary checks and `bun test` run locally and in CI. A forbidden adapter import fails the boundary check. The starter needs neither decorator metadata nor another test runner to pass.
 
 - [ ] Capture conventions + tooling choices: `/audit`
 - [ ] Install the tooling: `/develop tooling`

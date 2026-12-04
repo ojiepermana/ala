@@ -4,7 +4,7 @@
 
 Dependency injection that is explicit and typed: you bind a contract to an implementation and the container builds the object graph for you.
 
-**Done when:** singleton, transient, and scoped lifetimes work; constructor injection, interface binding, and factory binding resolve correctly; a circular dependency fails with a clear message that names the cycle; lifecycle hooks fire in order; the reference app resolves all its services through the container.
+**Done when:** singleton, transient and scoped lifetimes work. A typed runtime token and explicit factory bind an interface without reflection or decorators; functions and constructors receive the resulting dependency. The reference app wires services at startup, names cycles in errors and runs lifecycle hooks in order. A test pauses two requests with distinct identities at an `await`, resumes both and proves neither sees the other's scoped state.
 
 - [ ] Design it (spec): `/architect Container`
 

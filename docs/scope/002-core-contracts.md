@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: Foundation
 
-The framework's version of a data model: the contracts between the core and everything replaceable (application, container, provider, module, HTTP engine), plus the pattern each adapter uses to prove it honors its contract. This is the most expensive thing to redo later.
+Start from the [employee quickstart](../quickstart.md) before defining the first application, container, provider, module and HTTP engine contracts. For each one, point to the caller or replaceable boundary that needs it.
 
-**Done when:** the first contracts are exported from `contracts` and depend on no adapter; one sample adapter passes a conformance test written against its contract; later scopes can add their own contracts the same way.
+**Done when:** the first contracts depend on no adapter; an engine can hand a Web `Request` to the app and receive a `Response` without exposing a vendor type; one sample adapter passes a test written against the contract alone. Later capabilities add contracts at their first use, not in anticipation of a package.
 
 - [ ] Design it (spec): `/architect Core Contracts`
 

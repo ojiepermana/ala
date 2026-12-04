@@ -4,7 +4,7 @@
 
 Run commands on a schedule defined in code, safely even when several servers are running.
 
-**Done when:** a task with a cron expression runs when it is due through `schedule:run`; a task that is still running is not started a second time; with several servers only one of them runs a given task; every run is logged with its result.
+**Done when:** `schedule:run` runs a due command on its cron schedule and logs the result. Runs do not overlap, and only one server runs a given scheduled occurrence when distributed coordination is enabled. Importing the HTTP app starts no scheduler timers and acquires no scheduler locks.
 
 - [ ] Design it (spec): `/architect Scheduler`
 

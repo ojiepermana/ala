@@ -4,7 +4,7 @@
 
 Business modules with real walls: each module registers explicitly, exposes a public API, and hides its internals, so a modular monolith can be split later.
 
-**Done when:** a module registers with its own provider and routes and follows the app lifecycle; another module can reach it only through its public contract; reaching into another module's internals, or a dependency cycle between modules, fails an automated check; the reference app runs two modules that talk through a contract.
+**Done when:** a module registers its provider and routes through explicit imports and follows the app lifecycle. Two reference modules communicate through public exports; imports of another module's internals and dependency cycles fail an automated check. The same rules work for a small module without requiring unused directories or base classes.
 
 - [ ] Design it (spec): `/architect Module System`
 

@@ -4,7 +4,7 @@
 
 The base of sign in: guards that decide who the caller is, a way to look up users, and safe password hashing.
 
-**Done when:** a guard contract exists and one guard works end to end in the reference app (register, sign in, reach a protected route, get rejected without credentials); passwords are stored only as strong hashes; more than one guard can be configured side by side.
+**Done when:** one guard supports registration, sign in and a protected reference route; a caller without credentials is rejected. Password handling uses Bun's password hashing and verification rather than a new hash format. Multiple guards can coexist; the resolved identity belongs to this request, not the guard singleton.
 
 - [ ] Design it (spec): `/architect Authentication Core`
 

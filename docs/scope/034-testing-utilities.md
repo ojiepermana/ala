@@ -4,7 +4,7 @@
 
 The test helpers an app developer gets from the framework, so feature tests are short and trustworthy.
 
-**Done when:** a test can call the app over HTTP without opening a network port; each database test starts from a clean state; factories build records; queue and event fakes record what was dispatched; a service can be swapped for a mock through the container; the adapter conformance tests can be reused by adapters written outside the framework; the `test` command runs it all.
+**Done when:** promote the quickstart's portless `app.fetch(new Request(...))` test into reusable examples for `bun test`. Database tests start clean; factories, queue and event fakes and container overrides are available when needed. External adapters can run the conformance suites. `ala test` forwards to Bun Test and preserves failure exit codes; using helpers does not require the CLI.
 
 - [ ] Design it (spec): `/architect Testing Utilities`
 

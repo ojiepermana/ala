@@ -4,7 +4,7 @@
 
 Start a new app and add pieces to it from the command line, in the standard layout, so a CRUD module takes minutes.
 
-**Done when:** `new` creates an API app that boots and passes its own tests; `make:module`, `make:controller`, and `make:service` generate files in the standard module layout that pass lint and type checks untouched; later scopes can register their own generators.
+**Done when:** `new` creates a local SQLite API app that boots and passes `bun test` without Docker. `make:module` gives the employee route a place to live without generating unused layers. `make:controller` and `make:service` remain available on demand; generated files follow the module boundaries and pass lint and type checks unchanged. Other packages can register generators. The first working scaffold is exercised in the [early employee proof](../quickstart.md).
 
 - [ ] Design it (spec): `/architect Scaffolding and Generators`
 

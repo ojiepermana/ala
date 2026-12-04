@@ -4,7 +4,7 @@
 
 One place where exceptions become responses, so every API error looks the same to a client.
 
-**Done when:** any thrown error, expected or not, becomes a response in one standard error shape with the right status; validation, not found, and forbidden errors each map predictably; unexpected errors are logged with their correlation id and never leak internals to the client.
+**Done when:** the HTTP boundary maps errors to a standard `Response` with the right status. An empty employee name produces `422` and a field error for `name`; not found and forbidden map predictably. Unexpected errors are logged with the request's correlation ID without leaking internals. Functions and controllers use the same mapping, and domain errors do not import HTTP.
 
 - [ ] Design it (spec): `/architect Error Handling`
 

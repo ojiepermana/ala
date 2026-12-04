@@ -26,7 +26,7 @@ Scopes are driven by a skill workflow, described in the legend of `docs/scope/in
 
 Numbering rules: three digits, heading `NNN - Name`, file `NNN-name.md`. A new scope takes the next free number, and a number is never reused. When a scope's status changes, update both its file and the table and phase counts in `docs/scope/index.md`.
 
-The build approach is Tracer Bullet: scope 003 (Walking Skeleton) proves one thin real thread through every layer in the reference app, and every later scope thickens one segment of it.
+The build approach is Tracer Bullet: scope 003 (Walking Skeleton) proves one thin real thread through the reference app. The [early checkpoints](./docs/scope/index.md#what-to-prove-first) borrow small pieces of later scopes without changing their completion order or status.
 
 ## Architecture constraints from the requirements
 
@@ -46,6 +46,7 @@ The planned workspace has four top-level groups: `packages/` (framework), `adapt
 
 Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun idioms are a standing concern in every design and code decision.
 
+- Use the [JavaScript and Bun design guide](./docs/js-bun-idioms.md) when writing a spec or reviewing a change. Check new abstractions, dependencies and default runtime costs against the [employee quickstart](./docs/quickstart.md) or a concrete PRD requirement.
 - Prefer what Bun provides natively (for example `Bun.serve`, `Bun.SQL`, `Bun.file`, `Bun.password`, `bun test`, Bun Workspaces) over a Node.js API or an npm package that does the same job.
 - Add an external dependency only when Bun has no native equivalent, and say why in the spec or ADR.
 - Do not port a Laravel or Node.js pattern as is. Express the concept the way Bun and TypeScript would.

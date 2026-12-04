@@ -4,7 +4,7 @@
 
 Promise stability and keep the promise: versioning rules, compatibility guarantees, migration guides, and the 1.0 release itself.
 
-**Done when:** the release and compatibility policy is published; the public API of every package is marked stable, and a breaking change fails an automated check; a migration guide exists for every breaking change; all 18 acceptance criteria listed below pass; version 1.0 is published.
+**Done when:** publish the release and compatibility policy, stable public APIs for every package, and migration guides for breaking changes. An automated check detects a break, including a change to the generated client contract. All 18 PRD criteria pass; the [quickstart trial](./040-documentation.md) and [runtime budgets](./038-performance-benchmarking.md) have recorded results that meet their targets before 1.0 is published.
 
 - [ ] Design it (spec): `/architect Release Policy and Version 1.0`
 

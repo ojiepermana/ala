@@ -4,7 +4,7 @@
 
 Change the database schema in versioned steps that can be reversed, and fill it with starting data.
 
-**Done when:** `make:migration` creates a migration; `migrate` applies pending ones in order and records them; `migrate:rollback` reverses the last batch; a failed migration leaves the database in a known state; seeders load data on demand.
+**Done when:** a developer creates the quickstart's employee table from an empty SQLite file using `make:migration` and `migrate`, without a model or Docker. Pending migrations run in order and are recorded; a second run makes no change, rollback reverses the last batch, and failures leave a known state. Seeders run on demand.
 
 - [ ] Design it (spec): `/architect Migrations and Seeders`
 

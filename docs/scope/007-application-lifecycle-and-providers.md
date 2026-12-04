@@ -4,7 +4,7 @@
 
 The boot sequence of an app: providers register services and adapters, boot in dependency order, and the app shuts down gracefully.
 
-**Done when:** providers register and then boot in a predictable order that respects their declared dependencies; a missing provider dependency stops startup with a clear message; on a stop signal the app finishes work in flight and releases resources in reverse order; the reference app wires every service through providers.
+**Done when:** the reference app's providers wire dependencies explicitly, then boot in declared dependency order. A missing dependency stops startup with a clear message. Importing a provider alone does not open a connection or start a listener; on shutdown, the app finishes work in flight and releases resources in reverse order.
 
 - [ ] Design it (spec): `/architect Application Lifecycle and Providers`
 

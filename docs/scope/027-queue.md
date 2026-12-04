@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M2
 
-Run work in the background: you dispatch a job, a worker picks it up, and a failure is retried and never lost.
+Run work in a separate worker with visible retry and failure handling. A job carries data, not a live request, database transaction or container instance.
 
-**Done when:** `queue:work` processes dispatched jobs; a failing job retries with backoff and then lands in a failed jobs list; delayed jobs run on time; a worker finishes its current job before it stops and recovers after a crash; event listeners marked to run later go through the queue; the Redis and NATS backends pass the same conformance tests.
+**Done when:** `queue:work` runs each job in a fresh scope; delayed jobs and queued listeners run, failures retry with backoff and exhausted jobs remain visible. Workers finish current work on shutdown and recover after a crash. Redis and NATS pass the same contract tests; the quickstart starts neither a worker nor a broker connection.
 
 - [ ] Design it (spec): `/architect Queue`
 

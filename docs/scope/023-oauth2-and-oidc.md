@@ -4,7 +4,7 @@
 
 Let people sign in through an external identity provider using the standard flows.
 
-**Done when:** a user signs in to the reference app through one external provider and lands on a local account; forged or replayed callbacks are rejected; adding another provider takes config and a small adapter.
+**Done when:** the reference app signs a user in through one external provider and associates a local account; forged or replayed callbacks are rejected. A second provider needs only configuration and an adapter. Provider SDKs and credentials belong to the enabled integration; the default API app needs neither.
 
 - [ ] Design it (spec): `/architect OAuth2 and OIDC`
 

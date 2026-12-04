@@ -4,7 +4,7 @@
 
 Turn the OpenAPI document into a typed client, and make that client feel at home in an Angular app that lives in its own project.
 
-**Done when:** a typed client is generated from the reference app's OpenAPI document; an Angular app calls the reference app through generated services, signs in, and handles the standard errors; after an API change, generating again surfaces the change as a type error in the frontend; the plain client also works without Angular.
+**Done when:** the generated TypeScript client calls the reference app without importing Bun server code, Angular or handwritten copies of DTOs. The early employee fixture still fails type checking when a used field is renamed and the client regenerated. In a separate Angular project, generated services sign in, call the API and handle the same standard errors. Angular remains the first official integration, not a dependency of the plain client.
 
 - [ ] Design it (spec): `/architect Frontend SDK and Angular Integration`
 

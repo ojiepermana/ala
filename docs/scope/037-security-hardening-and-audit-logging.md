@@ -4,7 +4,7 @@
 
 Close out the security list in the requirements below, and keep a trustworthy record of who did what.
 
-**Done when:** sign in, permission changes, and other sensitive actions write audit records that normal code paths cannot change; every item on the security list below has an automated test that tries to break it; no known critical finding is left open.
+**Done when:** sign in, permission changes and other sensitive actions produce audit records normal code paths cannot change. Overlapping requests produce records for the correct actor and tenant without recording credentials. Every security requirement below has an automated test and no known critical finding remains. The minimal API path gets the same applicable protections as a controller.
 
 - [ ] Design it (spec): `/architect Security Hardening and Audit Logging`
 

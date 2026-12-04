@@ -2,9 +2,9 @@
 
 [Scope index](./index.md) · Phase: M1
 
-Controllers that receive their dependencies and the request, and resources that shape what goes back out.
+Offer controllers for related actions and resources for shaping public data. A plain function remains a supported endpoint, not a shortcut around validation or middleware.
 
-**Done when:** a controller gets its services by constructor injection and the current request by injection; every response goes through one response abstraction; a resource turns a domain object into a stable JSON shape, for one item or a list; the reference app endpoints use both.
+**Done when:** a reference controller receives services by constructor and the current Web `Request` by injection. A resource maps one record or a list to public JSON without exposing internal fields. A controller and a plain function both use the same schema and middleware path and can return a standard `Response`; neither needs a base class.
 
 - [ ] Design it (spec): `/architect Controllers and Resources`
 

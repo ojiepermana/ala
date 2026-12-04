@@ -4,7 +4,7 @@
 
 Load settings and environment values once at startup and hand them to the rest of the app in typed form, with secrets kept out of code.
 
-**Done when:** config files and environment values load per environment; a missing or invalid required value stops startup with a clear message; code reads typed config through the container; secrets never appear in logs or error output.
+**Done when:** config files and Bun environment values are validated once at startup and injected as typed config. Missing required settings stop startup with a clear message; secrets never appear in logs or errors. The SQLite starter boots without credentials for services it has not enabled.
 
 - [ ] Design it (spec): `/architect Configuration`
 

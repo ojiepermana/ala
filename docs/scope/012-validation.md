@@ -4,7 +4,7 @@
 
 Validate input at runtime through one schema abstraction, and give handlers data that is already typed.
 
-**Done when:** a request schema rejects bad input with one consistent error shape and passes typed data to the handler; schemas can be reused and custom rules can be added; every schema can be described in a form the OpenAPI scope can read later.
+**Done when:** reusable runtime schemas infer validated data for handlers and reject bad input with the standard error shape. Declare the employee POST input and public response once each; before settling the API, generate OpenAPI and a plain TypeScript client, change a used response field, regenerate, and observe a type error in the unchanged consumer. Custom rules still run when they cannot be expressed in OpenAPI; document that limit rather than inventing a schema guarantee.
 
 - [ ] Design it (spec): `/architect Validation`
 

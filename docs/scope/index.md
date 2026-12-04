@@ -7,6 +7,19 @@ Ala is an application framework on Bun and TypeScript with a developer experienc
 
 _These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a scope, use `/develop` and skip `/architect`. You decide when a scope is `done`._
 
+## What to prove first
+
+Use the [JavaScript and Bun design guide](../js-bun-idioms.md) when designing and reviewing any scope. The requirements in each file remain the delivery commitments. The criteria above them describe how to meet those commitments without making every feature a cost of the default API app.
+
+| When | Evidence to collect |
+|---|---|
+| Before settling the contracts in [002](./002-core-contracts.md) | Read the [one page employee quickstart](../quickstart.md) from the app author's side. Use its call sites to decide which contracts the first route actually needs. |
+| In [003](./003-walking-skeleton.md) | Boot the real reference app; one validated route calls an injected service through the HTTP adapter. Prove the error path and shutdown. Keep persistence and client generation out of this skeleton. |
+| Immediately after 003, before expanding the subsystems | Make the quickstart runnable: borrow only the scaffold from [015](./015-scaffolding-and-generators.md), the SQLite write and migration from [016](./016-database-connections-and-transactions.md) and [017](./017-migrations-and-seeders.md), and the native HTTP test from [034](./034-testing-utilities.md). Try it with five new JS developers as described in the quickstart. Fix the defaults where people get stuck. [040](./040-documentation.md) owns the guide and repeat trials. |
+| Before settling the schema API in [012](./012-validation.md) | Use that same POST route to generate OpenAPI and a plain TypeScript client. Rename a public response field, regenerate, and confirm the unchanged consumer no longer type checks. [033](./033-openapi.md) and [035](./035-frontend-sdk-and-angular-integration.md) later expand this proof to all routes and Angular. |
+
+These are early slices of the owning scopes, not new scopes or reasons to mark an entire subsystem done.
+
 ## At a glance
 
 | # | Feature | Phase | Status |
@@ -57,7 +70,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## Phases
 
-The scope number is the build order. Phases follow the milestones in the requirements.
+The scope number is the order for completing each capability. The early proofs above can borrow a small piece before its owner is complete. Phases follow the milestones in the requirements.
 
 - **Foundation** (000 to 002, milestone M0 Architecture and RFC) · 0 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
 - **Skeleton** (003, milestone M0 Architecture and RFC) · 0 of 1 done. One thin real thread through every layer, running in the reference app.

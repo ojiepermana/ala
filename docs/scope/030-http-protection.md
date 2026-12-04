@@ -4,7 +4,7 @@
 
 The safety defaults every public API needs at its front door.
 
-**Done when:** cross origin rules, rate limits, and request size limits can be configured and are on by default with safe values; a request over a limit gets the standard error; protection against cross site request forgery covers routes that use sessions; each protection has a test that tries to get past it.
+**Done when:** configurable cross origin rules, rate limits and request size limits have safe defaults; a request over a limit gets the standard error. CSRF protection covers routes that use sessions. A plain function and a controller receive the same protections through the HTTP pipeline, without reading a streaming body twice; tests cover each protection.
 
 - [ ] Design it (spec): `/architect HTTP Protection`
 
