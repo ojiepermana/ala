@@ -1,0 +1,48 @@
+# AGENTS.md
+
+This file provides guidance to AI coding agents working in this repository.
+
+## State of the repository
+
+Ala is a planned application framework on Bun and TypeScript with a Laravel-style developer experience. The repository is in the planning stage and holds documentation only:
+
+- `README.md`: the short product overview.
+- `docs/scope/index.md`: the build plan, a status table of 43 numbered scopes plus the legend that defines how scope files work.
+- `docs/scope/NNN-name.md`: one file per scope.
+
+There is no `package.json`, source code, or test suite yet, so there are no build, lint, or test commands. The workspace is scaffolded by scope 000 (Stack and Architecture). The requirements name Bun Workspaces and Bun Test, but the layout and tooling are not decided until that scope's spec exists. Update this file with real commands once 000 and 001 land.
+
+## How the plan is organized
+
+The scope number is the build order. Each scope file has the same shape: an intent paragraph, a **Done when** line, a checklist of next steps, and a **Requirements** section copied from the product requirements (`BUN-PRD-001`, version 0.1.0). That Requirements section is the source of truth for what the scope must deliver. The original PRD file is no longer in the repository, and the README no longer carries the full detail, so do not treat the README as complete.
+
+Scopes are driven by a skill workflow, described in the legend of `docs/scope/index.md`:
+
+- `/scope` maintains the scope files, `/architect <scope>` writes a spec to `docs/specs/`, `/develop <scope>` builds it, then `/check verify`, `/test`, `/check review`, and `/document` follow. The project default tier is GA, which runs all of them. A tag beside a scope heading (for example `· Beta`) changes the rigor for that scope.
+- A scope tagged `needs a decision` should go through `/architect` before `/develop`.
+- The next step of a scope is its first unticked checkbox. The box whose label ends with `(spec)` is the decision box, and only `/architect` ticks it.
+- Status moves `planned` → `in-progress` → `done`. The user decides when a scope is `done`.
+- Build tasks belong in the spec's `## Build plan`. A scope file carries only the milestone rollup.
+
+Numbering rules: three digits, heading `NNN - Name`, file `NNN-name.md`. A new scope takes the next free number, and a number is never reused. When a scope's status changes, update both its file and the table and phase counts in `docs/scope/index.md`.
+
+The build approach is Tracer Bullet: scope 003 (Walking Skeleton) proves one thin real thread through every layer in the reference app, and every later scope thickens one segment of it.
+
+## Architecture constraints from the requirements
+
+These are fixed by the requirements and apply to any code written here. They are listed in full in `docs/scope/000-stack-and-architecture.md`.
+
+- Modular monolith first, with Domain, Application, Infrastructure, and Presentation boundaries inside each module.
+- Core must not depend on Elysia. Elysia is one HTTP engine adapter, and the engine must stay replaceable.
+- Domain must not depend on HTTP. Application must not depend on database implementations. Infrastructure implements application and domain contracts.
+- Modules talk to each other only through explicit public contracts, with no circular dependencies and no access to another module's internal repositories.
+- Every external integration (database, queue, cache, storage, mail) is an adapter behind a contract, and every adapter needs conformance tests against that contract.
+- No mandatory ORM: native SQL, with an optional query builder.
+- Major architectural decisions need an ADR, and breaking changes need migration documentation.
+
+The planned workspace has four top-level groups: `packages/` (framework), `adapters/` (replaceable infrastructure), `integrations/` (Angular, openapi-ts, MCP), and `templates/` (starter apps).
+
+## Conventions
+
+- Documentation is written in English. The repository owner usually writes requests in Indonesian.
+- Commits have gone directly to `main` so far, and the remote is `origin`.
