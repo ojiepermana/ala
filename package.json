@@ -1,0 +1,14 @@
+{
+  "name": "ala-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": {
+    "packages": ["packages/*", "adapters/*", "integrations/*", "apps/*"],
+    "catalog": { "typescript": "^7.0.2", "@types/bun": "^1.4.5" }
+  },
+  "scripts": {
+    "build": "bun run --filter '*' build",
+    "outside-view": "bun scripts/outside-view.ts"
+  },
+  "devDependencies": { "typescript": "catalog:", "@types/bun": "catalog:" }
+}
