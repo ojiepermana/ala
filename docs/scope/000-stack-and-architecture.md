@@ -1,13 +1,17 @@
-# 000 - Stack and Architecture · needs a decision
+# 000 - Stack and Architecture
 
-[Scope index](./index.md) · Phase: Foundation
+[Scope index](./index.md) · Phase: Foundation · spec [0001](../specs/0001-stack-and-architecture/index.md)
 
 Decide how the workspace is laid out and how packages, adapters, integrations, and templates relate, then scaffold an empty workspace that runs. Every later scope builds on this structure.
 
-**Done when:** the decision covers the workspace layout, package responsibilities, public APIs, dependencies, contracts, tests, compatibility, and ADRs; the empty workspace installs, builds, and passes one test. Distinguish internal responsibility folders from published npm packages so zero dependency core capabilities expose clean subpath exports (such as `ala/http`, `ala/routing`, `ala/testing`) instead of forcing dozens of separate core installs, while optional vendor adapters and integrations stay isolated. Use the [employee quickstart](../quickstart.md) to identify what the default API app needs, and apply the [design guide](../js-bun-idioms.md) before introducing new packages. Before more documents depend on them, confirm that the npm names the docs assume are free: the package behind `ala/...` subpath imports and the `create-*` initializer that `bun create` runs.
+**Done when:** the decision covers the workspace layout, package responsibilities, public APIs, dependencies, contracts, tests, compatibility, and ADRs; the empty workspace installs, builds, and passes one test. Distinguish internal responsibility folders from published npm packages so zero dependency core capabilities expose clean subpath exports (such as `ala-js/http`, `ala-js/routing`, `ala-js/testing`) instead of forcing dozens of separate core installs, while optional vendor adapters and integrations stay isolated. Use the [employee quickstart](../quickstart.md) to identify what the default API app needs, and apply the [design guide](../js-bun-idioms.md) before introducing new packages. Before more documents depend on them, confirm that the npm names the docs assume are free: the package behind `ala-js/...` subpath imports and the `create-*` initializer that `bun create` runs.
 
-- [ ] Decide the stack (spec): `/architect Stack and Architecture`
+- [x] Decide the stack (spec): `/architect Stack and Architecture`
 - [ ] Scaffold from the decision: `/develop Stack and Architecture`
+- [ ] Verify it: `/check verify Stack and Architecture`
+- [ ] Test it: `/test Stack and Architecture`
+- [ ] Review it (fresh model): `/check review Stack and Architecture`
+- [ ] Document it: `/document Stack and Architecture`
 
 ## Requirements
 
