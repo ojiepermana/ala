@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 3,
+  "revision": 4,
   "run_id": "af-20261204-000",
   "objective": "Finish scope 000 Stack and Architecture: scaffold from spec 0001, then check verify, test, check review (fresh model), document (GA tier).",
   "repository": "/Users/ojiepermana/Development/ojiepermana/bun",
@@ -30,7 +30,7 @@
       "agent_id": "leader",
       "workflow_skill": null,
       "context_provenance": "inline",
-      "status": "RUNNING",
+      "status": "COMPLETED",
       "runtime_kind": "claude_code",
       "model": "claude-opus-5-5 (session)"
     }
@@ -127,7 +127,7 @@
       },
       "permission_mode": "acceptEdits",
       "linked_parent": "local_330d4d7e-9690-438e-a5f3-5bb02117e8d0",
-      "status": "INTEGRATED",
+      "status": "CLEANED",
       "head": "fac11e6",
       "merge_commit": "167b23d",
       "stages": {
@@ -137,7 +137,15 @@
         "check review": "ran through its skill (Sonnet 5.5, fresh, approve with nits; weaker than author)",
         "document": "ran through its skill (changelog)"
       },
-      "review_fixes": "minor/nit fixes accepted on Leader rechecks, not re-reviewed"
+      "review_fixes": "minor/nit fixes accepted on Leader rechecks, not re-reviewed",
+      "cleanup": {
+        "at": "2026-12-05T06:30:00+07:00",
+        "steps": [
+          "host delete_session (user approved card)",
+          "host left worktree detached and branch; git worktree remove (no force), git branch -d claude/scaffold-000-cfe6e8",
+          "removed .agent-flow/ line from .git/info/exclude"
+        ]
+      }
     }
   ],
   "decisions": [
@@ -150,8 +158,25 @@
       "reason": "Claude Code default; single tightly coupled scaffold target, so one session.",
       "mode": "ask",
       "source": "user intake confirmation 2026-12-04"
+    },
+    {
+      "id": "D2",
+      "workflow": "scope/sync",
+      "topic": "scope 000 status",
+      "recommendation": "leave in-progress",
+      "choice": "left in-progress with all boxes ticked",
+      "reason": "AGENTS.md: the user decides when a scope is done",
+      "mode": "auto",
+      "source": "repository policy"
     }
   ],
-  "outstanding": [],
-  "updated_at": "2026-12-05T06:10:00+07:00"
+  "outstanding": [
+    "User: mark scope 000 done (then spec 0001 Status becomes Accepted via /sync).",
+    "Commits on main are not pushed (034a2d8..HEAD).",
+    "Review minor/nit fixes accepted on rechecks, not re-reviewed; reviewer Sonnet weaker than Opus author.",
+    "Spec 0001 follow-up: update docs that show bare `ala <command>` (README, quickstart, scopes 010,014,015,017,018,027,031,034,041) -> /architect or /scope owner.",
+    "Spec 0001 follow-up: reserve npm names ala-js, @ala-js, create-ala (user's npm account).",
+    "Scope 001 candidates from session: include scripts/ in root tsconfig, prerelease Bun vs floor, manifest rules test."
+  ],
+  "updated_at": "2026-12-05T06:30:00+07:00"
 }
