@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import manifest from "../../package.json";
 import { MIN_BUN_VERSION, assertSupportedRuntime, unsupportedRuntimeReason } from "./runtime.ts";
 
 // Spec 0001, "Bun version floor".
@@ -6,6 +7,10 @@ import { MIN_BUN_VERSION, assertSupportedRuntime, unsupportedRuntimeReason } fro
 describe("MIN_BUN_VERSION", () => {
   test("is the floor named by spec 0001", () => {
     expect(MIN_BUN_VERSION).toBe("1.4.5");
+  });
+
+  test("matches the engines.bun floor in the ala-js manifest", () => {
+    expect(manifest.engines.bun).toBe(`>=${MIN_BUN_VERSION}`);
   });
 });
 

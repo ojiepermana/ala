@@ -20,7 +20,7 @@ None.
 
 ## Testing requirements
 
-None for the stub. Scope 015 adds tests with the real initializer. Template tests stay out of the root `bun test`.
+`src/index.test.ts` checks the stub: the notice, exit code 1, the shebang, the executable bit, and the `engines.bun` floor. Scope 015 extends it with the real initializer. Template tests stay out of the root `bun test`.
 
 ## Compatibility policy
 
