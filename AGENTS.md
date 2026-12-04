@@ -42,6 +42,10 @@ These are fixed by the requirements and apply to any code written here. They are
 
 The planned workspace has four top-level groups: `packages/` (framework), `adapters/` (replaceable infrastructure), `integrations/` (Angular, openapi-ts, MCP), and `templates/` (starter apps).
 
+## Required skills
+
+- Always use the `modern-web-guidance` skill in this repository. Invoke it before starting work on a task, and follow its guidance for any HTML, CSS, or client-side JavaScript.
+
 ## Conventions
 
 - Documentation is written in English. The repository owner usually writes requests in Indonesian.
