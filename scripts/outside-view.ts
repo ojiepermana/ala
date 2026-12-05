@@ -93,8 +93,12 @@ async function run(label: string, cmd: string[], cwd: string): Promise<StepResul
   const exitCode = await child.exited;
   // A grandchild (such as tsc under `bun run build`) can keep the pipes open after the
   // child is killed, so the output reads get a short grace instead of waiting forever.
-  const grace = Bun.sleep(2_000).then(() => ["", "(output not collected)"] as const);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const grace = new Promise<readonly [string, string]>((resolve) => {
+    timer = setTimeout(() => resolve(["", "(output not collected)"]), 2_000);
+  });
   const [stdout, stderr] = await Promise.race([output, grace]);
+  clearTimeout(timer);
   if (child.signalCode !== null) {
     const timedOut = performance.now() - started >= STEP_TIMEOUT_MS;
     const reason = timedOut

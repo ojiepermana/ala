@@ -140,19 +140,23 @@ describe("bunEngine", () => {
         env: { ...process.env, NODE_ENV: nodeEnv },
         stdout: "pipe",
         stderr: "pipe",
-        timeout: 4_000,
+        timeout: 8_000,
       });
-      const [stdout, stderr] = await Promise.all([
+      const [stdout, stderr, exitCode] = await Promise.all([
         new Response(child.stdout).text(),
         new Response(child.stderr).text(),
         child.exited,
       ]);
-      expect(stderr).toBe("");
+      expect({ exitCode, signal: child.signalCode, stderr }).toEqual({
+        exitCode: 0,
+        signal: null,
+        stderr: "",
+      });
       expect(JSON.parse(stdout)).toEqual({
         status: 500,
         type: "text/plain",
         body: "Internal Server Error",
       });
-    });
+    }, 10_000);
   }
 });
