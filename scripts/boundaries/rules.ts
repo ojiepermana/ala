@@ -1,7 +1,8 @@
 // The automated dependency rules (spec 0002, "Rules the check automates").
 //
 // Each rule is a function over the workspace model that returns violations.
-// The numbers are the rule numbers of spec 0001, plus 22 and 23 from spec 0002,
+// The numbers are the rule numbers of spec 0001, plus 22 and 23 from spec 0002
+// and 24 from spec 0003,
 // so a message points straight at the rule text. A new rule is one more
 // function in RULES.
 
@@ -461,6 +462,20 @@ const rule23: Rule = (workspace) => [
     .flatMap((pkg) => readmeFacts(23, `${pkg.dir}/README.md`, pkg.readme, false)),
 ];
 
+/** Rule 24 (spec 0003): among tier 1 folders, only core imports http. */
+const rule24: Rule = (workspace) =>
+  [...folderEdges(workspace)]
+    .filter(
+      ({ from, to }) =>
+        to === "http" && from !== "core" && workspace.folders.get(from)?.readme?.tier === 1,
+    )
+    .map(({ file, ref, from }) => ({
+      rule: 24,
+      file: file.path,
+      line: ref.line,
+      message: `folder ${from} is tier 1 and imports folder http. Among tier 1 folders, only core may import http.`,
+    }));
+
 export const RULES: Rule[] = [
   rule1,
   rule2,
@@ -477,4 +492,5 @@ export const RULES: Rule[] = [
   rule21,
   rule22,
   rule23,
+  rule24,
 ];
