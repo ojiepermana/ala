@@ -605,6 +605,63 @@ describe("rule 23: folders and published packages carry the six package facts", 
   });
 });
 
+describe("rule 24: among tier 1 folders, only core imports http (spec 0003)", () => {
+  const http = folder("http", 1, "export const http = 1;\n");
+
+  test("fails when a tier 1 folder other than core imports http", async () => {
+    const result = await check({
+      ...http,
+      ...folder(
+        "events",
+        1,
+        'import { http } from "../http/index.ts";\nexport const events = http;\n',
+        ["http"],
+      ),
+    });
+    expect(result.violations).toEqual([
+      {
+        rule: 24,
+        file: `${SRC}/events/index.ts`,
+        line: 1,
+        message:
+          "folder events is tier 1 and imports folder http. Among tier 1 folders, only core may import http.",
+      },
+    ]);
+  });
+
+  test("an import type of http still fails", async () => {
+    const result = await check({
+      ...http,
+      ...folder(
+        "events",
+        1,
+        'import type { http } from "../http/index.ts";\nexport type Events = typeof http;\n',
+        ["http"],
+      ),
+    });
+    expect(rulesOf(result)).toEqual([24]);
+  });
+
+  test("passes core, higher tiers, and test files importing http", async () => {
+    const result = await check({
+      ...http,
+      [`${SRC}/core/README.md`]: readme({ tier: 1, dependencies: ["http"] }),
+      [`${SRC}/core/index.ts`]:
+        'import { http } from "../http/index.ts";\nexport { core } from "./core.ts";\nexport const kernel = http;\n',
+      ...folder(
+        "routing",
+        2,
+        'import { http } from "../http/index.ts";\nexport const routing = http;\n',
+        ["http"],
+      ),
+      ...folder("events", 1, "export const events = 1;\n"),
+      [`${SRC}/events/events.test.ts`]:
+        'import { test } from "bun:test";\nimport { http } from "../http/index.ts";\ntest("x", () => void http);\n',
+    });
+    expect(result.violations).toEqual([]);
+  });
+});
+
 describe("what the check reads", () => {
   test("it skips dist, node_modules, and glob matches without a package.json", async () => {
     const result = await check({
