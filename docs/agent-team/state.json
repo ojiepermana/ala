@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 4,
+  "revision": 5,
   "run_id": "af-20261205-001",
   "previous_run": "af-20261204-000 (closed; see git history of this file)",
   "objective": "Finish scope 001 Coding Standards and Tooling at GA: audit, architect spec 0002, then develop, check verify, test, check review (fresh model), document; Leader runs scope and sync.",
@@ -201,11 +201,18 @@
       "choice": "accepted, recorded in spec/rationale",
       "mode": "auto",
       "source": "skill_default"
+    },
+    {
+      "id": "D6",
+      "workflow": "scope",
+      "topic": "scope 001 status",
+      "choice": "done; spec 0002 Accepted",
+      "mode": "ask",
+      "source": "user 2026-12-05 'Yes, mark done'"
     }
   ],
   "outstanding": [
     "Unpushed commits on main; CI (AC-8 runtime) not observed until pushed.",
-    "Scope 001 status: user decides done (all boxes ticked).",
     "Review nits accepted: '/' at line start read as regex, 'if (x) /re/' read as division, 'import type X = require()' typeOnly false.",
     "Spec 0002 follow-ups: built-in bun lint, type-aware lint, scope 008 app module rules, prerelease floor.",
     "Carried from run 000: bare `ala <command>` docs follow-up; npm name reservation."
