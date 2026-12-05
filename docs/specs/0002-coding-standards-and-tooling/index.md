@@ -129,7 +129,7 @@ type CheckResult = { filesRead: number; violations: Violation[] };
 - It skips `//` and `/* */` comments and the inside of string and template literals, and keeps line numbers.
 - It finds the module specifier in `import ... from "x"`, `import "x"`, `export ... from "x"` (including `export *` and `export type`), `import("x")` (in code and in type positions such as `import("x").Cache`), and `require("x")`.
 - It ignores `import(` and `require(` when the character before is `.` or part of a name (`x.import(`), so methods are not imports.
-- A slash after `(`, `,`, `=`, `:`, `[`, `!`, `&`, `|`, `?`, `{`, `}`, `;`, `return`, or the start of a line begins a regular expression literal, which it skips like a string. A template literal's `${ }` parts are scanned as code, nested to any depth.
+- A slash after `(`, `,`, `=`, `:`, `[`, `!` (as a prefix only; after a value it is a non null assertion), `&`, `|`, `?`, `{`, `}`, `;`, `return`, or the start of a line begins a regular expression literal, which it skips like a string. A template literal's `${ }` parts are scanned as code, nested to any depth.
 - `line` is the line of the specifier string, which matters for imports that span lines.
 - A string, comment, template, or regular expression still open at the end of the file is a scan error: the check stops with exit 2 and names the file. That is what "confused" means below.
 - It marks `typeOnly` for `import type` and `export type` forms. Type only imports still count for every rule: a type dependency is a dependency.

@@ -1,6 +1,6 @@
 # 001 - Coding Standards and Tooling
 
-[Scope index](./index.md) · Phase: Foundation · spec [0002](../specs/0002-coding-standards-and-tooling/index.md)
+[Scope index](./index.md) · Phase: Foundation · spec [0002](../specs/0002-coding-standards-and-tooling/index.md) · code `bunfig.toml`, `.oxlintrc.json`, `scripts/boundaries/`, `.github/workflows/ci.yml`
 
 Capture the conventions from the real scaffold, then install the checks that keep every later package honest: strict types, lint, format, and the dependency rules.
 
@@ -8,14 +8,14 @@ Capture the conventions from the real scaffold, then install the checks that kee
 
 - [x] Capture conventions + tooling choices: `/audit`
 - [x] Decide the tooling (spec): `/architect`
-- [ ] Install the tooling: `/develop tooling`
-  - [ ] Format, lint, and stricter TypeScript (AC-1, AC-2, AC-3, AC-9, AC-10)
-  - [ ] Boundary check with every automated rule (AC-4, AC-5, AC-6)
-  - [ ] Local gate, CI workflow, design guide row (AC-7, AC-8)
-- [ ] Verify it: `/check verify tooling`
-- [ ] Check it runs clean: `/test`
-- [ ] Review it (fresh model): `/check review tooling`
-- [ ] Document it: `/document tooling`
+- [x] Install the tooling: `/develop tooling`
+  - [x] Format, lint, and stricter TypeScript (AC-1, AC-2, AC-3, AC-9, AC-10)
+  - [x] Boundary check with every automated rule (AC-4, AC-5, AC-6)
+  - [x] Local gate, CI workflow, design guide row (AC-7, AC-8)
+- [x] Verify it: `/check verify tooling`
+- [x] Check it runs clean: `/test`
+- [x] Review it (fresh model): `/check review tooling`
+- [x] Document it: `/document tooling`
 
 ## Requirements
 

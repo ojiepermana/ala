@@ -10,7 +10,7 @@ Ala is a planned application framework on Bun and TypeScript with a Laravel-styl
 - `docs/scope/index.md`: the build plan, a status table of 44 numbered scopes (43 from the requirements, plus 043 added by a design review) plus the legend that defines how scope files work.
 - `docs/scope/NNN-name.md`: one file per scope.
 
-The workspace is scaffolded (scope 000, spec [0001](./docs/specs/0001-stack-and-architecture/index.md)): a private root `ala-workspace`, the main package `packages/ala-js` (TypeScript source plus `.d.ts`, subpath exports, zero runtime dependencies), and the `packages/create-ala` stub. Lint and the boundary check arrive with scope 001.
+The workspace is scaffolded (scope 000, spec [0001](./docs/specs/0001-stack-and-architecture/index.md)): a private root `ala-workspace`, the main package `packages/ala-js` (TypeScript source plus `.d.ts`, subpath exports, zero runtime dependencies), and the `packages/create-ala` stub. Scope 001 (spec [0002](./docs/specs/0002-coding-standards-and-tooling/index.md)) added format, lint, the boundary check, and CI.
 
 ## Commands
 
@@ -21,6 +21,10 @@ All run from the repository root on Bun 1.4.5 or newer, and all exit 0 on a clea
 - `bun check` type checks every workspace through the root `tsconfig.json`, no build needed
 - `bun test` runs every `*.test.ts`; tests sit next to the source they cover (`test-preferences.json`)
 - `bun run outside-view` packs `ala-js` and checks it from a throwaway app, the way a user sees it
+- `bun fmt --check` checks formatting (TypeScript, JSON, YAML, TOML; Markdown and `docs/` are left alone)
+- `bun run lint` runs oxlint (`bun lint` reaches the same script on 1.4.5)
+- `bun run boundaries` checks the spec 0001 dependency rules; `scripts/` is linted, formatted, and type checked, but not boundary checked
+- `bun run gate` runs format, lint, boundaries, `bun check`, `bun test --parallel`, and build in order; CI is `.github/workflows/ci.yml`
 
 Do not add a `check` or `fmt` script to the root `package.json`: it would hide the built in `bun check` and `bun fmt`.
 

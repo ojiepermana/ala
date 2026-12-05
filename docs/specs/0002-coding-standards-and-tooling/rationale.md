@@ -102,4 +102,6 @@ On 2026-12-05 a fresh read only reviewer on another model (Sonnet 5.5; the autho
 - Scanner edge cases (method calls named `import`, regular expression literals, nested template parts, unterminated input as exit 2) are now specified.
 - oxlint `import/no-cycle` ignores `import type` cycles by default (confirmed by probe), so the config sets `ignoreTypes: false`.
 - The local gate is `bun run gate`, because `bun ci` is a built in alias for `bun install`.
-- CI does not cancel runs on `main`. AC-1 names YAML and TOML, which `bun fmt` also formats.
+- CI does not cancel runs on `main`.
+
+During the build (session tooling-001, accepted by the Leader under `auto`): `!` starts a regular expression only as a prefix, the check also exits 2 when the root lists no workspaces or `packages/ala-js` is missing, and rule 3 reports a tier 0 importer as well as rule 6. AC-1 names YAML and TOML, which `bun fmt` also formats.
