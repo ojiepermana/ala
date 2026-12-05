@@ -98,3 +98,25 @@ Regexes with no quote, backtick, or brace happen to tokenize harmlessly, which i
 ### Other observations
 - `dot: true` makes the glob walk `node_modules` and other dot trees before the path filter drops them. This is only a speed cost, and `bun` normally hoists `node_modules` to the root, so it is not a finding.
 - Strengths of the fix: it is small, well tested (132 tests), and the fail-closed changes tighten the types (`alaJs` is no longer optional), which removed branches instead of adding them.
+
+## Re-review 2 (2026-12-05)
+
+Re-reviewed commit 01262b4. `bun run gate` exits 0 (139 tests, plain and `--parallel`). I reran every probe from both earlier rounds against the scanner and the fixture workspaces against the rules.
+
+**Final verdict**: Approve with nits.
+
+### Per-finding status
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Re-review 1 new Major: regex after `=>`, `+`, `-`, `*`, `%`, `<`, `>`, `~`, `^` read as division | Resolved | `=> /['"]/.test(s)`, ``=> /`/.test(s)``, `=> /{/.test(s)`, `"a" + /['"]/.source`, `1 - /'/.lastIndex`, `a < /'/.x`, `a > /'/.x` all scan cleanly and still find the import on the next line. `++` and `--` are single tokens outside the regex list, so `i++ / 2` and `i-- / 2; // c` still divide. |
+| Original Major: `size! / 2`, `i++ / 2`, `i-- / 2; // c`, `a! / 2 + b! / 3`, `v[0]! / v[1]!`, `a!! / 2`, `this.of / 2`, `obj.typeof / 2`, `a.return / 2`, `${a! / b}` | Still resolved | All scan cleanly. Prefix `!/["']/` and `return /['"]/` still start a regex. |
+| First round probes (every import form, nested templates, regex classes, CRLF, hash private names, `import.meta`, `declare module`, `import x = require`) | No regression | Same results as the first round, apart from the fixes (spread, static template, escapes). |
+| Rule 3 tier 0, fail-closed exit 2, dot folders, spread and static template, escapes, comparator, `lineOfKey` | Still resolved | Fixture probes unchanged from re-review 1. |
+| Test gap for `=>` and operator regexes | Resolved | The commit adds regression tests (139 tests now). |
+
+### Remaining, not blocking
+- ⚪ A line that starts with `/` after a complete expression (`a\n  / b`) throws a scan error. This follows the spec text ("the start of a line"), fails closed, and `bun fmt` leaves operators at line end, so it stays a nit.
+- ⚪ `if (x) /re/.test(s)` reads the regex as division because `)` ends a value. It is rare, and the result is a spurious or missed import rather than a crash.
+- ⚪ `import type X = require("x")` reports `typeOnly: false`; harmless, left on purpose.
+- ⚪ `AGENTS.md` still says lint and the boundary check "arrive with scope 001" and lacks `bun run lint`, `bun run boundaries`, and `bun run gate`. For `/sync`, outside this diff.
