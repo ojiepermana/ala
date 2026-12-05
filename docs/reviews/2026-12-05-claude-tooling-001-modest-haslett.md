@@ -60,3 +60,41 @@ I ran these through `scanImports`; the first, second, third and fourth all behav
 
 ## Test coverage
 `scripts/boundaries/*.test.ts` and `scripts/check-boundaries.test.ts` add 115 tests in 7 files (all pass). Each of rules 1 to 8, 13, 15, 17, 19, 21, 22, 23 has a failing and a passing case plus several edge cases (fenced code in READMEs, exact heading matching, type only cycles, test file exemptions). Untested: the scanner's postfix operator and property keyword cases (which are wrong, see the Major finding), tier 0 to tier 1 double reporting, dot folder discovery, and the silent pass on an empty workspace.
+
+## Re-review (2026-12-05)
+
+Re-reviewed commit 0169fab. `bun run gate` exits 0 (132 tests, plain and `--parallel`). I reran my probes against the new scanner and the fixture workspaces against the new rules.
+
+**Updated verdict**: Changes requested (one new Major, a regression the fix introduced; everything else is resolved).
+
+### Per-finding status
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Major: regex versus division (`!`, `++`/`--`, property keywords) | Resolved | `size! / 2`, `i++ / 2`, `i-- / 2; // c`, `a! / 2 + b! / 3`, `v[0]! / v[1]!`, `a!! / 2`, `this.of / 2`, `obj.typeof / 2`, `a.return / 2`, and `${a! / b}` all scan cleanly and still find the import on the next line. Prefix `!/["']/` and `return /['"]/` still start a regex. |
+| Minor: rule 3 skipped for tier 0 | Resolved | A tier 0 folder importing a tier 1 folder now reports rule 3 and rule 6 (verified). |
+| Minor: silent pass with no workspaces or no `ala-js` | Resolved | Both now exit 2 with a clear message (`package.json lists no workspaces to check`, `no workspace package at packages/ala-js ...`). Making `alaJs` non-optional also removed the dead `undefined` branches in the rules. |
+| Minor: dot folders not read | Resolved | `dot: true`; an `import "elysia"` in `core/.hidden/a.ts` now reports rule 2. Non `.ts` extensions are still not scanned, which the spec allows. |
+| Minor: `...require("x")` and static templates | Resolved | `[...require("elysia")]` and ``import(`elysia`)`` are both found. A template with no `${` is now a `string` token, and a template that merely contains import-looking text is still ignored. |
+| Minor: test gaps | Partly resolved | New regression tests cover the postfix and spread cases, tier 0 to tier 1, no workspaces, no `ala-js`, and dot folders. Nothing covers a regex right after `=>`, `+`, `-`, `<`, or `>` (see the new finding). |
+| Nit: escape decoding | Resolved | `"elysia"`, `"\x65lysia"`, and `"\u{65}lysia"` all decode to `elysia`. A malformed `\u00zz` falls back to the plain characters, which is fine. |
+| Nit: one comparator | Resolved | `compareText` (code unit order) is used for the violation sort and the cycle sites. |
+| Nit: `lineOfKey` | Resolved | It now matches `"key":`. |
+| Nit: `import type X = require()` typeOnly, start-of-line regex rule | Not changed on purpose | Agreed on both. |
+| Nit: AGENTS.md is stale | Not addressed | Outside the diff; for `/sync`. |
+
+### New issue
+
+#### 🟠 Major: a regex right after `=>`, `+`, `-`, `*`, `%`, `<`, `>`, `~`, `^` is now read as division, `scripts/boundaries/scan.ts:24-41,155-162`
+**Problem**: The fix removed `+ - * % < > ~ ^` from `REGEX_AFTER_PUNCT` to cure the postfix `++`/`--` problem. The scanner tokenizes punctuation one character at a time, so the `>` of an arrow `=>` is now a bare `>`, and a slash after it divides. This breaks the idiomatic `(s) => /.../.test(s)`. I ran these and they fail or desync:
+- `const f = (s: string) => /['"]/.test(s);` throws `unterminated string literal`.
+- ``const f = (s: string) => /`/.test(s);`` throws `unterminated template literal`; if a later backtick exists on another line the scanner instead swallows everything between them and can hide an import (silent fail-open).
+- `const f = (s: string) => /{/.test(s);` throws `unterminated regular expression literal`.
+- `"a" + /['"]/.source`, `1 - /'/.lastIndex`, `a < /'/.x`, `a > /'/.x` all throw.
+Regexes with no quote, backtick, or brace happen to tokenize harmlessly, which is why the bulk of arrow-regex code passes. The version I first reviewed handled all of these because `>` was in the set.
+**Why it matters**: Same class as the original Major: a false exit 2 that turns the gate red on valid code, with a silent mis-tokenization path (the backtick case). `=> /re/.test(x)` is common TypeScript, and a regex containing a quote is a natural thing to write in tooling code (this repository's own scripts will have them).
+**Suggested fix**: Tokenize `=>`, `++`, and `--` as single tokens. Allow a regex after `=>`, and after `+`, `-`, `*`, `%`, `<`, `>`, `~`, `^` when they are not part of a postfix `++`/`--` (i.e. treat `++`/`--` as a value end only when a value precedes them). Alternatively restore `>` (and the other punctuators) to the set and make only the doubled `++`/`--` special. Add tests for `=> /['"`{]/.test(s)` and `a + /'/.source`.
+
+### Other observations
+- `dot: true` makes the glob walk `node_modules` and other dot trees before the path filter drops them. This is only a speed cost, and `bun` normally hoists `node_modules` to the root, so it is not a finding.
+- Strengths of the fix: it is small, well tested (132 tests), and the fail-closed changes tighten the types (`alaJs` is no longer optional), which removed branches instead of adding them.

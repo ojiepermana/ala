@@ -21,9 +21,11 @@ export class ScanError extends Error {
 type TokenKind = "name" | "string" | "template" | "regex" | "number" | "punct";
 type Token = { kind: TokenKind; value: string; line: number };
 
-// A slash after one of these starts a regular expression literal (spec 0002).
-// `!` counts only as a prefix: after a value it is a non null assertion, and a
-// slash after it divides (`size! / 2`).
+// A slash after one of these starts a regular expression literal: the spec 0002
+// list, plus operators (so `=> /re/` and `"a" + /re/` work). `!` counts only as a
+// prefix: after a value it is a non null assertion and a slash after it divides
+// (`size! / 2`). `++` and `--` are single tokens and are not listed, so
+// `i++ / 2` divides.
 const REGEX_AFTER_PUNCT = new Set([
   "${",
   "(",
@@ -38,6 +40,14 @@ const REGEX_AFTER_PUNCT = new Set([
   "{",
   "}",
   ";",
+  "+",
+  "-",
+  "*",
+  "%",
+  "<",
+  ">",
+  "~",
+  "^",
 ]);
 // A slash after one of these keywords starts a regular expression literal, unless
 // the name is a property (`this.of / 2`).
@@ -297,6 +307,11 @@ function tokenize(source: string): Token[] {
       continue;
     }
 
+    if ((ch === "+" || ch === "-") && next === ch) {
+      push("punct", ch + ch, line);
+      i += 2;
+      continue;
+    }
     push("punct", ch, line);
     i++;
   }

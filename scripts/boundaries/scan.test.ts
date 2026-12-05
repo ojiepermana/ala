@@ -243,3 +243,20 @@ describe("review fixes: imports that were invisible", () => {
     expect(specifiers(source)).toEqual(["elysia", "elysia", "a/b"]);
   });
 });
+
+describe("re-review fixes: a regular expression after an arrow or an operator", () => {
+  const cases: [string, string][] = [
+    ["after an arrow, with quotes", "const f = (s) => /['\"]/.test(s);"],
+    ["after an arrow, with a backtick", "const f = (s) => /`/.test(s);"],
+    ["after an arrow, with a brace", "const f = (s) => /{/.test(s);"],
+    ["after a plus", 'const s = "a" + /\'/.source;'],
+    ["after a comparison", 'const b = x >= /"/.source.length;'],
+    ["after a logical and", 'const b = ok && /"/.test(s);'],
+    ["after a prefix increment of another value", "const n = ++i + /'/.source.length;"],
+  ];
+  for (const [label, line] of cases) {
+    test(label, () => {
+      expect(specifiers(`${line}\nimport after from "after";\n`)).toEqual(["after"]);
+    });
+  }
+});
