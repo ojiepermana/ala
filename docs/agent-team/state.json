@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 2,
+  "revision": 3,
   "run_id": "af-20261205-002",
   "previous_run": "af-20261205-001 (closed; scope 001 done; see git history of this file)",
   "objective": "Finish scope 002 Core Contracts at GA: architect spec 0003 inline, then one linked session runs develop, check verify, test, check review (fresh model), document; Leader integrates and runs scope and sync.",
@@ -28,7 +28,7 @@
       "agent_id": "leader",
       "workflow_skill": null,
       "context_provenance": "inline",
-      "status": "RUNNING",
+      "status": "COMPLETED",
       "runtime_kind": "claude_code",
       "model": "claude-opus-5-5 (session), effort medium"
     }
@@ -119,7 +119,7 @@
       },
       "permission_mode": "acceptEdits",
       "base": "32078da",
-      "status": "INTEGRATED",
+      "status": "CLEANED",
       "native_id": "local_adb0e94a-c4c6-4706-aefb-d65fdb46ee41",
       "native_kind": "claude_desktop_linked_session",
       "worktree": "/Users/ojiepermana/Worktrees/bun/relaxed-curran-6574c2",
@@ -134,7 +134,15 @@
         "check review": "ran through its skill (Sonnet 5.5 fresh, weaker than Opus author; 1 major + 7 minor fixed and re-reviewed; approve with nits)",
         "document": "ran through its skill (changelog)"
       },
-      "checkpoint": "docs/agent-team/checkpoints/contracts-002.md"
+      "checkpoint": "docs/agent-team/checkpoints/contracts-002.md",
+      "cleanup": {
+        "at": "2026-12-05",
+        "steps": [
+          "host delete_session (user approved card)",
+          "worktree left detached: copied verify ledger to docs/agent-team/checkpoints/contracts-002-verify-ledger.md, removed .agent-flow, git worktree remove (no force), git branch -d claude/relaxed-curran-6574c2",
+          "removed .agent-flow/ line from info/exclude"
+        ]
+      }
     }
   ],
   "decisions": [
