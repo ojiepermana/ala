@@ -10,7 +10,7 @@ Ala is a planned application framework on Bun and TypeScript with a Laravel-styl
 - `docs/scope/index.md`: the build plan, a status table of 44 numbered scopes (43 from the requirements, plus 043 added by a design review) plus the legend that defines how scope files work.
 - `docs/scope/NNN-name.md`: one file per scope.
 
-The workspace is scaffolded (scope 000, spec [0001](./docs/specs/0001-stack-and-architecture/index.md)): a private root `ala-workspace`, the main package `packages/ala-js` (TypeScript source plus `.d.ts`, subpath exports, zero runtime dependencies), and the `packages/create-ala` stub. Scope 001 (spec [0002](./docs/specs/0002-coding-standards-and-tooling/index.md)) added format, lint, the boundary check, and CI.
+The workspace is scaffolded (scope 000, spec [0001](./docs/specs/0001-stack-and-architecture/index.md)): a private root `ala-workspace`, the main package `packages/ala-js` (TypeScript source plus `.d.ts`, subpath exports, zero runtime dependencies), and the `packages/create-ala` stub. Scope 001 (spec [0002](./docs/specs/0002-coding-standards-and-tooling/index.md)) added format, lint, the boundary check, and CI. Scope 002 (spec [0003](./docs/specs/0003-core-contracts/index.md)) added the first contracts: `ala-js/http` (`HttpApp`, `HttpEngine`, the native `bunEngine`) and `ala-js/testing` (the engine conformance suite), and fixed the wiring rule later scopes build.
 
 ## Commands
 
@@ -93,3 +93,5 @@ Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun id
 - Code is ES modules with named exports only. Every relative import ends in `.ts`, and a folder exposes its public surface through its own `index.ts`.
 - Each responsibility folder in `packages/ala-js/src` and each published package has a `README.md` with the six package facts (Responsibility, Public API, Dependencies, Contracts, Testing requirements, Compatibility policy). A folder README opens with `Tier: N` and lists the folders it imports under Dependencies ([spec 0001 governance](./docs/specs/0001-stack-and-architecture/index.md#governance)).
 - Format, lint, the boundary check, the extra TypeScript options, and CI are decided in [spec 0002](./docs/specs/0002-coding-standards-and-tooling/index.md).
+- A contract lives in `src/<capability>/contracts.ts`; its fake is `fake<Name>()` in `src/testing/fakes/` and its suite is `<contract>Conformance(label, create)` in `src/testing/conformance/`, both exported from `ala-js/testing` ([spec 0003 file pattern](./docs/specs/0003-core-contracts/index.md#fakes-and-conformance-suites-the-file-pattern)).
+- Wiring is plain arguments: a module's `setup` receives infrastructure such as the database handle and passes it to its services; no tokens, static facades, or ambient lookups ([spec 0003 rules W1 to W7](./docs/specs/0003-core-contracts/index.md#question-1-how-a-module-service-receives-infrastructure-the-wiring-rule)).
