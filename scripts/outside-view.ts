@@ -1,22 +1,32 @@
-// The outside view check (spec 0001, "First scaffold").
+// The outside view check (spec 0001, "First scaffold"; extended by spec 0003).
 //
-// It builds the workspace, packs `ala-js` into a new temp folder, and creates a
-// throwaway app there that installs the tarball the way an outside user would.
-// The check passes only when all three hold:
-//   1. `bun index.ts` prints the floor version.
-//   2. `bun check` passes under a strict app tsconfig with no custom conditions.
-//   3. `bun build --compile` makes an executable that prints the floor version.
-// The temp folder is removed when the script ends. Installing `@types/bun`
-// needs the npm registry or a warm Bun cache.
+// It builds the workspace, checks that the built `dist/http/*.d.ts` names no
+// vendor type, packs `ala-js` into a new temp folder, and creates a throwaway
+// app there that installs the tarball the way an outside user would. The app
+// imports the root export, `ala-js/http`, and `ala-js/testing`, serves a one
+// line app on port 0, fetches it, and stops it. The check passes only when:
+//   1. No `dist/http/*.d.ts` file matches the vendor name pattern (AC-1).
+//   2. `bun index.ts` prints exactly the floor version, then `200`.
+//   3. `bun check` passes under a strict app tsconfig with no custom conditions.
+//   4. `bun build --compile` makes an executable that prints the same two lines.
+// Each child step runs through Bun.spawn with a 30 second timeout. The temp
+// folder is removed when the script ends. Installing `@types/bun` needs the npm
+// registry or a warm Bun cache.
 
-import { $ } from "bun";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MIN_BUN_VERSION } from "../packages/ala-js/src/index.ts";
 
 const root = join(import.meta.dir, "..");
+const alaJsDir = join(root, "packages/ala-js");
 const bun = process.execPath;
+const STEP_TIMEOUT_MS = 30_000;
+
+/** Vendor names that must not reach a public `http` signature (spec 0003, AC-1). */
+const VENDOR_PATTERN = /\b(Server|BunRequest|Serve)\b|Bun\./;
+
+const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200`;
 
 const appPackage = (tarball: string) => ({
   name: "ala-outside-view",
@@ -44,29 +54,103 @@ const appTsconfig = {
 };
 
 const appSource = `import { MIN_BUN_VERSION, assertSupportedRuntime } from "ala-js";
+import { bunEngine, type HttpApp, type HttpEngine } from "ala-js/http";
+import { httpEngineConformance } from "ala-js/testing";
 
 assertSupportedRuntime();
 console.log(MIN_BUN_VERSION);
+
+// Typed but never called: describe throws outside the test runner.
+const suite: (label: string, create: () => HttpEngine) => void = httpEngineConformance;
+void suite;
+
+const app: HttpApp = { fetch: () => new Response("hello from outside") };
+const running = await bunEngine().serve(app, { port: 0, hostname: "127.0.0.1" });
+try {
+  const response = await fetch(running.url);
+  await response.text();
+  console.log(response.status);
+} finally {
+  await running.stop();
+}
 `;
+
+type StepResult = { exitCode: number; stdout: string; stderr: string };
+
+/** An error from a child step, carrying its output. */
+class StepError extends Error {}
+
+/** Runs one child step with a timeout and collects its output. */
+async function run(label: string, cmd: string[], cwd: string): Promise<StepResult> {
+  const child = Bun.spawn({ cmd, cwd, stdout: "pipe", stderr: "pipe", timeout: STEP_TIMEOUT_MS });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  if (child.signalCode !== null) {
+    throw new StepError(
+      `${label} was stopped by ${child.signalCode} (timeout ${STEP_TIMEOUT_MS / 1000} s):\n${stdout}${stderr}`,
+    );
+  }
+  return { exitCode, stdout, stderr };
+}
+
+/** Runs a step that must exit 0. */
+async function required(label: string, cmd: string[], cwd: string): Promise<StepResult> {
+  const result = await run(label, cmd, cwd);
+  if (result.exitCode !== 0) {
+    throw new StepError(
+      `${label} failed (exit ${result.exitCode}):\n${result.stdout}${result.stderr}`,
+    );
+  }
+  return result;
+}
 
 const failures: string[] = [];
 
-function expectOutput(label: string, actual: string) {
-  const output = actual.trim();
-  if (output === MIN_BUN_VERSION) {
-    console.log(`ok   ${label} printed ${output}`);
+function expectOutput(label: string, stdout: string) {
+  const output = stdout.trimEnd();
+  if (output === EXPECTED_OUTPUT) {
+    console.log(`ok   ${label} printed ${JSON.stringify(output)}`);
   } else {
-    failures.push(`${label} printed ${JSON.stringify(output)}, expected ${MIN_BUN_VERSION}`);
+    failures.push(
+      `${label} printed ${JSON.stringify(output)}, expected ${JSON.stringify(EXPECTED_OUTPUT)}`,
+    );
+  }
+}
+
+/** AC-1: the built http declarations name only Web types and Ala's own types. */
+async function checkVendorNames() {
+  const files = (
+    await Array.fromAsync(new Bun.Glob("*.d.ts").scan({ cwd: join(alaJsDir, "dist/http") }))
+  ).toSorted();
+  if (files.length === 0) {
+    failures.push("no dist/http/*.d.ts was built");
+    return;
+  }
+  const hits: string[] = [];
+  for (const file of files) {
+    const lines = (await Bun.file(join(alaJsDir, "dist/http", file)).text()).split("\n");
+    lines.forEach((line, index) => {
+      if (VENDOR_PATTERN.test(line)) hits.push(`dist/http/${file}:${index + 1}: ${line.trim()}`);
+    });
+  }
+  if (hits.length === 0) {
+    console.log(`ok   ${files.length} dist/http declaration files name no vendor type`);
+  } else {
+    failures.push(`vendor names in the http declarations:\n  ${hits.join("\n  ")}`);
   }
 }
 
 const dir = await mkdtemp(join(tmpdir(), "ala-outside-view-"));
 try {
   console.log("step build: bun run build");
-  await $`${bun} run build`.cwd(root);
+  await required("bun run build", [bun, "run", "build"], root);
+  await checkVendorNames();
 
   console.log(`step pack: ala-js into ${dir}`);
-  await $`${bun} pm pack --destination ${dir}`.cwd(join(root, "packages/ala-js")).quiet();
+  await required("bun pm pack", [bun, "pm", "pack", "--destination", dir], alaJsDir);
   const tarballs = (
     await Array.fromAsync(new Bun.Glob("ala-js-*.tgz").scan({ cwd: dir }))
   ).toSorted();
@@ -78,11 +162,11 @@ try {
   await Bun.write(join(dir, "index.ts"), appSource);
 
   console.log("step install: the tarball and @types/bun");
-  await $`${bun} install`.cwd(dir).quiet();
+  await required("bun install", [bun, "install"], dir);
 
-  expectOutput("bun index.ts", await $`${bun} index.ts`.cwd(dir).text());
+  expectOutput("bun index.ts", (await required("bun index.ts", [bun, "index.ts"], dir)).stdout);
 
-  const check = await $`${bun} check`.cwd(dir).nothrow().quiet();
+  const check = await run("bun check", [bun, "check"], dir);
   if (check.exitCode === 0) {
     console.log("ok   bun check passed with a strict app tsconfig");
   } else {
@@ -90,12 +174,17 @@ try {
   }
 
   const executable = join(dir, process.platform === "win32" ? "app.exe" : "app");
-  await $`${bun} build --compile index.ts --outfile ${executable}`.cwd(dir).quiet();
-  expectOutput("compiled executable", await $`${executable}`.cwd(dir).text());
+  await required(
+    "bun build --compile",
+    [bun, "build", "--compile", "index.ts", "--outfile", executable],
+    dir,
+  );
+  expectOutput(
+    "compiled executable",
+    (await required("compiled executable", [executable], dir)).stdout,
+  );
 } catch (error) {
-  // A failed Bun Shell command throws a ShellError that carries its output.
-  const shell = error instanceof $.ShellError ? `\n${error.stdout}${error.stderr}` : "";
-  failures.push(`${error instanceof Error ? error.message : String(error)}${shell}`);
+  failures.push(error instanceof Error ? error.message : String(error));
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

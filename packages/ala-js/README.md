@@ -13,6 +13,8 @@ Each public subpath is listed by hand in `exports`. Anything not listed is priva
 | Subpath | Exports |
 |---|---|
 | `ala-js` | `MIN_BUN_VERSION`, `assertSupportedRuntime` (from `src/core/`) |
+| `ala-js/http` | The types `HttpApp`, `HttpEngine`, `ServeOptions`, `RunningServer`, and `bunEngine()`, the native engine (from `src/http/`) |
+| `ala-js/testing` | `httpEngineConformance(label, createEngine)` (from `src/testing/`). It imports `bun:test`, so import it from test files only. |
 
 ## Dependencies
 
@@ -20,7 +22,7 @@ None at runtime. `typescript` and `@types/bun` are dev dependencies, used only t
 
 ## Contracts
 
-None yet. Each capability exports its own contract types when its first contract lands, together with a deterministic fake and a conformance suite in `ala-js/testing`.
+Each capability exports its own contract types from its own folder, together with a deterministic fake (or a stated reason none is needed) and a conformance suite in `ala-js/testing`. The first is the HTTP boundary in `ala-js/http`: `HttpApp` and `HttpEngine`, checked by `httpEngineConformance` (spec 0003).
 
 ## Testing requirements
 

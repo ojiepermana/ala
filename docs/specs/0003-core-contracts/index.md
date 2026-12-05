@@ -1,7 +1,7 @@
 # 0003. Core contracts: the HTTP boundary and the wiring rule
 
 **Date**: 2026-12-05
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
