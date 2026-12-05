@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bun run boundaries`, a boundary check with no dependency that enforces the dependency rules of spec 0001 by number: for example, `ala-js` importing `elysia` or `@ala-js/elysia` fails under rule 2. It also checks folder tiers, cycles, the six README facts, and that tests use only `bun:test`.
 - `bun run gate`, one command that runs format, lint, boundaries, type checks, tests, and the build in that order and stops at the first failure.
 - A GitHub Actions workflow that runs format, lint, and boundaries on Bun 1.4.5, and type checks, tests, the build, and the outside view on Bun 1.4.5 and the latest stable Bun.
+- The HTTP boundary in `ala-js/http` (see spec 0003): the types `HttpApp` (anything with `fetch(request)` that returns a `Response`), `HttpEngine`, `ServeOptions`, and `RunningServer`, which name only Web standard types, so the HTTP engine stays replaceable.
+- `bunEngine()`, the native engine. It serves an app on a port (`0` picks a free one and `url` reports it), hands the app the standard `Request`, and returns its `Response` unchanged, streams included. When the app throws, rejects, or returns something that is not a `Response`, it answers a bare `500` `Internal Server Error` without any error detail and keeps serving. `stop()` refuses new connections and lets requests in flight finish. A bad port rejects with a `RangeError`, and a taken port rejects too.
+- `httpEngineConformance(label, createEngine)` in `ala-js/testing`, a `bun:test` suite that any engine runs to prove it follows the contract. Import that subpath from test files only.
+- Boundary rule 24: among tier 1 folders of `ala-js`, only `core` may import `http`.
 
 ### Changed
+- `bun run outside-view` now also imports `ala-js/http` and `ala-js/testing` from the throwaway app, serves and fetches one request on a free port, and fails when a built `dist/http` declaration names a vendor type. Each step has a 30 second timeout.
 - Type checks are stricter: `exactOptionalPropertyTypes`, `noImplicitReturns`, `noUnusedLocals`, and `noUnusedParameters` are on, and `bun check` now covers `scripts/` too (see spec 0002).
