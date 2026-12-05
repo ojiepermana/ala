@@ -4,7 +4,7 @@
 
 > **Status: planning.** Nothing is published or installable yet. The work is split into numbered scopes, and the [scope index](./docs/scope/index.md) shows where each one stands.
 
-Ala is an application framework built on Bun and TypeScript for enterprise applications, ERP systems, SaaS platforms, and APIs. It adopts familiar Laravel concepts and implements them with native TypeScript and Bun idioms.
+Ala is an application framework built on Bun and TypeScript for enterprise applications, ERP systems, SaaS platforms, and APIs. It adopts familiar Laravel concepts and implements them with native TypeScript and Bun idioms. [AdonisJS](https://adonisjs.com/), which brought the same ideas to Node.js, is the prior art we study along the way.
 
 ## Principles
 

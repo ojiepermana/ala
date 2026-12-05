@@ -2,6 +2,23 @@
 
 Ala borrows Laravel's ability to get a feature into production, not its object model. A JavaScript developer should be able to read an employee route, follow its imports, run its test, and change its response without first learning the container or navigating four layers of folders. Use the [employee quickstart](./quickstart.md) as the example when a design choice is hard to judge.
 
+## Prior art: AdonisJS
+
+[AdonisJS](https://adonisjs.com/) is the closest prior art: a TypeScript framework on Node.js that already carries Laravel's ideas (providers, an IoC container, middleware, validation, an ORM, a CLI) into JavaScript. Read its [documentation](https://docs.adonisjs.com/) when a spec has to decide how a Laravel concept should look in TypeScript: what it named things, what it kept, and what it dropped. Record what you compared in the spec's rationale.
+
+It is a reference, not a template. The same rule applies as for Laravel: borrow the concept, then express it the way Bun and TypeScript would.
+
+| Worth studying | Where Ala decides differently |
+|---|---|
+| Naming and shape of Laravel concepts in TypeScript: providers, middleware, route groups and names, validators, the command line tool | Ala starts flat with plain functions. Controllers and providers are opt in, not the default path. |
+| Providers, commands, and controllers registered through explicit lazy imports rather than directory scanning | Same direction. Ala keeps every registration a static import so `bun build --compile` works. |
+| Documentation structure and the first hour experience of a full framework | Ala's target is the [employee quickstart](./quickstart.md). |
+| An IoC container with constructor injection | AdonisJS resolves classes through decorators and reflection metadata. Ala wires with plain arguments and reserves tokens for replaceable infrastructure. |
+| Lucid, its Active Record ORM with decorated model classes | Ala has no mandatory ORM. A record is data, and SQL is a `Bun.SQL` tagged template. |
+| Its own HTTP context object and Node.js adapters | Ala uses the Web `Request` and `Response` and Bun's native clients. |
+
+AdonisJS moves too. Check its current documentation before citing a behavior from memory.
+
 ## What belongs where
 
 | Start here | Use it for | What Ala adds |

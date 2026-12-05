@@ -75,7 +75,8 @@ Ala implements Laravel concepts with native Bun and TypeScript idioms, so Bun id
 - Practice progressive disclosure: keep the default path flat and ceremony-free (plain functions, Standard Schema validators, subpath exports, SQLite/SQL defaults for queues, sessions, and cache), and let apps opt into controllers, container tokens, layered DDD folders, Kysely, Elysia, Redis, or NATS as complexity warrants.
 - Ship deterministic test fakes alongside every infrastructure contract rather than deferring test ergonomics to the end. A fake belongs to an app instance, not a global static.
 - Add an external dependency only when Bun has no native equivalent, and say why in the spec or ADR.
-- Do not port a Laravel or Node.js pattern as is (no reflection magic, decorators, ActiveRecord models, or mutable static facades). Express the concept the way Bun and TypeScript would.
+- [AdonisJS](https://adonisjs.com/) is the reference for how Laravel concepts have already been expressed in TypeScript. Consult it when writing a spec, within the limits in the design guide's [prior art section](./docs/js-bun-idioms.md#prior-art-adonisjs): borrow naming and concepts, not its decorators, reflection based container, or Active Record ORM.
+- Do not port a Laravel, AdonisJS, or Node.js pattern as is (no reflection magic, decorators, ActiveRecord models, or mutable static facades). Express the concept the way Bun and TypeScript would.
 - Bun moves fast. Check the current Bun documentation for the targeted version (1.4+) before relying on an API from memory. The design guide keeps a [table of Bun behaviors](./docs/js-bun-idioms.md#bun-behaviors-to-design-around) already checked (for example, SQLite transactions share one connection). Read it before database, queue, scheduler, session, or telemetry work, and update it when you check a newer version.
 
 ## Required skills
