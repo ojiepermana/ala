@@ -30,7 +30,7 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 |---|---------|-------|--------|
 | 000 | [Stack and Architecture](./000-stack-and-architecture.md) | Foundation | done |
 | 001 | [Coding Standards and Tooling](./001-coding-standards-and-tooling.md) | Foundation | done |
-| 002 | [Core Contracts](./002-core-contracts.md) | Foundation | in-progress |
+| 002 | [Core Contracts](./002-core-contracts.md) | Foundation | done |
 | 003 | [Walking Skeleton](./003-walking-skeleton.md) | Skeleton | planned |
 | 004 | [Container](./004-container.md) | M1 | planned |
 | 005 | [Configuration](./005-configuration.md) | M1 | planned |
@@ -77,7 +77,7 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 
 The scope number is the order for completing each capability. The early proofs above can borrow a small piece before its owner is complete. Phases follow the milestones in the requirements.
 
-- **Foundation** (000 to 002, milestone M0 Architecture and RFC) · 2 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
+- **Foundation** (000 to 002, milestone M0 Architecture and RFC) · 3 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
 - **Skeleton** (003, milestone M0 Architecture and RFC) · 0 of 1 done. One thin real thread through every layer, running in the reference app.
 - **M1** (004 to 015, milestone M1 Framework Alpha) · 0 of 12 done. Thicken the core and the HTTP path, then the command line.
 - **M2** (016 to 033, milestone M2 Framework Beta) · 0 of 18 done. Data, identity, and the application services.

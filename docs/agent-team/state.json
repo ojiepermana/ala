@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 3,
+  "revision": 4,
   "run_id": "af-20261205-002",
   "previous_run": "af-20261205-001 (closed; scope 001 done; see git history of this file)",
   "objective": "Finish scope 002 Core Contracts at GA: architect spec 0003 inline, then one linked session runs develop, check verify, test, check review (fresh model), document; Leader integrates and runs scope and sync.",
@@ -222,10 +222,17 @@
       "choice": "sessions (one linked session)",
       "mode": "ask",
       "source": "user intake confirmation 2026-12-05 'Launch the session'"
+    },
+    {
+      "id": "D9",
+      "workflow": "scope",
+      "topic": "scope 002 status",
+      "choice": "done; spec 0003 Accepted",
+      "mode": "ask",
+      "source": "user 2026-12-05 'Yes, mark done'"
     }
   ],
   "outstanding": [
-    "Scope 002 status: all boxes ticked, left in-progress until the user marks it done (spec 0003 then Accepted).",
     "Unpushed commits on main; CI (Linux) not observed: graceful stop and taken-port checks probed on macOS only.",
     "Review nits accepted; 10 s Bun idle timeout bounds long handlers until scope 007/009.",
     "Carried: bare `ala <command>` docs follow-up; npm name reservation; spec 0002 follow-ups."
