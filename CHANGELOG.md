@@ -12,3 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Bun version floor of 1.4.5. `assertSupportedRuntime()` throws a clear message when the runtime is older than 1.4.5 or is not Bun.
 - The `create-ala` initializer stub behind `bun create ala`. Until Ala is released, it prints a notice and exits with code 1.
 - `bun run outside-view`, a check that packs `ala-js`, installs it into a throwaway app, and proves the app runs, passes a strict `bun check`, and compiles to a working executable.
+- Formatting with the built in `bun fmt`, configured in a root `bunfig.toml` (width 100). Markdown and `docs/` are left out (see spec 0002).
+- Lint with oxlint, pinned to `1.96.0` in the catalog. `bun run lint` (and `bun lint` on Bun 1.4.5) fails on any finding, warnings included, and catches `any` and import cycles, even cycles made only of `import type`.
+- `bun run boundaries`, a boundary check with no dependency that enforces the dependency rules of spec 0001 by number: for example, `ala-js` importing `elysia` or `@ala-js/elysia` fails under rule 2. It also checks folder tiers, cycles, the six README facts, and that tests use only `bun:test`.
+- `bun run gate`, one command that runs format, lint, boundaries, type checks, tests, and the build in that order and stops at the first failure.
+- A GitHub Actions workflow that runs format, lint, and boundaries on Bun 1.4.5, and type checks, tests, the build, and the outside view on Bun 1.4.5 and the latest stable Bun.
+
+### Changed
+- Type checks are stricter: `exactOptionalPropertyTypes`, `noImplicitReturns`, `noUnusedLocals`, and `noUnusedParameters` are on, and `bun check` now covers `scripts/` too (see spec 0002).

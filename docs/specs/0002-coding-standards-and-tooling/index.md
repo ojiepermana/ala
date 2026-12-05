@@ -1,7 +1,7 @@
 # 0002. Coding standards and tooling for the Ala workspace
 
 **Date**: 2026-12-05
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

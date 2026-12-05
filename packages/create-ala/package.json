@@ -3,9 +3,20 @@
   "version": "0.0.0",
   "description": "Create a new Ala app.",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/ojiepermana/ala.git", "directory": "packages/create-ala" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ojiepermana/ala.git",
+    "directory": "packages/create-ala"
+  },
   "type": "module",
-  "engines": { "bun": ">=1.4.5" },
-  "bin": { "create-ala": "./src/index.ts" },
-  "files": ["src", "!src/**/*.test.ts"]
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "bin": {
+    "create-ala": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ]
 }
