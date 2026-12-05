@@ -91,6 +91,22 @@ describe("validation (AC-4) and malformed bodies (AC-5)", () => {
     expect(await (await post(app, '{"name":"Sam"}')).json()).toEqual({ id: 1, name: "Sam" });
   });
 
+  // Value sourcing: an issue with no path is keyed `body`, through the real
+  // Valibot schema, not a hand written one. `[]` is not used here: Valibot
+  // treats an array as an object and reports the missing `name` instead.
+  test.each(["null", '"Sam"'])("a body that is not an object (%s) is keyed body", async (body) => {
+    const response = await post(freshApp(), body);
+    expect(response.status).toBe(422);
+    const json = await problemOf(response);
+    expect(Object.keys(json.errors as object)).toEqual(["body"]);
+  });
+
+  test('a name that is not a string ({"name":5}) answers 422 keyed name', async () => {
+    const json = await problemOf(await post(freshApp(), '{"name":5}'));
+    expect(json.status).toBe(422);
+    expect(Object.keys(json.errors as object)).toEqual(["name"]);
+  });
+
   test.each(["", "{name"])("body %p answers 400", async (body) => {
     const response = await post(freshApp(), body);
     expect(response.status).toBe(400);

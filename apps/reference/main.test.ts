@@ -60,4 +60,39 @@ describe("bun apps/reference/main.ts", () => {
       "Invalid configuration: PORT must be a whole number from 0 to 65535.",
     );
   });
+
+  test("a blank HOST prints its rule to stderr and exits 1", async () => {
+    const child = boot({ HOST: "   " });
+    const [stderr, code] = await Promise.all([new Response(child.stderr).text(), child.exited]);
+    expect(code).toBe(1);
+    expect(stderr.trim()).toBe("Invalid configuration: HOST must not be blank.");
+  });
+
+  test("an out of range PORT never echoes the value", async () => {
+    const child = boot({ PORT: "99999" });
+    const [stderr, code] = await Promise.all([new Response(child.stderr).text(), child.exited]);
+    expect(code).toBe(1);
+    expect(stderr).not.toContain("99999");
+  });
+});
+
+// AC-9: importing app.ts builds the app but opens no port, so the process has
+// nothing keeping it alive and exits on its own.
+test("importing apps/reference/app.ts opens no port and exits by itself", async () => {
+  const child = Bun.spawn({
+    cmd: [process.execPath, "-e", 'await import("./apps/reference/app.ts")'],
+    cwd: root,
+    stdout: "pipe",
+    stderr: "pipe",
+    timeout: 10_000,
+  });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  expect(child.signalCode).toBeNull();
+  expect(code).toBe(0);
+  expect(stdout).toBe("");
+  expect(stderr).toBe("");
 });

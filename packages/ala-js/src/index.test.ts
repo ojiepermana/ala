@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import manifest from "../package.json";
 import * as ala from "./index.ts";
 
 // Spec 0001 and spec 0004: the root export exposes the runtime floor API plus
@@ -13,4 +14,11 @@ test("the root export exposes exactly the floor API and the app functions", () =
   ]);
   expect(ala.MIN_BUN_VERSION).toBe("1.4.5");
   expect(typeof ala.assertSupportedRuntime).toBe("function");
+});
+
+// Spec 0004, AC-14: ala-js still has no runtime dependency, and routing is a
+// public subpath.
+test("the manifest has no runtime dependencies and exports ./routing", () => {
+  expect("dependencies" in manifest).toBe(false);
+  expect(Object.keys(manifest.exports["./routing"])).toEqual(["@ala-js/source", "types", "bun"]);
 });

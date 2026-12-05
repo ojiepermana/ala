@@ -1,7 +1,7 @@
 # 0004. Walking skeleton: the first thread from boot to a validated route
 
 **Date**: 2026-12-05
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

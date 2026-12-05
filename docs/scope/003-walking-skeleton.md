@@ -15,8 +15,8 @@ Next, run the [employee proof in the scope index](./index.md#what-to-prove-first
   - [x] Missing dependency guard and boot errors (AC-9, AC-10)
   - [x] Config and graceful shutdown on a stop signal (AC-1, AC-11, AC-12)
   - [x] Served path test, outside view, and READMEs (AC-13, AC-14)
-- [ ] Verify it: `/check verify Walking Skeleton`
-- [ ] Test it: `/test Walking Skeleton`
+- [x] Verify it: `/check verify Walking Skeleton`
+- [x] Test it: `/test Walking Skeleton`
 
 ## Requirements
 
