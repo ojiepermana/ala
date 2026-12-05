@@ -56,6 +56,27 @@ const stopsTooEarly = (): HttpEngine => ({
   },
 });
 
+/** Serves a bad port on a free one instead of rejecting. */
+const clampsThePort = (): HttpEngine => ({
+  name: "clamps-the-port",
+  serve: (app, options) =>
+    bunEngine().serve(app, {
+      ...options,
+      port: Number.isInteger(options.port) && options.port <= 65535 ? options.port : 0,
+    }),
+});
+
+/** Reports port 0 instead of the real port. */
+const reportsZero = (): HttpEngine => ({
+  name: "reports-zero",
+  async serve(app, options) {
+    const running = await bunEngine().serve(app, options);
+    const url = new URL(running.url.href);
+    url.port = "0";
+    return { url, stop: () => running.stop() };
+  },
+});
+
 describe("the HTTP engine suite catches broken engines", () => {
   test("an engine that leaks the error text fails the 500 check", async () => {
     const logged = spyOn(console, "error").mockImplementation(() => {});
@@ -75,6 +96,45 @@ describe("the HTTP engine suite catches broken engines", () => {
   test("an engine whose stop does not wait fails the graceful stop check", async () => {
     await expect(check("stops gracefully").run(stopsTooEarly)).rejects.toThrow();
   });
+
+  test("an engine that rewrites headers fails the unchanged Response check", async () => {
+    const dropsCookies = wrapping("drops-cookies", (app) => ({
+      async fetch(request) {
+        const response = await app.fetch(request);
+        const headers = new Headers(response.headers);
+        headers.delete("set-cookie");
+        return new Response(response.body, { status: response.status, headers });
+      },
+    }));
+    await expect(check("returns the app's Response unchanged").run(dropsCookies)).rejects.toThrow();
+  });
+
+  test("an engine that accepts a bad port fails, and its stray server is stopped", async () => {
+    await expect(check("rejects a bad port").run(clampsThePort)).rejects.toThrow(
+      "serve should reject port 70000",
+    );
+  });
+
+  test("an engine that reports port 0 fails the real port check", async () => {
+    await expect(check("reports the real port").run(reportsZero)).rejects.toThrow();
+  });
+});
+
+test("the checks follow the spec 0003 suite table, in order", () => {
+  expect(HTTP_ENGINE_CHECKS.map((c) => c.name)).toEqual([
+    "hands the app a standard Request",
+    "returns the app's Response unchanged",
+    "reports the real port",
+    "answers 500 when the app fails",
+    "rejects a bad port",
+    "stops gracefully",
+    "passes a streamed body through",
+  ]);
+});
+
+test("ala-js/testing exports only the suite, not the internal check list", async () => {
+  const testing = await import("../index.ts");
+  expect(Object.keys(testing)).toEqual(["httpEngineConformance"]);
 });
 
 test("the suite reaches the http folder through import type only", async () => {
