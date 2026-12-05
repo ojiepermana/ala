@@ -12,8 +12,9 @@ Each public subpath is listed by hand in `exports`. Anything not listed is priva
 
 | Subpath | Exports |
 |---|---|
-| `ala-js` | `MIN_BUN_VERSION`, `assertSupportedRuntime` (from `src/core/`) |
-| `ala-js/http` | The types `HttpApp`, `HttpEngine`, `ServeOptions`, `RunningServer`, and `bunEngine()`, the native engine (from `src/http/`) |
+| `ala-js` | `MIN_BUN_VERSION`, `assertSupportedRuntime`, `createApp`, `defineModule`, `serve`, and their types (from `src/core/`) |
+| `ala-js/http` | The types `HttpApp`, `HttpEngine`, `ServeOptions`, `RunningServer`, `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams`, `StandardSchemaV1`, plus `bunEngine()`, `createKernel()`, and `HttpError` (from `src/http/`) |
+| `ala-js/routing` | `get` and `post`, which declare plain route records (from `src/routing/`) |
 | `ala-js/testing` | `httpEngineConformance(label, createEngine)` (from `src/testing/`). It imports `bun:test`, so import it from test files only. |
 
 ## Dependencies

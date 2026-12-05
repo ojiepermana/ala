@@ -1,6 +1,6 @@
 # 003 - Walking Skeleton · Beta
 
-[Scope index](./index.md) · Phase: Skeleton
+[Scope index](./index.md) · Phase: Skeleton · spec [0004](../specs/0004-walking-skeleton/index.md) · code `packages/ala-js/src/http/`, `packages/ala-js/src/routing/`, `packages/ala-js/src/core/`, `apps/reference/`
 
 The thinnest real thread through every layer, run from the reference app: one command boots the app, loads config, registers one module through its setup function, hands a service its dependencies as plain arguments, and serves one validated route through the default HTTP engine. A container token appears only where a replaceable contract needs one. Nothing is faked. It leans on the decisions from 000 and 002, and every later scope thickens one segment of it.
 
@@ -8,7 +8,15 @@ The thinnest real thread through every layer, run from the reference app: one co
 
 Next, run the [employee proof in the scope index](./index.md#what-to-prove-first) before building out the subsystems. This is where persistence, a scaffold and a test without a port first meet.
 
-- [ ] Build it: `/develop Walking Skeleton`
+- [x] Design it (spec): `/architect Walking Skeleton`
+- [x] Build it: `/develop Walking Skeleton`
+  - [x] Typing and signal probes, then the thin thread: kernel, `createApp`, and the reference app booted by one command (AC-1, AC-8, AC-9, AC-10, AC-13)
+  - [x] The validated route and the error shape: Standard Schema body, `422`, `400`, parameters, `404`, `405`, `500` (AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
+  - [x] Missing dependency guard and boot errors (AC-9, AC-10)
+  - [x] Config and graceful shutdown on a stop signal (AC-1, AC-11, AC-12)
+  - [x] Served path test, outside view, and READMEs (AC-13, AC-14)
+- [ ] Verify it: `/check verify Walking Skeleton`
+- [ ] Test it: `/test Walking Skeleton`
 
 ## Requirements
 

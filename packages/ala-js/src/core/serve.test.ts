@@ -1,0 +1,91 @@
+// serve without a spawned process (spec 0004, AC-12 and AC-13). The signal
+// paths that exit the process are covered by tests/shutdown.test.ts.
+
+import { describe, expect, test } from "bun:test";
+import type { HttpEngine, Route } from "../http/index.ts";
+import { createApp } from "./app.ts";
+import { defineModule } from "./module.ts";
+import { serve } from "./serve.ts";
+
+const hello: Route = { method: "GET", path: "/", handler: () => "hello" };
+
+function appWith(log: string[], fail = false) {
+  return createApp({
+    modules: [
+      defineModule({
+        name: "m",
+        setup: () => ({
+          routes: [hello],
+          stop() {
+            log.push("app");
+            if (fail) throw new Error("app stop failed");
+          },
+        }),
+      }),
+    ],
+  });
+}
+
+const listeners = () => process.listenerCount("SIGINT") + process.listenerCount("SIGTERM");
+
+describe("serve", () => {
+  test("serves the app on the native engine and stops the server, then the app", async () => {
+    const log: string[] = [];
+    const running = await serve(appWith(log), { port: 0, hostname: "127.0.0.1", signals: false });
+    expect(running.url.hostname).toBe("127.0.0.1");
+    const response = await fetch(running.url);
+    expect(await response.json()).toBe("hello");
+    const first = running.stop();
+    expect(running.stop()).toBe(first);
+    await first;
+    expect(log).toEqual(["app"]);
+    expect(fetch(running.url)).rejects.toThrow();
+  });
+
+  test("signals: false registers no listener", async () => {
+    const before = listeners();
+    const running = await serve(appWith([]), { port: 0, hostname: "127.0.0.1", signals: false });
+    expect(listeners()).toBe(before);
+    await running.stop();
+  });
+
+  test("by default it registers one listener per signal, and stop removes them", async () => {
+    const before = listeners();
+    const running = await serve(appWith([]), { port: 0, hostname: "127.0.0.1" });
+    expect(listeners()).toBe(before + 2);
+    await running.stop();
+    expect(listeners()).toBe(before);
+  });
+
+  test("a failed step rejects with one AggregateError holding every failure, after both ran", async () => {
+    const log: string[] = [];
+    const engine: HttpEngine = {
+      name: "failing",
+      serve: async () => ({
+        url: new URL("http://127.0.0.1:1/"),
+        stop: async () => {
+          log.push("engine");
+          throw new Error("engine stop failed");
+        },
+      }),
+    };
+    const running = await serve(appWith(log, true), { port: 0, engine, signals: false });
+    const error = await running.stop().catch((caught: unknown) => caught);
+    expect(log).toEqual(["engine", "app"]);
+    expect(error).toBeInstanceOf(AggregateError);
+    expect((error as AggregateError).errors.map((e: Error) => e.message)).toEqual([
+      "engine stop failed",
+      "app stop failed",
+    ]);
+  });
+
+  test("an engine that fails to start rejects and leaves no listener", async () => {
+    const before = listeners();
+    const engine: HttpEngine = {
+      name: "broken",
+      serve: () => Promise.reject(new Error("port taken")),
+    };
+    expect(serve(appWith([]), { port: 0, engine })).rejects.toThrow("port taken");
+    expect(listeners()).toBe(before);
+  });
+});

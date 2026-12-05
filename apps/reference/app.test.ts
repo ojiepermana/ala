@@ -1,0 +1,140 @@
+// The proof (spec 0004, AC-13): the employee routes through `app.fetch` with no
+// listening port, on an app this test builds with its own store, and one POST
+// through `serve` that must agree with the portless path.
+
+import { describe, expect, test } from "bun:test";
+import { createApp, serve } from "ala-js";
+import { employee, memoryEmployeeStore } from "./modules/employee/index.ts";
+
+const freshApp = () =>
+  createApp({ provide: { employees: memoryEmployeeStore() }, modules: [employee] });
+
+type App = ReturnType<typeof freshApp>;
+
+const post = (app: App, body: string) =>
+  app.fetch(new Request("http://ala.test/employees", { method: "POST", body }));
+const read = (app: App, id: string) => app.fetch(new Request(`http://ala.test/employees/${id}`));
+
+const problemOf = async (response: Response) => {
+  expect(response.headers.get("content-type")).toBe("application/problem+json");
+  return (await response.json()) as Record<string, unknown>;
+};
+
+describe("POST /employees (AC-2)", () => {
+  test("creates Sam with id 1, then the next with id 2", async () => {
+    const app = freshApp();
+    const first = await post(app, '{"name":"Sam"}');
+    expect(first.status).toBe(201);
+    expect(first.headers.get("content-type")).toStartWith("application/json");
+    expect(await first.json()).toEqual({ id: 1, name: "Sam" });
+    expect(await (await post(app, '{"name":"Kim"}')).json()).toEqual({ id: 2, name: "Kim" });
+  });
+
+  test("trims outer spaces and needs no content-type header", async () => {
+    const response = await post(freshApp(), '{"name":"  Sam  "}');
+    expect(await response.json()).toEqual({ id: 1, name: "Sam" });
+  });
+});
+
+describe("GET /employees/:id (AC-3)", () => {
+  test("reads back what was created", async () => {
+    const app = freshApp();
+    await post(app, '{"name":"Sam"}');
+    const response = await read(app, "1");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: 1, name: "Sam" });
+  });
+
+  test.each(["2", "abc", "0", "1.5", "01", "1e0", "0x1", "-1", "99999999999999999999"])(
+    "id %p answers 404 in the problem shape",
+    async (id) => {
+      const app = freshApp();
+      await post(app, '{"name":"Sam"}');
+      const response = await read(app, id);
+      expect(response.status).toBe(404);
+      expect(await problemOf(response)).toEqual({
+        type: "about:blank",
+        title: "Not Found",
+        status: 404,
+      });
+    },
+  );
+});
+
+describe("validation (AC-4) and malformed bodies (AC-5)", () => {
+  test.each(['{"name":""}', '{"name":"   "}'])(
+    "%s answers 422 with the blank message",
+    async (body) => {
+      const response = await post(freshApp(), body);
+      expect(response.status).toBe(422);
+      expect(await problemOf(response)).toEqual({
+        type: "about:blank",
+        title: "Validation failed",
+        status: 422,
+        errors: { name: ["Name must not be blank"] },
+      });
+    },
+  );
+
+  test("{} answers 422 with a nonempty list of strings for name", async () => {
+    const json = await problemOf(await post(freshApp(), "{}"));
+    expect(Object.keys(json).toSorted()).toEqual(["errors", "status", "title", "type"]);
+    const { name } = json.errors as { name: unknown[] };
+    expect(name.length).toBeGreaterThan(0);
+    expect(name.every((message) => typeof message === "string")).toBe(true);
+  });
+
+  test("a failed POST stores nothing", async () => {
+    const app = freshApp();
+    await post(app, '{"name":" "}');
+    await post(app, "{}");
+    expect(await (await post(app, '{"name":"Sam"}')).json()).toEqual({ id: 1, name: "Sam" });
+  });
+
+  test.each(["", "{name"])("body %p answers 400", async (body) => {
+    const response = await post(freshApp(), body);
+    expect(response.status).toBe(400);
+    expect(await problemOf(response)).toEqual({
+      type: "about:blank",
+      title: "Bad Request",
+      status: 400,
+      detail: "The request body is not valid JSON.",
+    });
+  });
+});
+
+describe("no match (AC-6)", () => {
+  test("an unknown path is 404 and PUT /employees is 405 with Allow: POST", async () => {
+    const app = freshApp();
+    expect((await app.fetch(new Request("http://ala.test/nope"))).status).toBe(404);
+    const response = await app.fetch(new Request("http://ala.test/employees", { method: "PUT" }));
+    expect(response.status).toBe(405);
+    expect(response.headers.get("allow")).toBe("POST");
+  });
+});
+
+describe("two apps (AC-9)", () => {
+  test("an employee created in one app is a 404 in the other", async () => {
+    const first = freshApp();
+    const second = freshApp();
+    await post(first, '{"name":"Sam"}');
+    expect((await read(second, "1")).status).toBe(404);
+  });
+});
+
+describe("the served path (AC-13)", () => {
+  test("the same POST through serve gives the same status and body", async () => {
+    const portless = await post(freshApp(), '{"name":"Sam"}');
+    const running = await serve(freshApp(), { port: 0, hostname: "127.0.0.1", signals: false });
+    try {
+      const served = await fetch(new URL("employees", running.url), {
+        method: "POST",
+        body: '{"name":"Sam"}',
+      });
+      expect(served.status).toBe(portless.status);
+      expect(await served.json()).toEqual(await portless.json());
+    } finally {
+      await running.stop();
+    }
+  });
+});

@@ -1,0 +1,25 @@
+import { HttpError } from "ala-js/http";
+import { get, post } from "ala-js/routing";
+import * as v from "valibot";
+import type { EmployeeService } from "./service.ts";
+
+const NewEmployee = v.object({
+  name: v.pipe(v.string(), v.trim(), v.nonEmpty("Name must not be blank")),
+});
+
+/** A positive whole number written in plain digits, or `NaN`. */
+function parseId(raw: string): number {
+  return /^[1-9][0-9]*$/.test(raw) ? Number(raw) : Number.NaN;
+}
+
+export function employeeRoutes(service: EmployeeService) {
+  return [
+    post("/employees", { body: NewEmployee, status: 201 }, ({ body }) => service.create(body.name)),
+    get("/employees/:id", async ({ params }) => {
+      const id = parseId(params.id);
+      const employee = Number.isSafeInteger(id) ? await service.find(id) : undefined;
+      if (employee === undefined) throw new HttpError(404);
+      return employee;
+    }),
+  ];
+}

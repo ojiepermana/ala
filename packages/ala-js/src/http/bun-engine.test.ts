@@ -8,8 +8,8 @@ import { bunEngine, type HttpApp } from "./index.ts";
 const hello: HttpApp = { fetch: () => new Response("hello") };
 
 describe("ala-js/http public surface", () => {
-  test("exports bunEngine as its only runtime value (AC-1)", () => {
-    expect(Object.keys(http)).toEqual(["bunEngine"]);
+  test("exports bunEngine, HttpError, and createKernel as its runtime values (AC-1, spec 0004)", () => {
+    expect(Object.keys(http)).toEqual(["HttpError", "bunEngine", "createKernel"]);
   });
 
   test("the native engine is named bun", () => {

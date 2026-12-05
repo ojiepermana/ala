@@ -24,6 +24,11 @@
       "types": "./dist/http/index.d.ts",
       "bun": "./src/http/index.ts"
     },
+    "./routing": {
+      "@ala-js/source": "./src/routing/index.ts",
+      "types": "./dist/routing/index.d.ts",
+      "bun": "./src/routing/index.ts"
+    },
     "./testing": {
       "@ala-js/source": "./src/testing/index.ts",
       "types": "./dist/testing/index.d.ts",

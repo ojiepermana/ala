@@ -3,12 +3,15 @@
 // It builds the workspace, checks that the built `dist/http/*.d.ts` names no
 // vendor type, packs `ala-js` into a new temp folder, and creates a throwaway
 // app there that installs the tarball the way an outside user would. The app
-// imports the root export, `ala-js/http`, and `ala-js/testing`, serves a one
-// line app on port 0, fetches it, and stops it. The check passes only when:
+// imports the root export, `ala-js/http`, `ala-js/routing`, and
+// `ala-js/testing`, serves a one line app on port 0, fetches it, and stops it.
+// Then (spec 0004, AC-14) it builds an app with one module and one `post` route
+// whose body schema is a hand written Standard Schema, and calls `app.fetch`.
+// The check passes only when:
 //   1. No `dist/http/*.d.ts` file matches the vendor name pattern (AC-1).
-//   2. `bun index.ts` prints exactly the floor version, then `200`.
+//   2. `bun index.ts` prints exactly the floor version, then `200`, then `201`.
 //   3. `bun check` passes under a strict app tsconfig with no custom conditions.
-//   4. `bun build --compile` makes an executable that prints the same two lines.
+//   4. `bun build --compile` makes an executable that prints the same three lines.
 // Each child step runs through Bun.spawn with a 30 second timeout. The temp
 // folder is removed when the script ends. Installing `@types/bun` needs the npm
 // registry or a warm Bun cache.
@@ -28,7 +31,7 @@ const VENDOR_PATTERN = /\b(Server|BunRequest|Serve)\b|Bun\./;
 /** Any reference to the vendor module itself, which would let other vendor types in. */
 const VENDOR_MODULE = /from\s+["']bun["']|import\(\s*["']bun["']\s*\)|types\s*=\s*["']bun["']/;
 
-const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200`;
+const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200\n201`;
 
 const appPackage = (tarball: string) => ({
   name: "ala-outside-view",
@@ -55,8 +58,9 @@ const appTsconfig = {
   include: ["index.ts"],
 };
 
-const appSource = `import { MIN_BUN_VERSION, assertSupportedRuntime } from "ala-js";
-import { bunEngine, type HttpApp, type HttpEngine } from "ala-js/http";
+const appSource = `import { MIN_BUN_VERSION, assertSupportedRuntime, createApp, defineModule } from "ala-js";
+import { bunEngine, type HttpApp, type HttpEngine, type StandardSchemaV1 } from "ala-js/http";
+import { post } from "ala-js/routing";
 import { httpEngineConformance } from "ala-js/testing";
 
 assertSupportedRuntime();
@@ -75,6 +79,47 @@ try {
 } finally {
   await running.stop();
 }
+
+// Spec 0004, AC-14: a hand written Standard Schema, so the inferred types must
+// survive the .d.ts files for body.name to type check.
+const NewThing: StandardSchemaV1<unknown, { name: string }> = {
+  "~standard": {
+    version: 1,
+    vendor: "outside-view",
+    validate: (value) => {
+      const name = (value as { name?: unknown } | null)?.name;
+      return typeof name === "string" ? { value: { name } } : { issues: [{ message: "name" }] };
+    },
+  },
+};
+
+interface Greeter {
+  greet(name: string): string;
+}
+
+const things = defineModule({
+  name: "things",
+  setup: ({ greeter }: { greeter: Greeter }) => ({
+    routes: [post("/things", { body: NewThing, status: 201 }, ({ body }) => greeter.greet(body.name))],
+  }),
+});
+
+// Referenced but never called: a missing provide key must stay a type error.
+function missingProvide() {
+  // @ts-expect-error: provide lacks "greeter".
+  createApp({ modules: [things], provide: {} });
+}
+void missingProvide;
+
+const modular = createApp({
+  modules: [things],
+  provide: { greeter: { greet: (name: string) => \`hello \${name}\` } },
+});
+const created = await modular.fetch(
+  new Request("http://outside.test/things", { method: "POST", body: '{"name":"Sam"}' }),
+);
+await created.text();
+console.log(created.status);
 `;
 
 type StepResult = { exitCode: number; stdout: string; stderr: string };

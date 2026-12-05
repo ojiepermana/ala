@@ -2,11 +2,11 @@ Tier: 1
 
 # http
 
-The HTTP boundary of the kernel: the contracts an engine implements, and the native engine.
+The HTTP boundary of the kernel: the contracts an engine implements, the native engine, and the kernel that turns route records into an app's fetch.
 
 ## Responsibility
 
-Defines what an app and an HTTP engine are, using only Web standard types, so the engine stays replaceable. An app is anything with `fetch(request)` that returns a `Response`. An engine serves such an app on a port and stops it gracefully. This folder also holds `bunEngine()`, the native engine and the sample adapter (spec 0003). Scope 003 adds the kernel's route matcher here; engines never see routes.
+Defines what an app and an HTTP engine are, using only Web standard types, so the engine stays replaceable. An app is anything with `fetch(request)` that returns a `Response`. An engine serves such an app on a port and stops it gracefully. This folder also holds `bunEngine()`, the native engine and the sample adapter (spec 0003). The kernel (spec 0004) matches routes, reads and validates a JSON body with any Standard Schema validator, calls the handler, and answers every error in one problem shape (RFC 9457). Engines never see routes.
 
 ## Public API
 
@@ -17,6 +17,12 @@ Exported from the subpath `ala-js/http`:
 - `RunningServer` (type): `{ readonly url: URL; stop(): Promise<void> }`.
 - `HttpEngine` (type): `{ readonly name: string; serve(app, options): Promise<RunningServer> }`.
 - `bunEngine()`: returns the native `HttpEngine`, named `"bun"`.
+- `createKernel(routes)`: builds an `HttpApp` from route records. It throws at boot on a bad pattern, a duplicate method and path, or a status that cannot carry a JSON body. Apps call it through `createApp` in `core`.
+- `HttpError`: throw `new HttpError(status, detail?)` from a handler to answer a status from 400 to 599 in the problem shape.
+- `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams` (types): the plain route record and the handler context (`request`, decoded `params`, validated `body`).
+- `StandardSchemaV1` (type): a types only copy of the Standard Schema interface, version 1.
+
+Kernel behavior: no path match is `404`; a path that matches under other methods only is `405` with `Allow`. An empty or malformed body on a route with a schema is `400`, a failed validation is `422` with an `errors` record keyed by field path. A handler result that is plain data becomes JSON with the route's status (default `200`), `undefined` becomes `204`, and a `Response` is sent unchanged. Any other thrown value becomes a bare `500` and goes to `console.error`. Every error has `content-type: application/problem+json`.
 
 Importing the subpath starts no server and opens no port.
 
@@ -41,8 +47,8 @@ No fake ships for the engine: the portless path is `app.fetch` itself. The test 
 
 ## Testing requirements
 
-`packages/ala-js/tests/conformance/bun-engine.test.ts` runs `httpEngineConformance` against `bunEngine`. Every new engine, inside `ala-js` or in an adapter package, runs the same suite and passes it unchanged. `bun run outside-view` checks that the built `dist/http/*.d.ts` names no vendor type.
+`packages/ala-js/tests/conformance/bun-engine.test.ts` runs `httpEngineConformance` against `bunEngine`. `kernel.test.ts` covers matching, the boot checks, validation, result mapping, and error mapping. Every new engine, inside `ala-js` or in an adapter package, runs the same suite and passes it unchanged. `bun run outside-view` checks that the built `dist/http/*.d.ts` names no vendor type.
 
 ## Compatibility policy
 
-The contract types are public API. Adding an optional member is a minor change; removing or narrowing one is breaking and needs a migration note. Scope 007 adds a forced stop with a timeout as an optional argument to `stop()`, and scope 009 adds Server Sent Events and cancellation checks to the suite, without breaking these signatures.
+The contract types are public API. The route record, `HttpError`, and the problem shape were first sliced by spec 0004 and may still change in scopes 009, 010, 012, and 013 before the first release. Adding an optional member is a minor change; removing or narrowing one is breaking and needs a migration note. Scope 007 adds a forced stop with a timeout as an optional argument to `stop()`, and scope 009 adds Server Sent Events and cancellation checks to the suite, without breaking these signatures.
