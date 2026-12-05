@@ -77,3 +77,29 @@ The change ships the HTTP boundary contracts, `bunEngine`, the engine conformanc
 ## Test coverage
 
 Configured. The engine is covered by the shared suite (7 checks), the self test (6 broken engines plus order, export surface, and `import type` assertions), and native detail tests (public surface, independent servers, localhost url, `hostname: undefined`, port edge values, memoized stop, non Response logging, thrown non Error). Rule 24 has three temp workspace tests. Gaps: a Response that Bun cannot send (the Major above), idle timeout behavior, `checkVendorNames` (the pattern and glob have no test), and the first Linux CI run.
+
+## Re-review 1
+
+**Scope**: commit 74b0b1e (`git diff efeaf04..74b0b1e`, 7 files). **Overall verdict**: Approve with nits. The Major is resolved and re-probed, no new blocker or major was introduced, and the open items are acknowledged minors.
+
+Evidence: `bun run gate` passes (169 tests), `bun run outside-view` passes, and `bun test --parallel` passed 5 of 5 repeated runs with no flakes. The worktree is clean apart from the findings file.
+
+### Verdict per finding
+
+| Finding | Verdict | Notes |
+|---|---|---|
+| Major: Bun error page bypasses E4 (`bun-engine.ts`) | Resolved | I re-ran my spent-Response probe against the new engine with NODE_ENV unset, `production`, and `development`. All three answer `500`, `text/plain`, body `Internal Server Error`, and the error goes through the engine's `console.error`. A second request on the same server (`/ok`) is served normally. The pre-fix engine returned a 50 KB `text/html` page in the unset case, so the handler is what fixes it. The new native test spawns a child per NODE_ENV with `console.error` silenced and asserts empty stderr, which also proves Bun prints nothing of its own. The reason for not setting `development: false` (it turns on port reuse, so a taken port no longer rejects) is sound and is recorded in a code comment. |
+| Minor: idle timeout | Accepted (documented) | Re-probed with a 12 s silent handler: the client gets `ECONNRESET` at about 12 s in unset, `production`, and `development` alike, and Bun warns that it "timed out a request after 10 seconds". The coordinator's claim holds for the fixed engine. One correction to my own finding: the pre-fix engine did survive 12 s with NODE_ENV unset (I measured 200 at 12.0 s). Adding the `error` handler is what made the timeout apply in development too, so behavior is now environment independent, which is better. The README Contracts note states the 10 s limit and defers the decision to scopes 007 and 009. |
+| Minor: Linux and CI unverified | Open (unfixable here) | Not changed and cannot be verified on this machine. Confirm on the first ubuntu CI run. |
+| Minor: hung stop() masks the message, floating `heldResponse` | Resolved | `withServer` bounds the final stop with `within(..., 2_000)`, and swallows that error only when the check already failed, so the original failure surfaces. `heldResponse.catch(() => {})` removes the unhandled rejection. Not exercised by a self test for a stop that never resolves, which is fine for a minor. |
+| Minor: taken port leak not asserted | Declined, accepted | Re-serving on the freed port can race with other parallel test processes, so the author's reason is valid. The residual gap (an engine that rejects but leaves a listener elsewhere) is small. |
+| Minor: bare `.rejects.toThrow()` in the self test | Resolved | The suite now throws named messages through `ensure()` (bare 500, Set-Cookie, real port, stop in flight, refused request), and the self test matches those strings. I ran the mutants in the first review; each still fails for the intended reason. |
+| Minor: AC-1 regex gaps | Resolved (with a nit) | `VENDOR_MODULE` flags `from "bun"`, `import("bun")`, and `types="bun"`, and the glob is now `**/*.d.ts`. The spec's AC-1 still states only the original pattern, so the script now does more than the spec says (see nit). |
+| Minor: pipes outlive the timeout, misleading signal text | Resolved (with a nit) | Output reads race a 2 s grace after the child exits, and the message says "timeout" only when elapsed time reached 30 s. See the nit about the pending grace timer. |
+| Nits (rules.ts comment, `describeValue` comment, secret in at least 2 logged values) | Resolved | The log assertion is sound: the thrown and rejected errors carry the secret, and the non-Response path logs only the kind. |
+
+### New nits
+
+- ⚪ `scripts/outside-view.ts:96`, the `Bun.sleep(2_000)` grace timer is never cleared, so every step leaves a pending 2 s timer and the script can linger up to 2 s after printing its result. Clear it, or use an abortable timer.
+- ⚪ `docs/specs/0003-core-contracts/index.md` (AC-1), the vendor module check in `outside-view.ts` goes beyond the spec text; the spec author should add it to AC-1 when next editing the spec (I did not touch the spec).
+- ⚪ `packages/ala-js/src/http/bun-engine.test.ts`, the child-process test has a 4 s spawn timeout inside the default 5 s test timeout. On a very slow CI machine the child timeout leaves a confusing `JSON.parse` error on empty stdout. Optional: assert `child.exitCode` first for a clearer failure.
