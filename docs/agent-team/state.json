@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 3,
+  "revision": 4,
   "run_id": "af-20261205-001",
   "previous_run": "af-20261204-000 (closed; see git history of this file)",
   "objective": "Finish scope 001 Coding Standards and Tooling at GA: audit, architect spec 0002, then develop, check verify, test, check review (fresh model), document; Leader runs scope and sync.",
@@ -28,7 +28,7 @@
       "agent_id": "leader",
       "workflow_skill": null,
       "context_provenance": "inline",
-      "status": "RUNNING",
+      "status": "COMPLETED",
       "runtime_kind": "claude_code",
       "model": "claude-opus-5-5 (session)"
     }
@@ -87,7 +87,7 @@
       ],
       "decision_mode": "auto",
       "status": "COMPLETED",
-      "next_action": "Cleanup session.",
+      "next_action": null,
       "verification_results": [
         {
           "criterion": "bun install --frozen-lockfile",
@@ -132,7 +132,7 @@
       },
       "permission_mode": "acceptEdits",
       "base": "0f7bd2d",
-      "status": "INTEGRATED",
+      "status": "CLEANED",
       "native_id": "local_c4b17bcf-6530-4c63-bb3e-3eae60df4fd3",
       "native_kind": "claude_desktop_linked_session",
       "worktree": "/Users/ojiepermana/Worktrees/bun/modest-haslett-345ea1",
@@ -147,7 +147,15 @@
         "check review": "ran through its skill (Sonnet 5.5 fresh, weaker than Opus author; 2 majors fixed and re-reviewed; approve with nits)",
         "document": "ran through its skill (changelog)"
       },
-      "process_note": "First turn died on API ENOTFOUND during review; resumed by Leader message."
+      "process_note": "First turn died on API ENOTFOUND during review; resumed by Leader message.",
+      "cleanup": {
+        "at": "2026-12-05",
+        "steps": [
+          "host delete_session (user approved card)",
+          "worktree left detached: removed .agent-flow mailbox (checkpoint copied to docs/agent-team/checkpoints/tooling-001.md), git worktree remove (no force), git branch -d claude/modest-haslett-345ea1",
+          "removed .agent-flow/ line from info/exclude"
+        ]
+      }
     }
   ],
   "decisions": [
