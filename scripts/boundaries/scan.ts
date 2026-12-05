@@ -21,7 +21,9 @@ export class ScanError extends Error {
 type TokenKind = "name" | "string" | "template" | "regex" | "number" | "punct";
 type Token = { kind: TokenKind; value: string; line: number };
 
-// A slash after one of these starts a regular expression literal.
+// A slash after one of these starts a regular expression literal (spec 0002).
+// `!` counts only as a prefix: after a value it is a non null assertion, and a
+// slash after it divides (`size! / 2`).
 const REGEX_AFTER_PUNCT = new Set([
   "${",
   "(",
@@ -36,15 +38,9 @@ const REGEX_AFTER_PUNCT = new Set([
   "{",
   "}",
   ";",
-  "+",
-  "-",
-  "*",
-  "%",
-  "<",
-  ">",
-  "~",
-  "^",
 ]);
+// A slash after one of these keywords starts a regular expression literal, unless
+// the name is a property (`this.of / 2`).
 const REGEX_AFTER_NAME = new Set([
   "return",
   "typeof",
@@ -64,6 +60,39 @@ const REGEX_AFTER_NAME = new Set([
 
 const isNameStart = (ch: string) => /[A-Za-z_$]/.test(ch) || ch > "\u007f";
 const isNamePart = (ch: string) => /[\w$]/.test(ch) || ch > "\u007f";
+
+const SIMPLE_ESCAPES: Record<string, string> = {
+  n: "\n",
+  t: "\t",
+  r: "\r",
+  b: "\b",
+  f: "\f",
+  v: "\v",
+  "0": "\0",
+};
+
+/** The character for a hex code point, or undefined when it is not one. */
+function code(hex: string | undefined): string | undefined {
+  const value = hex === undefined ? Number.NaN : Number.parseInt(hex, 16);
+  return Number.isNaN(value) || value > 0x10ffff ? undefined : String.fromCodePoint(value);
+}
+
+/** Decodes the escape whose letter is at `at` (just after `\\`): [text, characters read]. */
+function decodeEscape(source: string, at: number): [string, number] {
+  const letter = source[at]!;
+  if (letter === "x") {
+    const text = code(/^[\da-fA-F]{2}/.exec(source.slice(at + 1, at + 3))?.[0]);
+    if (text !== undefined) return [text, 3];
+  } else if (letter === "u" && source[at + 1] === "{") {
+    const match = /^\{([\da-fA-F]+)\}/.exec(source.slice(at + 1));
+    const text = code(match?.[1]);
+    if (match && text !== undefined) return [text, 1 + match[0].length];
+  } else if (letter === "u") {
+    const text = code(/^[\da-fA-F]{4}/.exec(source.slice(at + 1, at + 5))?.[0]);
+    if (text !== undefined) return [text, 5];
+  }
+  return [SIMPLE_ESCAPES[letter] ?? letter, 1];
+}
 
 function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
@@ -105,11 +134,29 @@ function tokenize(source: string): Token[] {
     throw new ScanError("unterminated template literal", startLine);
   };
 
+  // True when the token at `index` ends a value, so a following `/` divides.
+  const endsValue = (index: number): boolean => {
+    const token = tokens[index];
+    if (token === undefined) return false;
+    if (token.kind === "punct") {
+      if (token.value === ")" || token.value === "]") return true;
+      // A chain of non null assertions: `a!! / 2`.
+      return token.value === "!" && endsValue(index - 1);
+    }
+    if (token.kind === "name") {
+      return isPunct(tokens[index - 1], ".") || !REGEX_AFTER_NAME.has(token.value);
+    }
+    return true;
+  };
+
   const regexAllowed = (): boolean => {
     const last = tokens.at(-1);
     if (last === undefined || newlineSinceToken) return true;
-    if (last.kind === "punct") return REGEX_AFTER_PUNCT.has(last.value);
-    if (last.kind === "name") return REGEX_AFTER_NAME.has(last.value);
+    if (last.kind === "punct") {
+      if (last.value === "!") return !endsValue(tokens.length - 2);
+      return REGEX_AFTER_PUNCT.has(last.value);
+    }
+    if (last.kind === "name") return !endsValue(tokens.length - 1);
     return false;
   };
 
@@ -159,7 +206,12 @@ function tokenize(source: string): Token[] {
           else if (escaped === "\r" && source[i + 2] === "\n") {
             line++;
             i++;
-          } else if (escaped !== undefined) value += escaped;
+          } else if (escaped !== undefined) {
+            const [text, length] = decodeEscape(source, i + 1);
+            value += text;
+            i += length + 1;
+            continue;
+          }
           i += 2;
           continue;
         }
@@ -174,8 +226,10 @@ function tokenize(source: string): Token[] {
     if (ch === "`") {
       const startLine = line;
       i++;
-      // A finished template is a value; an opened `${` part starts an expression.
-      if (readTemplateText(startLine)) push("template", "", startLine);
+      const begin = i;
+      // A template with no `${` part is a plain string, so ``import(`x`)`` is seen.
+      // An opened `${` part starts an expression.
+      if (readTemplateText(startLine)) push("string", source.slice(begin, i - 1), startLine);
       else push("punct", "${", line);
       continue;
     }
@@ -296,7 +350,8 @@ export function scanImports(source: string): ImportRef[] {
     const token = tokens[k]!;
     if (token.kind !== "name") continue;
     // `x.import(` and `x.require(` are method calls, not imports.
-    if (isPunct(tokens[k - 1], ".")) continue;
+    // `x.import(` and `x.require(` are methods, but `...require(` is a spread.
+    if (isPunct(tokens[k - 1], ".") && !isPunct(tokens[k - 2], ".")) continue;
 
     if (token.value === "require") {
       const specifier = callArgument(tokens, k + 1);

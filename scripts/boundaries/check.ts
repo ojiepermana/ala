@@ -1,6 +1,6 @@
 // Ties the scanner, the workspace reader, and the rules together (spec 0002).
 
-import { RULES, type Violation } from "./rules.ts";
+import { RULES, compareText, type Violation } from "./rules.ts";
 import { readWorkspace } from "./workspace.ts";
 
 export type { Violation } from "./rules.ts";
@@ -13,8 +13,7 @@ export async function checkBoundaries(root: string): Promise<CheckResult> {
   const workspace = await readWorkspace(root);
   const filesRead = workspace.packages.reduce((count, pkg) => count + pkg.files.length, 0);
   const violations = RULES.flatMap((rule) => rule(workspace)).toSorted(
-    (a, b) =>
-      (a.file < b.file ? -1 : a.file > b.file ? 1 : 0) || a.line - b.line || a.rule - b.rule,
+    (a, b) => compareText(a.file, b.file) || a.line - b.line || a.rule - b.rule,
   );
   return { filesRead, violations };
 }

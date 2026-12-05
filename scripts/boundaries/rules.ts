@@ -41,11 +41,14 @@ const inside = (path: string, dir: string) => path === dir || path.startsWith(`$
 const failsRule13 = (specifier: string) =>
   isRelative(specifier) && !specifier.endsWith(".ts") && !specifier.endsWith(".json");
 
-/** The line of `"key":` in a manifest text, or 1. */
+/** The line where `"key":` opens a manifest field, or 1. */
 function lineOfKey(text: string, key: string): number {
-  const index = text.split(/\r?\n/).findIndex((line) => line.includes(`"${key}"`));
+  const index = text.split(/\r?\n/).findIndex((line) => line.includes(`"${key}":`));
   return index === -1 ? 1 : index + 1;
 }
+
+/** Code unit order, so output and cycle sites never depend on the machine locale. */
+export const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Imports with their file, for the files a rule looks at. */
 function* importsOf(files: SourceFile[]): Generator<[SourceFile, ImportRef]> {
@@ -59,7 +62,7 @@ function targetFolder(file: string, ref: ImportRef): string | null {
 
 /** Imports from a non test file of a folder into another folder. */
 function* folderEdges(workspace: Workspace) {
-  for (const [file, ref] of importsOf(workspace.alaJs?.files ?? [])) {
+  for (const [file, ref] of importsOf(workspace.alaJs.files)) {
     if (file.isTest) continue;
     const from = folderOf(file.path);
     const to = targetFolder(file.path, ref);
@@ -96,7 +99,7 @@ function cycleViolations(
 ): Violation[] {
   const edges = new Map<string, Set<string>>();
   const firstSite = new Map<string, { file: string; line: number }>();
-  const ordered = sites.toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  const ordered = sites.toSorted((a, b) => compareText(a.file, b.file) || a.line - b.line);
   for (const site of ordered) {
     if (!edges.has(site.from)) edges.set(site.from, new Set());
     edges.get(site.from)!.add(site.to);
@@ -114,7 +117,6 @@ const lists = (readme: Readme | null, name: string) => readme?.dependencies.has(
 
 /** Rule 1: ala-js has no runtime dependencies. */
 const rule1: Rule = ({ alaJs }) => {
-  if (alaJs === undefined) return [];
   return ["dependencies", "peerDependencies", "optionalDependencies"].flatMap((key) => {
     const value = alaJs.manifest[key];
     if (typeof value !== "object" || value === null || Object.keys(value).length === 0) return [];
@@ -132,7 +134,7 @@ const rule1: Rule = ({ alaJs }) => {
 /** Rule 2: ala-js imports only relative paths inside itself, bun, bun:*, and node:*. */
 const rule2: Rule = ({ alaJs }) => {
   const violations: Violation[] = [];
-  for (const [file, ref] of importsOf(alaJs?.files ?? [])) {
+  for (const [file, ref] of importsOf(alaJs.files)) {
     const { specifier } = ref;
     if (isRelative(specifier)) {
       if (!inside(resolve(file.path, specifier), ALA_JS_DIR)) {
@@ -164,8 +166,8 @@ const rule3: Rule = (workspace) => {
   for (const { file, ref, from, to } of folderEdges(workspace)) {
     const fromTier = workspace.folders.get(from)?.readme?.tier ?? null;
     const toTier = workspace.folders.get(to)?.readme?.tier ?? null;
-    // Tier 0 importing anything is rule 6; a missing tier is rule 23.
-    if (fromTier === null || toTier === null || fromTier === 0) continue;
+    // A missing tier is rule 23.
+    if (fromTier === null || toTier === null) continue;
     if (toTier > fromTier) {
       violations.push({
         rule: 3,
@@ -181,7 +183,7 @@ const rule3: Rule = (workspace) => {
 /** Rule 4: imports into another folder go through its index.ts and are listed in the README. */
 const rule4: Rule = (workspace) => {
   const violations: Violation[] = [];
-  for (const [file, ref] of importsOf(workspace.alaJs?.files ?? [])) {
+  for (const [file, ref] of importsOf(workspace.alaJs.files)) {
     if (file.isTest) continue;
     const from = file.path === ASSEMBLY_POINT ? null : folderOf(file.path);
     if (from === null && file.path !== ASSEMBLY_POINT) continue;
@@ -249,7 +251,7 @@ const rule7: Rule = (workspace) =>
 /** Rule 8: the assembly point imports tier 0 and 1 only, folders never import it, and src holds only it. */
 const rule8: Rule = (workspace) => {
   const violations: Violation[] = [];
-  for (const [file, ref] of importsOf(workspace.alaJs?.files ?? [])) {
+  for (const [file, ref] of importsOf(workspace.alaJs.files)) {
     if (file.isTest) continue;
     if (file.path === ASSEMBLY_POINT) {
       const to = targetFolder(file.path, ref);
@@ -275,7 +277,7 @@ const rule8: Rule = (workspace) => {
       });
     }
   }
-  for (const file of workspace.alaJs?.files ?? []) {
+  for (const file of workspace.alaJs.files) {
     const inSrc = file.path.startsWith(`${ALA_JS_SRC}/`) && folderOf(file.path) === null;
     if (inSrc && file.path !== ASSEMBLY_POINT && !file.isTest) {
       violations.push({
@@ -333,9 +335,8 @@ const rule15: Rule = (workspace) =>
       }),
     );
 
-/** The `exports` keys of ala-js, or null when there is no ala-js to compare with. */
-function alaJsExportKeys(workspace: Workspace): Set<string> | null {
-  if (workspace.alaJs === undefined) return null;
+/** The `exports` keys of ala-js. */
+function alaJsExportKeys(workspace: Workspace): Set<string> {
   const { exports } = workspace.alaJs.manifest;
   if (typeof exports === "string") return new Set(["."]);
   if (typeof exports !== "object" || exports === null) return new Set();
@@ -360,7 +361,7 @@ function packageReach(rule: number, workspace: Workspace, pkg: WorkspacePackage)
           message: `imports "${specifier}", which reaches into ${other.dir}. Import another package by its name.`,
         });
       }
-    } else if (keys !== null && (specifier === "ala-js" || specifier.startsWith("ala-js/"))) {
+    } else if (specifier === "ala-js" || specifier.startsWith("ala-js/")) {
       const key = specifier === "ala-js" ? "." : `./${specifier.slice("ala-js/".length)}`;
       if (!keys.has(key)) {
         violations.push({

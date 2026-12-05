@@ -284,6 +284,15 @@ describe("rule 5: no cycle between folders", () => {
 });
 
 describe("rule 6: a tier 0 folder imports no other folder", () => {
+  test("a tier 0 folder importing a tier 1 folder breaks rule 3 and rule 6", async () => {
+    const result = await check({
+      ...folder("ids", 0, 'import { core } from "../core/index.ts";\nexport const ids = core;\n', [
+        "core",
+      ]),
+    });
+    expect(result.violations.map((v) => v.rule)).toEqual([3, 6]);
+  });
+
   test("fails when tier 0 imports another tier 0 folder", async () => {
     const result = await check({
       ...folder("errors", 0, "export const errors = 0;\n"),
@@ -480,8 +489,13 @@ describe("rule 19: add on imports are listed and acyclic", () => {
       ...addon("adapters/a", "@ala-js/a", 'import "@ala-js/b";\n', ["@ala-js/b"]),
       ...addon("integrations/b", "@ala-js/b", 'import "@ala-js/a/sub";\n', ["@ala-js/a"]),
     });
-    expect(result.violations.map((v) => [v.rule, v.message])).toEqual([
-      [19, "add on cycle: @ala-js/a -> @ala-js/b -> @ala-js/a."],
+    expect(result.violations).toEqual([
+      {
+        rule: 19,
+        file: "adapters/a/src/index.ts",
+        line: 1,
+        message: "add on cycle: @ala-js/a -> @ala-js/b -> @ala-js/a.",
+      },
     ]);
   });
 
@@ -600,6 +614,18 @@ describe("what the check reads", () => {
     });
     expect(result.violations).toEqual([]);
     expect(result.filesRead).toBe(6);
+  });
+
+  test("it reads dot folders inside a package", async () => {
+    const result = await check({ [`${SRC}/core/.hidden/a.ts`]: 'import "elysia";\n' });
+    expect(result.violations.map((v) => [v.rule, v.file])).toEqual([
+      [2, `${SRC}/core/.hidden/a.ts`],
+    ]);
+  });
+
+  test("a tests/ file in ala-js is still held to rule 2", async () => {
+    const result = await check({ "packages/ala-js/tests/conformance.ts": 'import "vitest";\n' });
+    expect(rulesOf(result)).toEqual([2, 22]);
   });
 
   test("violations are sorted by file, then line, then rule", async () => {

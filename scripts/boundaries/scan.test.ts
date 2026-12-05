@@ -193,3 +193,53 @@ describe("line endings", () => {
     expect(scanImports(source)).toEqual([{ specifier: "x", line: 3, typeOnly: false }]);
   });
 });
+
+describe("review fixes: division after a value is not a regular expression", () => {
+  const cases: [string, string][] = [
+    ["non null assertion", "const h = size! / 2;"],
+    ["chained assertions", "const h = a!! / 2;"],
+    ["two assertions on one line", "const h = a! / 2 + b! / 3; // c"],
+    ["indexed assertion", "const r = values[0]! / values[1]!;"],
+    ["postfix increment", "const h = i++ / 2;"],
+    ["postfix decrement", "i-- / 2; // c"],
+    ["property named like a keyword", "const h = this.of / 2 / this.in;"],
+    ["optional property named like a keyword", "const h = a?.delete / 2;"],
+  ];
+  for (const [label, line] of cases) {
+    test(label, () => {
+      expect(specifiers(`${line}\nimport after from "after";\n`)).toEqual(["after"]);
+    });
+  }
+
+  test("a prefix ! still starts a regular expression", () => {
+    const source = 'if (!/"/.test(s)) {}\nconst b = !/a/;\nimport after from "after";\n';
+    expect(specifiers(source)).toEqual(["after"]);
+  });
+
+  test("a keyword before a slash still starts a regular expression", () => {
+    expect(specifiers('function f() { return /"/; }\nimport after from "after";\n')).toEqual([
+      "after",
+    ]);
+  });
+});
+
+describe("review fixes: imports that were invisible", () => {
+  test("a spread of require or import is still an import", () => {
+    const source = 'const a = [...require("one")];\nconst b = { ...(await import("two")) };\n';
+    expect(specifiers(source)).toEqual(["one", "two"]);
+    expect(specifiers('const c = [...import("three")];\n')).toEqual(["three"]);
+  });
+
+  test("a template literal with no ${ } part is a plain string", () => {
+    expect(specifiers("const a = await import(`elysia`);\nconst b = require(`x`);\n")).toEqual([
+      "elysia",
+      "x",
+    ]);
+    expect(specifiers("const c = await import(`./${name}.ts`);\n")).toEqual([]);
+  });
+
+  test("escape sequences in a specifier are decoded", () => {
+    const source = String.raw`import a from "elysia"; import b from "\x65\u{6c}ysia"; import c from "a\/b";`;
+    expect(specifiers(source)).toEqual(["elysia", "elysia", "a/b"]);
+  });
+});

@@ -75,6 +75,15 @@ describe("bun run boundaries", () => {
     expect(exitCode).toBe(2);
   });
 
+  test("exits 2 when there is nothing to check, never a silent pass", async () => {
+    const noWorkspaces = await runOn({ "package.json": json({ private: true }) });
+    expect(noWorkspaces.stderr).toContain("lists no workspaces");
+    expect(noWorkspaces.exitCode).toBe(2);
+    const noAlaJs = await runOn({ "packages/ala-js/package.json": null });
+    expect(noAlaJs.stderr).toContain("no workspace package at packages/ala-js");
+    expect(noAlaJs.exitCode).toBe(2);
+  });
+
   test("exits 2 when the workspaces field is malformed", async () => {
     const { exitCode } = await runOn({ "package.json": json({ workspaces: [1] }) });
     expect(exitCode).toBe(2);

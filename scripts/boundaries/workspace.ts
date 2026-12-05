@@ -64,8 +64,8 @@ export type Folder = { name: string; readme: Readme | null };
 export type Workspace = {
   root: string;
   packages: WorkspacePackage[];
-  /** The `ala-js` package, when the workspace has one. */
-  alaJs: WorkspacePackage | undefined;
+  /** The `ala-js` package. Reading fails when it is missing. */
+  alaJs: WorkspacePackage;
   /** Folders of `ala-js` that hold at least one `.ts` file, by name. */
   folders: Map<string, Folder>;
 };
@@ -163,7 +163,9 @@ function packageKind(dir: string): PackageKind {
 
 async function readSourceFiles(root: string, dir: string): Promise<SourceFile[]> {
   const glob = new Bun.Glob("**/*.ts");
-  const relative = (await Array.fromAsync(glob.scan({ cwd: join(root, dir), onlyFiles: true })))
+  const relative = (
+    await Array.fromAsync(glob.scan({ cwd: join(root, dir), onlyFiles: true, dot: true }))
+  )
     .map((path) => path.replaceAll("\\", "/"))
     .filter((path) => !path.split("/").some((part) => part === "dist" || part === "node_modules"))
     .toSorted();
@@ -188,6 +190,8 @@ async function readSourceFiles(root: string, dir: string): Promise<SourceFile[]>
 export async function readWorkspace(root: string): Promise<Workspace> {
   const [, rootManifest] = await readJson(root, "package.json");
   const patterns = workspacePatterns(rootManifest);
+  // Nothing to check is an error, never a silent pass.
+  if (patterns.length === 0) throw new CheckError("package.json lists no workspaces to check");
   if (existsSync(join(root, "templates")) && !patterns.includes("templates/*")) {
     patterns.push("templates/*");
   }
@@ -218,8 +222,13 @@ export async function readWorkspace(root: string): Promise<Workspace> {
   }
 
   const alaJs = packages.find((pkg) => pkg.kind === "ala-js");
+  if (alaJs === undefined) {
+    throw new CheckError(
+      `no workspace package at ${ALA_JS_DIR}, so most rules would check nothing`,
+    );
+  }
   const folders = new Map<string, Folder>();
-  for (const file of alaJs?.files ?? []) {
+  for (const file of alaJs.files) {
     const name = folderOf(file.path);
     if (name === null || folders.has(name)) continue;
     folders.set(name, { name, readme: await readReadme(root, `${ALA_JS_SRC}/${name}/README.md`) });
