@@ -25,6 +25,8 @@ const STEP_TIMEOUT_MS = 30_000;
 
 /** Vendor names that must not reach a public `http` signature (spec 0003, AC-1). */
 const VENDOR_PATTERN = /\b(Server|BunRequest|Serve)\b|Bun\./;
+/** Any reference to the vendor module itself, which would let other vendor types in. */
+const VENDOR_MODULE = /from\s+["']bun["']|import\(\s*["']bun["']\s*\)|types\s*=\s*["']bun["']/;
 
 const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200`;
 
@@ -82,16 +84,23 @@ class StepError extends Error {}
 
 /** Runs one child step with a timeout and collects its output. */
 async function run(label: string, cmd: string[], cwd: string): Promise<StepResult> {
+  const started = performance.now();
   const child = Bun.spawn({ cmd, cwd, stdout: "pipe", stderr: "pipe", timeout: STEP_TIMEOUT_MS });
-  const [stdout, stderr, exitCode] = await Promise.all([
+  const output = Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
-    child.exited,
   ]);
+  const exitCode = await child.exited;
+  // A grandchild (such as tsc under `bun run build`) can keep the pipes open after the
+  // child is killed, so the output reads get a short grace instead of waiting forever.
+  const grace = Bun.sleep(2_000).then(() => ["", "(output not collected)"] as const);
+  const [stdout, stderr] = await Promise.race([output, grace]);
   if (child.signalCode !== null) {
-    throw new StepError(
-      `${label} was stopped by ${child.signalCode} (timeout ${STEP_TIMEOUT_MS / 1000} s):\n${stdout}${stderr}`,
-    );
+    const timedOut = performance.now() - started >= STEP_TIMEOUT_MS;
+    const reason = timedOut
+      ? `was stopped after the ${STEP_TIMEOUT_MS / 1000} s timeout (${child.signalCode})`
+      : `was killed by ${child.signalCode}`;
+    throw new StepError(`${label} ${reason}:\n${stdout}${stderr}`);
   }
   return { exitCode, stdout, stderr };
 }
@@ -123,7 +132,7 @@ function expectOutput(label: string, stdout: string) {
 /** AC-1: the built http declarations name only Web types and Ala's own types. */
 async function checkVendorNames() {
   const files = (
-    await Array.fromAsync(new Bun.Glob("*.d.ts").scan({ cwd: join(alaJsDir, "dist/http") }))
+    await Array.fromAsync(new Bun.Glob("**/*.d.ts").scan({ cwd: join(alaJsDir, "dist/http") }))
   ).toSorted();
   if (files.length === 0) {
     failures.push("no dist/http/*.d.ts was built");
@@ -133,7 +142,8 @@ async function checkVendorNames() {
   for (const file of files) {
     const lines = (await Bun.file(join(alaJsDir, "dist/http", file)).text()).split("\n");
     lines.forEach((line, index) => {
-      if (VENDOR_PATTERN.test(line)) hits.push(`dist/http/${file}:${index + 1}: ${line.trim()}`);
+      if (VENDOR_PATTERN.test(line) || VENDOR_MODULE.test(line))
+        hits.push(`dist/http/${file}:${index + 1}: ${line.trim()}`);
     });
   }
   if (hits.length === 0) {

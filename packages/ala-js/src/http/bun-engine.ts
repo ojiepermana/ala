@@ -11,6 +11,7 @@ function failure(): Response {
   });
 }
 
+/** Names the kind of a value, never its content. A throw here still ends in the bare 500. */
 function describeValue(value: unknown): string {
   if (value === null) return "null";
   if (typeof value === "object") return value.constructor?.name ?? "an object";
@@ -46,10 +47,18 @@ export function bunEngine(): HttpEngine {
       checkPort(options.port);
       // Only a fetch handler and no routes, so the app receives a plain Request (rules E1, E3).
       // A taken port throws here, which rejects this promise with nothing left listening (E7).
+      // The error handler covers a Response the host cannot send, such as one whose body
+      // was already read, so the host's own error page (which differs by NODE_ENV) never
+      // reaches a client (E4, E6). `development` stays at its default on purpose: setting
+      // it to false also turns on port reuse, and then a taken port no longer rejects (E7).
       const server = Bun.serve({
         port: options.port,
         ...(options.hostname === undefined ? {} : { hostname: options.hostname }),
         fetch: (request) => answer(app, request),
+        error(error) {
+          console.error(error);
+          return failure();
+        },
       });
       const url = new URL(server.url.href);
       let stopping: Promise<void> | undefined;

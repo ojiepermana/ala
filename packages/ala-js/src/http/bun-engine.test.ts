@@ -114,4 +114,45 @@ describe("bunEngine", () => {
       await running.stop();
     }
   });
+
+  for (const nodeEnv of ["development", "production"]) {
+    test(`a Response the host cannot send gives the bare 500 with NODE_ENV=${nodeEnv} (E4, E6)`, async () => {
+      // A child process, so NODE_ENV is set before the host reads it.
+      const script = `
+        import { bunEngine } from ${JSON.stringify(new URL("./index.ts", import.meta.url).pathname)};
+        const spent = new Response("already read");
+        await spent.text();
+        console.error = () => {};
+        const running = await bunEngine().serve({ fetch: () => spent }, { port: 0, hostname: "127.0.0.1" });
+        try {
+          const response = await fetch(running.url);
+          process.stdout.write(JSON.stringify({
+            status: response.status,
+            type: response.headers.get("content-type"),
+            body: await response.text(),
+          }));
+        } finally {
+          await running.stop();
+        }
+      `;
+      const child = Bun.spawn({
+        cmd: [process.execPath, "-e", script],
+        env: { ...process.env, NODE_ENV: nodeEnv },
+        stdout: "pipe",
+        stderr: "pipe",
+        timeout: 4_000,
+      });
+      const [stdout, stderr] = await Promise.all([
+        new Response(child.stdout).text(),
+        new Response(child.stderr).text(),
+        child.exited,
+      ]);
+      expect(stderr).toBe("");
+      expect(JSON.parse(stdout)).toEqual({
+        status: 500,
+        type: "text/plain",
+        body: "Internal Server Error",
+      });
+    });
+  }
 });

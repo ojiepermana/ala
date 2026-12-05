@@ -35,6 +35,8 @@ None. It uses only the Bun global.
 - A port that is not an integer from 0 to 65535 rejects with a `RangeError`; a taken port rejects with the host's error. Nothing is left listening.
 - Serving reads no environment variable or config file, and an engine factory holds no state.
 
+Known host default of the native engine: Bun closes a connection that sends or receives nothing for 10 seconds (its `idleTimeout`), so a handler or stream that stays silent longer than that is cut off, in every `NODE_ENV`. The engine leaves that default in place until scope 007 adds timeouts on purpose (and scope 009 adds Server Sent Events, which will need it raised).
+
 No fake ships for the engine: the portless path is `app.fetch` itself. The test asset is the conformance suite `httpEngineConformance` in `ala-js/testing`.
 
 ## Testing requirements

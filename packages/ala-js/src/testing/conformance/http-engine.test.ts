@@ -81,7 +81,9 @@ describe("the HTTP engine suite catches broken engines", () => {
   test("an engine that leaks the error text fails the 500 check", async () => {
     const logged = spyOn(console, "error").mockImplementation(() => {});
     try {
-      await expect(check("answers 500 when the app fails").run(leaksTheError)).rejects.toThrow();
+      await expect(check("answers 500 when the app fails").run(leaksTheError)).rejects.toThrow(
+        "expected the bare 500",
+      );
     } finally {
       logged.mockRestore();
     }
@@ -94,7 +96,9 @@ describe("the HTTP engine suite catches broken engines", () => {
   });
 
   test("an engine whose stop does not wait fails the graceful stop check", async () => {
-    await expect(check("stops gracefully").run(stopsTooEarly)).rejects.toThrow();
+    await expect(check("stops gracefully").run(stopsTooEarly)).rejects.toThrow(
+      "stop() resolved while a request was still in flight",
+    );
   });
 
   test("an engine that rewrites headers fails the unchanged Response check", async () => {
@@ -106,7 +110,9 @@ describe("the HTTP engine suite catches broken engines", () => {
         return new Response(response.body, { status: response.status, headers });
       },
     }));
-    await expect(check("returns the app's Response unchanged").run(dropsCookies)).rejects.toThrow();
+    await expect(check("returns the app's Response unchanged").run(dropsCookies)).rejects.toThrow(
+      "both Set-Cookie headers must arrive unchanged",
+    );
   });
 
   test("an engine that accepts a bad port fails, and its stray server is stopped", async () => {
@@ -116,7 +122,9 @@ describe("the HTTP engine suite catches broken engines", () => {
   });
 
   test("an engine that reports port 0 fails the real port check", async () => {
-    await expect(check("reports the real port").run(reportsZero)).rejects.toThrow();
+    await expect(check("reports the real port").run(reportsZero)).rejects.toThrow(
+      "url must carry the real port",
+    );
   });
 });
 

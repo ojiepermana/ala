@@ -31,13 +31,22 @@ async function within<T>(promise: Promise<T>, ms: number, message: string): Prom
   }
 }
 
+/** Fails the check with a message that names the broken rule. */
+function ensure(condition: boolean, message: string): void {
+  if (!condition) throw new Error(message);
+}
+
 /** A promise with its resolve function, for gates the check controls. */
 function gate(): { promise: Promise<void>; open: () => void } {
   const { promise, resolve } = Promise.withResolvers<void>();
   return { promise, open: () => resolve() };
 }
 
-/** Serves `app` on a free local port, runs `use`, and always stops the server. */
+/**
+ * Serves `app` on a free local port, runs `use`, and always stops the server. The final
+ * stop is bounded, so an engine whose stop() hangs fails with a clear message, and the
+ * check's own failure is never hidden behind it.
+ */
 async function withServer(
   createEngine: () => HttpEngine,
   app: HttpApp,
@@ -45,11 +54,17 @@ async function withServer(
   beforeStop: () => void = () => {},
 ): Promise<void> {
   const running = await createEngine().serve(app, LOCAL);
+  let failed = false;
   try {
     await use(running);
+  } catch (error) {
+    failed = true;
+    throw error;
   } finally {
     beforeStop();
-    await running.stop();
+    const stopped = within(running.stop(), 2_000, "stop() did not resolve within 2 seconds");
+    if (failed) await stopped.catch(() => {});
+    else await stopped;
   }
 }
 
@@ -159,10 +174,13 @@ const returnsTheAppsResponseUnchanged: EngineCheck = {
       const created = await fetch(new URL("/created", running.url));
       expect(created.status).toBe(201);
       expect(created.headers.get("x-ala-check")).toBe("kept");
-      expect(created.headers.getSetCookie()).toEqual([
-        "first=1; Path=/",
-        "second=2; Path=/; HttpOnly",
-      ]);
+      const cookies = created.headers.getSetCookie();
+      ensure(
+        cookies.length === 2 &&
+          cookies[0] === "first=1; Path=/" &&
+          cookies[1] === "second=2; Path=/; HttpOnly",
+        `both Set-Cookie headers must arrive unchanged, got ${JSON.stringify(cookies)}`,
+      );
       expect(await created.text()).toBe("created body");
 
       const empty = await fetch(new URL("/empty", running.url));
@@ -184,8 +202,10 @@ const reportsTheRealPort: EngineCheck = {
     };
     await withServer(createEngine, app, async (running) => {
       expect(running.url).toBeInstanceOf(URL);
-      expect(running.url.port).not.toBe("");
-      expect(running.url.port).not.toBe("0");
+      ensure(
+        running.url.port !== "" && running.url.port !== "0",
+        `url must carry the real port, got ${JSON.stringify(running.url.href)}`,
+      );
       const response = await fetch(running.url);
       expect(await response.text()).toBe("here");
       expect(calls).toBe(1);
@@ -217,17 +237,19 @@ const answers500WhenTheAppFails: EngineCheck = {
         for (const path of ["/throw", "/reject", "/value"]) {
           const response = await fetch(new URL(path, running.url));
           const body = await response.text();
-          expect({ path, status: response.status, body }).toEqual({
-            path,
-            status: 500,
-            body: FAILURE_BODY,
-          });
+          ensure(
+            response.status === 500 && body === FAILURE_BODY,
+            `${path} answered ${response.status} ${JSON.stringify(body)}, expected the bare 500`,
+          );
           expect(response.headers.get("content-type") ?? "").toStartWith("text/plain");
         }
         const next = await fetch(new URL("/ok", running.url));
         expect(next.status).toBe(200);
         expect(await next.text()).toBe("still serving");
       });
+      // The thrown and the rejected error both reach the log; the client saw neither.
+      const loggedText = logged.mock.calls.map((call) => call.map(String).join(" "));
+      expect(loggedText.filter((text) => text.includes(secret)).length).toBeGreaterThanOrEqual(2);
       expect(logged.mock.calls.length).toBeGreaterThanOrEqual(3);
     } finally {
       logged.mockRestore();
@@ -285,6 +307,8 @@ const stopsGracefully: EngineCheck = {
         expect(await warm.text()).toBe("warm");
 
         const heldResponse = fetch(new URL("/held", running.url));
+        // Observed below; this keeps an early failure from leaving an unhandled rejection.
+        heldResponse.catch(() => {});
         await within(started.promise, 2_000, "the held request never reached the app");
 
         let stopped = false;
@@ -292,7 +316,7 @@ const stopsGracefully: EngineCheck = {
           stopped = true;
         });
         await Bun.sleep(50);
-        expect(stopped).toBe(false);
+        ensure(!stopped, "stop() resolved while a request was still in flight");
 
         const before = calls;
         const refused = await fetch(new URL("/new", running.url), {
@@ -304,8 +328,7 @@ const stopsGracefully: EngineCheck = {
           },
           () => true,
         );
-        expect(refused).toBe(true);
-        expect(calls).toBe(before);
+        ensure(refused && calls === before, "a new request was served after stop() was called");
 
         held.open();
         const response = await within(heldResponse, 2_000, "the held request got no response");
