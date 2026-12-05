@@ -138,11 +138,11 @@ Tiers: 0 is the base, 1 is the kernel, 2 is a capability, 3 is an edge.
 |---|---|---|---|---|
 | `core`, `foundation` | `src/core/` | `ala-js` (through the root export) | 1 | 002, 007, 008 |
 | `container` | `src/container/` | `ala-js/container` | 1 | 004 |
-| `contracts` | `src/contracts/`, if 002 keeps shared contract types | None. Each capability exports its own contract types. | 0 | 002 |
-| `support` | `src/support/` | None until an app needs one | 0 | 002 |
+| `contracts` | Not created ([spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001)). Each capability exports its own contract types from `src/<capability>/contracts.ts`. | None | None | 002 |
+| `support` | `src/support/`, not created until a second folder needs the same helper ([spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001)) | None until an app needs one | 0 | 002 |
 | `config` | `src/config/` | `ala-js/config` | 1 | 005 |
 | `logging` | `src/logging/` | `ala-js/logging` | 1 | 006 |
-| `http` | `src/http/` | `ala-js/http` | 2 | 009 |
+| `http` | `src/http/` | `ala-js/http` | 1 (the kernel boundary, [spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001)) | 002, 009 |
 | `routing`, `middleware` | `src/routing/` | `ala-js/routing` | 2 | 010 |
 | `controller`, `resources` | 011 decides (inside `src/http/` or its own folder) | 011 decides | 2 | 011 |
 | `validation` | `src/validation/` | `ala-js/validation` | 2 | 012 |
@@ -163,7 +163,7 @@ Tiers: 0 is the base, 1 is the kernel, 2 is a capability, 3 is an edge.
 
 Error handling (013) and HTTP protection (030) have no folder in the requirements list. Their owner scopes place them.
 
-The tier numbers for `core`, `contracts`, and `http` are provisional. Scope 002 decides where the HTTP engine contract lives, and confirms or changes those three tiers when it does.
+Scope 002 settled the provisional tiers in [spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001): `core` stays at tier 1, `http` moves to tier 1 because it holds the HTTP engine contract and the kernel that `core` builds on, and no `contracts` folder is created.
 
 ### Dependency rules
 
@@ -205,7 +205,7 @@ How the dependency rules from the requirements map:
 |---|---|
 | Core must not depend on Elysia | Rules 1 and 2. `elysia` may appear only in `adapters/elysia`. |
 | All external integrations must be replaceable | Rules 15 to 18, plus a contract and a conformance suite for each one. |
-| Domain must not depend on HTTP | Inside `ala-js`: rules 3 and 6 (tiers 0 and 1 never import `http` or `routing`). Inside app modules: scope 008 and the boundary check in 001. |
+| Domain must not depend on HTTP | Inside `ala-js`: rule 6 (tier 0 imports nothing), rule 3 (tier 1 never imports `routing`), and rule 24 (among tier 1 folders only `core` imports `http`, see spec 0003). Inside app modules: scope 008 and the boundary check in 001. |
 | Application must not depend on database implementations | App modules receive a database handle as an argument. Scope 008 and 001 check layered modules. |
 | Modules communicate through explicit public contracts, with no cycles | Rules 4 and 5 for folders. Scope 008 for app modules. |
 
@@ -368,7 +368,7 @@ Do not add a `check` or `fmt` script to the root `package.json`. `bun check` and
 
 - **ADRs.** A spec in `docs/specs/` is the ADR for its decision. A major architectural decision gets a spec through `/architect` before code depends on it. There is no `docs/adr/` folder.
 - **The six package facts.** Every published package, and every responsibility folder inside `ala-js`, has a `README.md` with these six headings: Responsibility, Public API, Dependencies, Contracts, Testing requirements, Compatibility policy. It is written when the first code lands, and it changes in the same commit as the code that changes a fact. The README of a responsibility folder opens with the line `Tier: N`, and lists each folder it imports as a bullet in backticks under Dependencies, so the boundary check in scope 001 can read both.
-- **Conformance.** A contract arrives together with a deterministic fake and a conformance suite, both exported from `ala-js/testing`. Every driver inside `ala-js` and every adapter package runs that suite. Scope 002 sets the file pattern for fakes and suites when it adds the first contract.
+- **Conformance.** A contract arrives together with a deterministic fake (or a stated reason none is needed) and a conformance suite, both exported from `ala-js/testing`. Every driver inside `ala-js` and every adapter package runs that suite. The file pattern for fakes and suites is set in [spec 0003](../0003-core-contracts/index.md#fakes-and-conformance-suites-the-file-pattern).
 - **Tests.** A `*.test.ts` file sits next to the source it covers. A `tests/` folder in a package holds conformance runs and tests that span folders. Tests are never published.
 - **Tests that need a server.** A test that needs PostgreSQL, MySQL, Redis, S3, NATS, or SMTP runs only when its connection variable is set. Otherwise it skips with a visible notice. So `bun test` always passes on a clean clone with only Bun installed, and CI supplies the servers.
 - **New weight.** A new package, dependency, or public abstraction answers the four questions under "Before adding weight" in `docs/js-bun-idioms.md`.
@@ -428,7 +428,7 @@ The script removes its temp folder when it ends. It needs the npm registry, or a
 - [ ] Scope 001: `bun fmt` is native in Bun 1.4.5, so formatting needs no outside tool. `bun lint` is documented on bun.com but is missing from stable 1.4.5, so choose the lint tool with that in mind. Correct the Tooling row in `docs/js-bun-idioms.md`.
 - [ ] Scope 001: automate the dependency rules as the boundary check (it reads the `Tier: N` line and the Dependencies list in each folder README), add `bun run outside-view` to CI, and run CI on Bun 1.4.5 and on the latest stable.
 - [ ] Scope 001: decide `exactOptionalPropertyTypes` before scope 002 writes the first public API. Turning it on later means rewriting code.
-- [ ] Scope 002: confirm the tiers of `core`, `contracts`, and `http`, and set the file pattern for fakes and conformance suites.
+- [x] Scope 002: confirm the tiers of `core`, `contracts`, and `http`, and set the file pattern for fakes and conformance suites. Done in spec 0003 on 2026-12-05.
 - [ ] Scope 012: carry the Standard Schema interface without a runtime dependency (rule 1).
 - [ ] Scope 032: decide whether SMTP is `@ala-js/smtp` on a maintained library or a native client inside `ala-js`.
 - [ ] Scope 035: set the package format for `@ala-js/angular` and for any other package that runs outside the Bun server (rule 20).

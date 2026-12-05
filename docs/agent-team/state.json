@@ -1,54 +1,36 @@
 {
   "schema_version": 2,
   "kind": "agent_flow_run_state",
-  "revision": 5,
-  "run_id": "af-20261205-001",
-  "previous_run": "af-20261204-000 (closed; see git history of this file)",
-  "objective": "Finish scope 001 Coding Standards and Tooling at GA: audit, architect spec 0002, then develop, check verify, test, check review (fresh model), document; Leader runs scope and sync.",
+  "revision": 1,
+  "run_id": "af-20261205-002",
+  "previous_run": "af-20261205-001 (closed; scope 001 done; see git history of this file)",
+  "objective": "Finish scope 002 Core Contracts at GA: architect spec 0003 inline, then one linked session runs develop, check verify, test, check review (fresh model), document; Leader integrates and runs scope and sync.",
   "repository": "/Users/ojiepermana/Development/ojiepermana/bun",
   "workspace": "_root",
   "runtime_kind": "claude_code",
-  "runtime_evidence": "Claude desktop app (Code tab); ccd_session start_session host launcher, Agent and SendMessage in live schema; 2026-12-05",
+  "runtime_evidence": "Claude desktop app (Code tab); ccd_session start_session host launcher, Agent, SendMessage in live schema; Leader session local_330d4d7e (claude-opus-5-5, effort medium, bypassPermissions); 2026-12-05",
   "target_selection": {
-    "selector": "001 - Coding Standards and Tooling",
+    "selector": "002 - Core Contracts",
     "kind": "scope_feature",
-    "canonical_path": "docs/scope/001-coding-standards-and-tooling.md",
-    "linked_spec": "docs/specs/0002-coding-standards-and-tooling/index.md",
+    "canonical_path": "docs/scope/002-core-contracts.md",
+    "linked_spec": "docs/specs/0003-core-contracts/index.md",
     "requested_action": "run the scope end to end"
   },
   "workflow_depth": "GA",
   "execution_mode": "sessions",
-  "decision_policy": {
-    "default_mode": "auto",
-    "workflow_overrides": {},
-    "source": "skill_default"
-  },
+  "decision_policy": { "default_mode": "auto", "workflow_overrides": {}, "source": "skill_default" },
   "agents": [
-    {
-      "agent_id": "leader",
-      "workflow_skill": null,
-      "context_provenance": "inline",
-      "status": "COMPLETED",
-      "runtime_kind": "claude_code",
-      "model": "claude-opus-5-5 (session)"
-    }
+    { "agent_id": "leader", "workflow_skill": null, "context_provenance": "inline", "status": "RUNNING", "runtime_kind": "claude_code", "model": "claude-opus-5-5 (session), effort medium" }
   ],
   "tasks": [
     {
-      "task_id": "T1-audit",
-      "workflow_skill": "audit",
-      "execution_placement": "inline",
-      "status": "COMPLETED",
-      "result": "gap-fill: 3 convention lines added to AGENTS.md (commit 0f7bd2d)",
-      "stage": "ran through its skill"
-    },
-    {
-      "task_id": "T2-architect",
+      "task_id": "T1-architect",
       "workflow_skill": "architect",
       "execution_placement": "inline",
       "status": "COMPLETED",
-      "result": "spec 0002 (CROSS-CUTTING, Proposed, feature linked) committed 0f7bd2d; scope 001 linked, in-progress",
-      "stage": "ran through its skill",
+      "stage": "ran through its skill (panels resolved under auto)",
+      "advisory_mismatch": "recommended effort high, session effort medium",
+      "result": "spec 0003 (FEATURE, directory, Proposed, linked to scope 002); spec 0001 tier rows and governance line updated; spec 0002 rule table gains rule 24; scope 002 linked, in-progress",
       "helpers": [
         {
           "role": "architect cross-check",
@@ -56,166 +38,46 @@
           "model": "sonnet (Sonnet 5.5)",
           "context": "fresh non-fork general-purpose",
           "read_only": true,
-          "result": "16 gaps/soundness items; all recommended fixes applied under auto"
+          "result": "15 gaps/soundness + 5 nits; all recommended fixes applied under auto except an onError option (console.error until 006 instead)"
         }
       ]
     },
     {
-      "task_id": "T3-build-001",
+      "task_id": "T2-build-002",
       "workflow_skill": "develop,check verify,test,check review,document",
-      "assigned_agent": "session:tooling-001",
-      "specification": "docs/specs/0002-coding-standards-and-tooling/index.md",
-      "acceptance_criteria": "spec 0002 AC-1..AC-10",
-      "dependencies": [
-        "T2-architect"
-      ],
+      "assigned_agent": "session:contracts-002",
+      "specification": "docs/specs/0003-core-contracts/index.md",
+      "acceptance_criteria": "spec 0003 AC-1..AC-10",
+      "dependencies": ["T1-architect"],
       "owned_paths": [
-        "bunfig.toml",
-        ".oxlintrc.json",
-        "package.json",
-        "bun.lock",
-        "tsconfig.base.json",
-        "tsconfig.json",
-        "scripts/",
-        "packages/",
-        ".github/workflows/ci.yml",
-        "docs/js-bun-idioms.md (Tooling row)",
-        "docs/specs/0001-stack-and-architecture/index.md (Format and lint row)",
-        "docs/specs/0002-coding-standards-and-tooling/index.md (status line)",
+        "packages/ala-js/src/http/",
+        "packages/ala-js/src/testing/",
+        "packages/ala-js/tests/",
+        "packages/ala-js/package.json",
+        "packages/ala-js/README.md",
+        "scripts/outside-view.ts",
+        "scripts/boundaries/",
+        "docs/specs/0003-core-contracts/index.md (status line only)",
         "docs/reviews/",
         "CHANGELOG.md"
       ],
       "decision_mode": "auto",
-      "status": "COMPLETED",
-      "next_action": null,
-      "verification_results": [
-        {
-          "criterion": "bun install --frozen-lockfile",
-          "status": "passed",
-          "command": "bun install --frozen-lockfile",
-          "environment": "main after merge, Bun 1.4.5"
-        },
-        {
-          "criterion": "bun run gate",
-          "status": "passed",
-          "command": "bun run gate",
-          "environment": "main after merge, Bun 1.4.5"
-        },
-        {
-          "criterion": "bun run outside-view",
-          "status": "passed",
-          "command": "bun run outside-view",
-          "environment": "main after merge, Bun 1.4.5"
-        },
-        {
-          "criterion": "AC-5 probe (@ala-js/elysia import -> rule 2, exit 1)",
-          "status": "passed",
-          "command": "AC-5 probe (@ala-js/elysia import -> rule 2, exit 1)",
-          "environment": "main after merge, Bun 1.4.5"
-        },
-        {
-          "criterion": "AC-8 CI runs on GitHub",
-          "status": "not run",
-          "reason": "nothing pushed"
-        }
-      ]
+      "status": "PLANNED"
     }
   ],
-  "sessions": [
-    {
-      "session_id": "tooling-001",
-      "proposal_id": "task_a795f152",
-      "launch_mechanism": "host_launcher (own_initiative card)",
-      "model": {
-        "requested": "leader (inherit Opus 5.5)",
-        "effort": "high"
-      },
-      "permission_mode": "acceptEdits",
-      "base": "0f7bd2d",
-      "status": "CLEANED",
-      "native_id": "local_c4b17bcf-6530-4c63-bb3e-3eae60df4fd3",
-      "native_kind": "claude_desktop_linked_session",
-      "worktree": "/Users/ojiepermana/Worktrees/bun/modest-haslett-345ea1",
-      "branch": "claude/modest-haslett-345ea1",
-      "linked_parent": "local_330d4d7e-9690-438e-a5f3-5bb02117e8d0",
-      "started_by": "user clicked card 2026-12-05",
-      "head": "f2ca387",
-      "stages": {
-        "develop": "ran through its skill",
-        "check verify": "ran through its skill (AC-8 static only)",
-        "test": "ran through its skill (139 pass)",
-        "check review": "ran through its skill (Sonnet 5.5 fresh, weaker than Opus author; 2 majors fixed and re-reviewed; approve with nits)",
-        "document": "ran through its skill (changelog)"
-      },
-      "process_note": "First turn died on API ENOTFOUND during review; resumed by Leader message.",
-      "cleanup": {
-        "at": "2026-12-05",
-        "steps": [
-          "host delete_session (user approved card)",
-          "worktree left detached: removed .agent-flow mailbox (checkpoint copied to docs/agent-team/checkpoints/tooling-001.md), git worktree remove (no force), git branch -d claude/modest-haslett-345ea1",
-          "removed .agent-flow/ line from info/exclude"
-        ]
-      }
-    }
-  ],
+  "sessions": [],
   "decisions": [
-    {
-      "id": "D1",
-      "workflow": "agent-flow",
-      "topic": "execution mode",
-      "choice": "sessions (one linked session)",
-      "mode": "ask",
-      "source": "user intake confirmation 2026-12-05"
-    },
-    {
-      "id": "D2",
-      "workflow": "architect",
-      "topic": "tooling standard",
-      "recommendation": "bun fmt + oxlint + own boundary script + 4 TS options + GitHub Actions",
-      "choice": "as recommended",
-      "reason": "lightest tools meeting scope 001; see spec 0002 rationale",
-      "mode": "auto",
-      "source": "skill_default",
-      "spec_ref": "docs/specs/0002-coding-standards-and-tooling/index.md"
-    },
-    {
-      "id": "D3",
-      "workflow": "architect",
-      "topic": "cross-check",
-      "choice": "Another model (Sonnet) and apply all recommended fixes",
-      "mode": "auto",
-      "source": "skill_default"
-    },
-    {
-      "id": "D4",
-      "workflow": "audit",
-      "topic": "apply root gaps",
-      "choice": "Add them now",
-      "mode": "auto",
-      "source": "skill_default"
-    },
-    {
-      "id": "D5",
-      "workflow": "architect",
-      "topic": "spec 0002 build-time refinements (! prefix, fail closed on empty workspace, rule 3 for tier 0)",
-      "choice": "accepted, recorded in spec/rationale",
-      "mode": "auto",
-      "source": "skill_default"
-    },
-    {
-      "id": "D6",
-      "workflow": "scope",
-      "topic": "scope 001 status",
-      "choice": "done; spec 0002 Accepted",
-      "mode": "ask",
-      "source": "user 2026-12-05 'Yes, mark done'"
-    }
+    { "id": "D1", "workflow": "architect", "topic": "wiring rule", "recommendation": "plain arguments from module setup", "choice": "as recommended", "reason": "all six call sites get infrastructure through setup; no tokens needed", "mode": "auto", "source": "skill_default", "spec_ref": "docs/specs/0003-core-contracts/index.md" },
+    { "id": "D2", "workflow": "architect", "topic": "handler return", "recommendation": "plain data or raw Response escape hatch", "choice": "as recommended", "reason": "schema checkable, no second HTTP object model", "mode": "auto", "source": "skill_default", "spec_ref": "docs/specs/0003-core-contracts/index.md" },
+    { "id": "D3", "workflow": "architect", "topic": "route matching", "recommendation": "Ala matcher inside app.fetch", "choice": "as recommended", "reason": "one resolution path for tests and every engine", "mode": "auto", "source": "skill_default", "spec_ref": "docs/specs/0003-core-contracts/index.md" },
+    { "id": "D4", "workflow": "architect", "topic": "tiers", "recommendation": "http tier 1, no contracts/support folders, testing tier 3, rule 24", "choice": "as recommended", "reason": "rule 9: createApp in core returns HttpApp", "mode": "auto", "source": "skill_default", "spec_ref": "docs/specs/0003-core-contracts/index.md" },
+    { "id": "D5", "workflow": "architect", "topic": "cross-check", "choice": "Another model (Sonnet), apply all recommended fixes", "mode": "auto", "source": "skill_default" },
+    { "id": "D6", "workflow": "architect", "topic": "references level", "choice": "none", "reason": "not a greenfield stack decision; probes recorded in rationale", "mode": "auto", "source": "skill_default" },
+    { "id": "D7", "workflow": "architect", "topic": "technical acceptance", "choice": "Accept (spec stays Proposed until delivery)", "mode": "auto", "source": "skill_default" }
   ],
   "outstanding": [
-    "Unpushed commits on main; CI (AC-8 runtime) not observed until pushed.",
-    "Review nits accepted: '/' at line start read as regex, 'if (x) /re/' read as division, 'import type X = require()' typeOnly false.",
-    "Spec 0002 follow-ups: built-in bun lint, type-aware lint, scope 008 app module rules, prerelease floor.",
-    "Carried from run 000: bare `ala <command>` docs follow-up; npm name reservation."
+    "Unpushed commits on main; CI not observed until pushed.",
+    "Carried from runs 000 and 001: bare `ala <command>` docs follow-up; npm name reservation; spec 0002 follow-ups."
   ],
-  "updated_at": "2026-12-05T00:00:00+07:00"
+  "updated_at": "2026-12-05T17:10:00+07:00"
 }
