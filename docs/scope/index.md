@@ -34,7 +34,7 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 | 003 | [Walking Skeleton](./003-walking-skeleton.md) | Skeleton | done |
 | 004 | [Container](./004-container.md) | M1 | in-progress |
 | 005 | [Configuration](./005-configuration.md) | M1 | in-progress |
-| 006 | [Logging](./006-logging.md) | M1 | planned |
+| 006 | [Logging](./006-logging.md) | M1 | in-progress |
 | 007 | [Application Lifecycle and Providers](./007-application-lifecycle-and-providers.md) | M1 | planned |
 | 008 | [Module System](./008-module-system.md) | M1 | planned |
 | 009 | [HTTP Kernel and Engine Adapter](./009-http-kernel-and-engine-adapter.md) | M1 | planned |
