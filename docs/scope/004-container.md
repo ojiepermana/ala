@@ -16,7 +16,7 @@ Dependency injection that is explicit and typed: you bind a contract to an imple
 - [x] Verify it: `/check verify Container`
 - [x] Test it: `/test Container`
 - [x] Review it (fresh model): `/check review Container`
-- [ ] Document it: `/document Container`
+- [x] Document it: `/document Container`
 
 ## Requirements
 
