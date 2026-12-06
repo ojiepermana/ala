@@ -20,7 +20,11 @@ export interface AuditTrail {
   flush(): void;
 }
 
-/** An audit log in memory. `trails` holds the entries written for each request id. */
+/**
+ * An audit log in memory. `trails` holds the entries written for each request id. It keeps every
+ * entry until the process ends and has no cap, which is fine for this local, undeployed app; a
+ * real app writes to a store with its own retention.
+ */
 export function memoryAuditLog(): AuditLog & {
   readonly trails: ReadonlyMap<string, readonly AuditEntry[]>;
   readonly closed: boolean;

@@ -618,3 +618,115 @@ describe("request metadata (AC-8)", () => {
     });
   });
 });
+
+// Gaps found by /test: rules from the spec text that had no test yet.
+describe("rules the signatures do not show", () => {
+  // bun test fails a test on any unhandled rejection, so this test fails if the
+  // container drops the promise without attaching a catch first.
+  test("a rejected promise from a scoped factory is not reported as unhandled (AC-12)", async () => {
+    const built = await createContainer()
+      .scoped(A, { make: () => "a" })
+      .override(A, { make: () => Promise.reject(new Error("late")) })
+      .build();
+    expect(() => built.scope().get(A)).toThrow(`Scoped "a" returned a promise.`);
+    await Bun.sleep(5);
+  });
+
+  test("a transient factory error from a provide function is thrown as is (AC-3)", async () => {
+    const failure = new Error("transient failed");
+    const built = await createContainer()
+      .transient(A, {
+        make: (): string => {
+          throw failure;
+        },
+      })
+      .build();
+    expect(() => built.provide.a()).toThrow(failure);
+  });
+
+  test("scope.get() of a singleton returns the very instance in provide (AC-4)", async () => {
+    const Box = token<{ n: number }>()("box");
+    const built = await createContainer()
+      .singleton(Box, { make: () => ({ n: 1 }) })
+      .build();
+    expect(built.scope().get(Box)).toBe(built.provide.box);
+  });
+
+  test("a singleton whose value is undefined is still made only once (AC-2)", async () => {
+    const Nothing = token<undefined>()("nothing");
+    const make = mock(() => undefined);
+    const built = await createContainer()
+      .singleton(Nothing, { make })
+      .singleton(A, { needs: [Nothing], make: (value) => String(value) })
+      .build();
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(built.provide).toEqual({ nothing: undefined, a: "undefined" });
+  });
+
+  test("run() returns a synchronous result as is (AC-8)", async () => {
+    const built = await createContainer().build();
+    expect(built.scope({ id: 1 }).run(() => 42)).toBe(42);
+  });
+
+  test("async dispose hooks run one at a time, in reverse (AC-7)", async () => {
+    const events: string[] = [];
+    const slow = (name: string) => async () => {
+      events.push(`${name} start`);
+      await Bun.sleep(3);
+      events.push(`${name} end`);
+    };
+    const built = await createContainer()
+      .singleton(A, { make: () => "a", dispose: slow("a") })
+      .singleton(B, { make: () => "b", dispose: slow("b") })
+      .build();
+    await built.stop();
+    expect(events).toEqual(["b start", "b end", "a start", "a end"]);
+  });
+
+  test("a cycle reached from an unrelated binding names only the loop (AC-5)", async () => {
+    await rejectsWith(
+      createContainer()
+        .singleton(D, { needs: [A], make: () => "d" })
+        .singleton(A, { needs: [B], make: () => "a" })
+        .singleton(B, { needs: [A], make: () => "b" })
+        .build(),
+      "cycle",
+      "Circular dependency: a -> b -> a.",
+    );
+  });
+
+  test("the lifetime check follows every branch of a diamond (AC-5)", async () => {
+    // A needs X and Y. X reaches a shared singleton Z that is clean; Y reaches scoped C.
+    const X = token<string>()("x");
+    const Y = token<string>()("y");
+    const Z = token<string>()("z");
+    await rejectsWith(
+      createContainer()
+        .singleton(A, { needs: [X, Y], make: () => "a" })
+        .singleton(X, { needs: [Z], make: () => "x" })
+        .transient(Y, { needs: [Z, C], make: () => "y" })
+        .singleton(Z, { make: () => "z" })
+        .scoped(C, { make: () => "c" })
+        .build(),
+      "lifetime",
+      `Singleton "a" reaches scoped "c" through a -> y -> c. Only a scoped binding may need a scoped binding.`,
+    );
+  });
+
+  test("an override made after build() was called affects only later builds (AC-6)", async () => {
+    const builder = createContainer().singleton(A, { make: () => "real" });
+    const pending = builder.build();
+    builder.override(A, { make: () => "fake" });
+    expect((await pending).provide.a).toBe("real");
+    expect((await builder.build()).provide.a).toBe("fake");
+  });
+
+  test("token() rejects a name that is not a string, in plain JavaScript (AC-5)", () => {
+    const loose = token<number>() as unknown as (name: unknown) => unknown;
+    throwsWith(
+      () => loose(42),
+      "name",
+      `Token name "42" is not allowed. Use a camelCase name such as "mailer"; "then" and "toJSON" are reserved.`,
+    );
+  });
+});

@@ -13,9 +13,9 @@ Dependency injection that is explicit and typed: you bind a contract to an imple
   - [x] Transient, the graph check with its error messages, and boundary rule 25 (AC-3, AC-5, AC-11, AC-12)
   - [x] Lifecycle and overrides: dispose order, `stop()`, build failure cleanup, `override` (AC-6, AC-7, AC-10)
   - [x] The reference audit trail, the two request isolation test, READMEs, and the outside view (AC-9, AC-13, AC-14)
-- [ ] Verify it: `/check verify Container`
-- [ ] Test it: `/test Container`
-- [ ] Review it (fresh model): `/check review Container`
+- [x] Verify it: `/check verify Container`
+- [x] Test it: `/test Container`
+- [x] Review it (fresh model): `/check review Container`
 - [ ] Document it: `/document Container`
 
 ## Requirements

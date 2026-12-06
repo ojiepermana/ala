@@ -80,3 +80,48 @@ describe("the audit trail", () => {
     expect(log.trails.get("r1")).toEqual([{ action: "x", seenRequestId: undefined }]);
   });
 });
+
+// Gaps found by /test: what writes to the audit log, and what does not.
+const appWithLog = async () => {
+  const log = memoryAuditLog();
+  const app = await createReferenceApp({
+    scopeMetadata: (request) => ({ requestId: request.headers.get("x-id") ?? "none" }),
+    configure: (builder) => builder.override(AuditLogToken, { make: () => log }),
+  });
+  return { app, log };
+};
+
+describe("what reaches the audit log (AC-13)", () => {
+  test("a GET opens no audit trail, so nothing is written", async () => {
+    const { app, log } = await appWithLog();
+    await app.fetch(new Request("http://ala.test/employees/1"));
+    expect(log.trails.size).toBe(0);
+  });
+
+  test("a POST that fails validation never reaches the handler, so nothing is written", async () => {
+    const { app, log } = await appWithLog();
+    const response = await post(app, " ");
+    expect(response.status).toBe(422);
+    expect(log.trails.size).toBe(0);
+  });
+
+  test("the audit log appends when one request id is written twice", () => {
+    const log = memoryAuditLog();
+    log.write("r1", [{ action: "one", seenRequestId: "r1" }]);
+    log.write("r1", [{ action: "two", seenRequestId: "r1" }]);
+    expect(log.trails.get("r1")?.map((entry) => entry.action)).toEqual(["one", "two"]);
+  });
+});
+
+describe("the audit trail's request id (review nit)", () => {
+  test("a custom scopeMetadata without requestId files entries under unknown", async () => {
+    const log = memoryAuditLog();
+    const app = await createReferenceApp({
+      scopeMetadata: () => ({ tenant: "t1" }),
+      configure: (builder) => builder.override(AuditLogToken, { make: () => log }),
+    });
+    await post(app, "Sam");
+    expect([...log.trails.keys()]).toEqual(["unknown"]);
+    await app.stop();
+  });
+});

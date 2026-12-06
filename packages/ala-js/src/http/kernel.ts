@@ -125,11 +125,17 @@ export interface KernelOptions {
   readonly scopeMetadata?: ((request: Request) => Record<string, unknown>) | undefined;
 }
 
-/** Builds the app's fetch from route records. Throws on a bad pattern, status, or duplicate route. */
+/**
+ * Builds the app's fetch from route records. Throws on a bad pattern, status, or duplicate route,
+ * and on `scopeMetadata` given without `scopes`.
+ */
 export function createKernel(routes: readonly Route[], options: KernelOptions = {}): HttpApp {
   for (const route of routes) checkStatus(route);
   const compiled = compileRoutes(routes);
   const { scopes, scopeMetadata } = options;
+  if (scopeMetadata !== undefined && scopes === undefined) {
+    throw new Error("scopeMetadata needs scopes. Pass a built container as scopes to createApp.");
+  }
 
   const metadataOf = (request: Request): Record<string, unknown> => {
     if (scopeMetadata === undefined) return { requestId: crypto.randomUUID() };

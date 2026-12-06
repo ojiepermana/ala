@@ -269,6 +269,12 @@ describe("app.stop() with scopes (AC-10)", () => {
 });
 
 describe("an app without scopes (AC-11)", () => {
+  test("scopeMetadata without scopes is a boot error", () => {
+    expect(() =>
+      createApp({ scopeMetadata: () => ({ id: "x" }), modules: [routesModule([])] }),
+    ).toThrow("scopeMetadata needs scopes. Pass a built container as scopes to createApp.");
+  });
+
   test("context.scope.get() and run() throw the documented message; dispose resolves", async () => {
     silenceErrors();
     const message = "This app has no scopes. Pass a built container as scopes to createApp.";
@@ -298,5 +304,89 @@ describe("an app without scopes (AC-11)", () => {
       modules: [routesModule([get("/x", () => ({ meta: scopeMetadata() ?? null }))])],
     });
     expect(await (await app.fetch(new Request(url("/x")))).json()).toEqual({ meta: null });
+  });
+});
+
+// Gaps found by /test.
+describe("more of the kernel flow (AC-10)", () => {
+  test("a metadata object with a null prototype is accepted", async () => {
+    const built = await createContainer().build();
+    const app = createApp({
+      scopes: built,
+      scopeMetadata: () =>
+        Object.assign(Object.create(null) as Record<string, unknown>, { id: "n" }),
+      modules: [routesModule([get("/x", () => ({ id: scopeMetadata()?.id }))])],
+    });
+    const response = await app.fetch(new Request(url("/x")));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: "n" });
+  });
+
+  test("a body that fails validation still disposes the scope it opened", async () => {
+    let opened = 0;
+    let disposed = 0;
+    const built = await createContainer().build();
+    const app = createApp({
+      scopes: {
+        scope(metadata) {
+          opened++;
+          const scope = built.scope(metadata);
+          return { ...scope, dispose: () => (disposed++, scope.dispose()) };
+        },
+      },
+      modules: [
+        routesModule([
+          post(
+            "/things",
+            {
+              body: {
+                "~standard": {
+                  version: 1,
+                  vendor: "test",
+                  validate: () => ({ issues: [{ message: "nope" }] }),
+                },
+              },
+            },
+            () => "never",
+          ),
+        ]),
+      ],
+    });
+    const response = await app.fetch(new Request(url("/things"), { method: "POST", body: "{}" }));
+    expect(response.status).toBe(422);
+    expect([opened, disposed]).toEqual([1, 1]);
+  });
+
+  test("the scope is disposed only after an async handler settles", async () => {
+    const events: string[] = [];
+    const built = await createContainer()
+      .scoped(Trail, { make: () => [], dispose: () => void events.push("disposed") })
+      .build();
+    const app = createApp({
+      scopes: built,
+      modules: [
+        routesModule([
+          get("/slow", async ({ scope }) => {
+            scope.get(Trail);
+            await Bun.sleep(5);
+            events.push("handler done");
+            return "ok";
+          }),
+        ]),
+      ],
+    });
+    await app.fetch(new Request(url("/slow")));
+    expect(events).toEqual(["handler done", "disposed"]);
+  });
+
+  test("a handler that returns a Response gets it through unchanged", async () => {
+    const built = await createContainer().build();
+    const app = createApp({
+      scopes: built,
+      modules: [routesModule([get("/r", () => new Response("raw", { status: 418 }))])],
+    });
+    const response = await app.fetch(new Request(url("/r")));
+    expect(response.status).toBe(418);
+    expect(await response.text()).toBe("raw");
   });
 });

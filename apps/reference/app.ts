@@ -15,12 +15,18 @@ export async function createReferenceApp(options?: {
 }): Promise<App> {
   const configure = options?.configure ?? ((builder: Wiring) => builder);
   const built = await configure(wiring()).build();
-  return createApp({
-    provide: built.provide,
-    scopes: built,
-    scopeMetadata: options?.scopeMetadata,
-    modules: [employee],
-  });
+  try {
+    return createApp({
+      provide: built.provide,
+      scopes: built,
+      scopeMetadata: options?.scopeMetadata,
+      modules: [employee],
+    });
+  } catch (error) {
+    // A boot error after build() still releases the singletons it made.
+    await built.stop();
+    throw error;
+  }
 }
 
 export const app = await createReferenceApp();

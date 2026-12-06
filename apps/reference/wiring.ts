@@ -26,7 +26,8 @@ export function wiring() {
     .singleton(AuditLogToken, { make: () => memoryAuditLog(), dispose: (log) => log.close() })
     .scoped(AuditTrailToken, {
       needs: [scopeMetadataToken, AuditLogToken],
-      make: (metadata, log) => auditTrail(String(metadata.requestId), log),
+      // A custom scopeMetadata may leave requestId out; file those entries under "unknown".
+      make: (metadata, log) => auditTrail(String(metadata.requestId ?? "unknown"), log),
       dispose: (trail) => trail.flush(),
     });
 }

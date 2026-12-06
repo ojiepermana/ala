@@ -1,9 +1,9 @@
 // The automated dependency rules (spec 0002, "Rules the check automates").
 //
 // Each rule is a function over the workspace model that returns violations.
-// The numbers are the rule numbers of spec 0001, plus 22 and 23 from spec 0002
-// 24 from spec 0003, and 25 from spec 0005, so a message points straight at the rule text. A new
-// rule is one more function in RULES.
+// The numbers are the rule numbers of spec 0001, plus 22 and 23 from spec 0002,
+// 24 from spec 0003, and 25 from spec 0005, so a message points straight at the
+// rule text. A new rule is one more function in RULES.
 
 import { posix } from "node:path";
 import type { ImportRef } from "./scan.ts";

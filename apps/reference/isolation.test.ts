@@ -3,8 +3,7 @@
 // each must see only its own scoped audit trail and its own metadata.
 
 import { expect, test } from "bun:test";
-import { memoryAuditLog } from "./audit.ts";
-import { AuditLogToken } from "./audit.ts";
+import { AuditLogToken, memoryAuditLog } from "./audit.ts";
 import { createReferenceApp } from "./app.ts";
 import { memoryEmployeeStore } from "./modules/employee/index.ts";
 import { Employees, IdMaker } from "./wiring.ts";
@@ -44,36 +43,39 @@ test("two interleaved requests never see each other's scoped state (AC-9)", asyn
         .override(AuditLogToken, { make: () => log }),
   });
 
-  const send = (id: string, name: string) =>
-    app.fetch(
-      new Request("http://ala.test/employees", {
-        method: "POST",
-        headers: { "x-test-id": id },
-        body: JSON.stringify({ name }),
-      }),
-    );
+  try {
+    const send = (id: string, name: string) =>
+      app.fetch(
+        new Request("http://ala.test/employees", {
+          method: "POST",
+          headers: { "x-test-id": id },
+          body: JSON.stringify({ name }),
+        }),
+      );
 
-  const first = send("req-a", "Ann");
-  const second = send("req-b", "Ben");
-  await gated!.allArrived;
-  // Both handlers now wait at the same await. Release the second one first.
-  gated!.release("Ben");
-  gated!.release("Ann");
-  const [a, b] = await Promise.all([first, second]);
+    const first = send("req-a", "Ann");
+    const second = send("req-b", "Ben");
+    await gated!.allArrived;
+    // Both handlers now wait at the same await. Release the second one first.
+    gated!.release("Ben");
+    gated!.release("Ann");
+    const [a, b] = await Promise.all([first, second]);
 
-  expect(a.status).toBe(201);
-  expect(b.status).toBe(201);
-  expect(await b.json()).toEqual({ id: 1, name: "Ben" });
-  expect(await a.json()).toEqual({ id: 2, name: "Ann" });
+    expect(a.status).toBe(201);
+    expect(b.status).toBe(201);
+    expect(await b.json()).toEqual({ id: 1, name: "Ben" });
+    expect(await a.json()).toEqual({ id: 2, name: "Ann" });
 
-  expect([...log.trails.keys()].toSorted()).toEqual(["req-a", "req-b"]);
-  expect(log.trails.get("req-a")).toEqual([
-    { action: "employee.create.started", seenRequestId: "req-a" },
-    { action: "employee.created", seenRequestId: "req-a" },
-  ]);
-  expect(log.trails.get("req-b")).toEqual([
-    { action: "employee.create.started", seenRequestId: "req-b" },
-    { action: "employee.created", seenRequestId: "req-b" },
-  ]);
-  await app.stop();
+    expect([...log.trails.keys()].toSorted()).toEqual(["req-a", "req-b"]);
+    expect(log.trails.get("req-a")).toEqual([
+      { action: "employee.create.started", seenRequestId: "req-a" },
+      { action: "employee.created", seenRequestId: "req-a" },
+    ]);
+    expect(log.trails.get("req-b")).toEqual([
+      { action: "employee.create.started", seenRequestId: "req-b" },
+      { action: "employee.created", seenRequestId: "req-b" },
+    ]);
+  } finally {
+    await app.stop();
+  }
 });

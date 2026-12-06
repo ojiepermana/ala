@@ -87,6 +87,9 @@ describe("needs and make (AC-1, AC-3)", () => {
   });
 });
 
+/** Sometimes a promise: a union return a scoped factory must not accept. */
+const flip = (n: number): object | Promise<object> => (n > 0 ? {} : Promise.resolve({}));
+
 describe("sync outside singletons (AC-12)", () => {
   test("an async scoped factory is a type error and throws async at run time", async () => {
     const built = await createContainer()
@@ -106,6 +109,17 @@ describe("sync outside singletons (AC-12)", () => {
       .build();
     expect(() => built.provide.any()).toThrow(
       `Transient "any" returned a promise. Only singleton factories may be async.`,
+    );
+  });
+
+  test("a factory that may return a promise is a type error too", async () => {
+    const Any = token<object>()("maybe");
+    const built = await createContainer()
+      // @ts-expect-error: a union with a promise is still a promise for a scoped factory.
+      .scoped(Any, { make: () => flip(0) })
+      .build();
+    expect(() => built.scope().get(Any)).toThrow(
+      `Scoped "maybe" returned a promise. Only singleton factories may be async.`,
     );
   });
 

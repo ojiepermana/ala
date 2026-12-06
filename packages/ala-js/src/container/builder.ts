@@ -14,12 +14,13 @@ export type Values<Needs extends readonly Token<unknown>[]> = {
 };
 
 /**
- * `Made`, unless it is a promise, which turns the return type into `never`. A token whose own type
- * is a promise passes here; the run time check catches it.
+ * `Made`, unless it is or may be a promise (a union such as `X | Promise<X>` counts), which turns
+ * the return type into `never`. A token whose own type is a promise passes here; the run time
+ * check catches it.
  */
 type Sync<T, Made> = [T] extends [PromiseLike<unknown>]
   ? Made
-  : Made & ([Made] extends [PromiseLike<unknown>] ? never : unknown);
+  : Made & ([Extract<Made, PromiseLike<unknown>>] extends [never] ? unknown : never);
 
 /** `Made` is what `make` returns: the implementation, which may be wider than the contract T. */
 export interface SingletonBinding<T, Needs extends readonly Token<unknown>[], Made extends T> {

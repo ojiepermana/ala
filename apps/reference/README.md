@@ -37,7 +37,7 @@ Every error uses the problem shape: `{"type":"about:blank","title":...,"status":
 - `config.ts`: `loadConfig`, the only place the app reads the environment.
 - `modules/employee/`: the module, its routes, its service, and a temporary in memory store, which the database replaces in the employee proof.
 
-The store lives only in memory, so a restart empties it. The routes are public and the default bind is local on purpose: this app is not meant to be deployed yet.
+The store and the audit log live only in memory, so a restart empties them. The audit log has no cap and grows with every `POST` until the process ends. The routes are public and the default bind is local on purpose: this app is not meant to be deployed yet.
 
 ## Testing
 
