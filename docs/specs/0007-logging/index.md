@@ -1,7 +1,7 @@
 # 0007. Logging: one small logger, structured records, and replaceable sinks
 
 **Date**: 2026-12-06
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
@@ -271,14 +271,14 @@ The table has seven rows for six call sites, because the first two rows share th
 
 Order follows Tracer Bullet: step 1 is one thin thread from a handler in the reference app to a record with a request ID, and the later steps thicken it. Scope [005](../../scope/005-configuration.md) is built first, because steps 3 and 8 use `secret` and `loadConfig`.
 
-1. [ ] The thin thread: `contracts.ts`, `levels.ts`, and a first `createLogger` (threshold, record, merge order, `context`, sinks called in order), plus `fakeLogSink` in `ala-js/testing`. In the reference app: `wiring(logger)`, the `logger` key in `provide`, the employee module's `Employee created.` record, the interleaving test, and the `wiring.test.ts` key list. Satisfies **AC-1**, **AC-3**, **AC-5**, part of **AC-15**
-2. [ ] `consoleSink` with the JSON format and the `write` option, the `./logging` subpath export, and `main.ts` creating the logger (with fixed defaults for now) and building the app itself, with the `main.test.ts` edits. Satisfies **AC-9**, part of **AC-15**, part of **AC-17**
-3. [ ] `serialize.ts`: safe values, errors, and key redaction, with the `Secret` test. Satisfies **AC-6**, **AC-7**, **AC-8**
-4. [ ] `child`, `isEnabled`, `level`, the `silent` threshold, level validation, `LOG_LEVELS`, and `isLogThreshold`. Satisfies **AC-2**, **AC-4**
-5. [ ] Failure handling (failed sinks, a failed context function, nested calls), `flush`, and `close`, and the logger singleton's `dispose` in the reference wiring. Satisfies **AC-11**, **AC-12**, part of **AC-15**
-6. [ ] The pretty format, the default format from `isTTY`, and colors. Satisfies **AC-10**
-7. [ ] The optional `logger` on `createApp` and the kernel, `bunEngine`, and `serve`, with the call site table, the flush in `serve` before exit, and the direct engine test. Update the `http` and `core` READMEs. Satisfies **AC-14**
-8. [ ] `logSinkConformance` and its runs under `tests/conformance/`, boundary rule 26, `LOG_LEVEL` and `LOG_FORMAT` in the reference config, the `logging` README, the outside view check, and a "Log output" row in the Bun behaviors table of `docs/js-bun-idioms.md` from the probe log in rationale.md. Satisfies **AC-13**, **AC-15**, **AC-16**, **AC-17**
+1. [x] The thin thread: `contracts.ts`, `levels.ts`, and a first `createLogger` (threshold, record, merge order, `context`, sinks called in order), plus `fakeLogSink` in `ala-js/testing`. In the reference app: `wiring(logger)`, the `logger` key in `provide`, the employee module's `Employee created.` record, the interleaving test, and the `wiring.test.ts` key list. Satisfies **AC-1**, **AC-3**, **AC-5**, part of **AC-15**
+2. [x] `consoleSink` with the JSON format and the `write` option, the `./logging` subpath export, and `main.ts` creating the logger (with fixed defaults for now) and building the app itself, with the `main.test.ts` edits. Satisfies **AC-9**, part of **AC-15**, part of **AC-17**
+3. [x] `serialize.ts`: safe values, errors, and key redaction, with the `Secret` test. Satisfies **AC-6**, **AC-7**, **AC-8**
+4. [x] `child`, `isEnabled`, `level`, the `silent` threshold, level validation, `LOG_LEVELS`, and `isLogThreshold`. Satisfies **AC-2**, **AC-4**
+5. [x] Failure handling (failed sinks, a failed context function, nested calls), `flush`, and `close`, and the logger singleton's `dispose` in the reference wiring. Satisfies **AC-11**, **AC-12**, part of **AC-15**
+6. [x] The pretty format, the default format from `isTTY`, and colors. Satisfies **AC-10**
+7. [x] The optional `logger` on `createApp` and the kernel, `bunEngine`, and `serve`, with the call site table, the flush in `serve` before exit, and the direct engine test. Update the `http` and `core` READMEs. Satisfies **AC-14**
+8. [x] `logSinkConformance` and its runs under `tests/conformance/`, boundary rule 26, `LOG_LEVEL` and `LOG_FORMAT` in the reference config, the `logging` README, the outside view check, and a "Log output" row in the Bun behaviors table of `docs/js-bun-idioms.md` from the probe log in rationale.md. Satisfies **AC-13**, **AC-15**, **AC-16**, **AC-17**
 
 ## Consequences
 

@@ -7,7 +7,8 @@ import type { HttpApp, RequestScope, ScopeOpener } from "./contracts.ts";
 import { HttpError, problem } from "./errors.ts";
 import { compileRoutes, match } from "./matcher.ts";
 import type { Handler, Route, RouteContext } from "./routes.ts";
-import type { StandardSchemaV1 } from "./standard-schema.ts";
+import type { Logger } from "../logging/index.ts";
+import type { StandardSchemaV1 } from "../support/index.ts";
 
 /** Statuses that cannot carry a JSON body, so a route may not declare them. */
 const BODYLESS = new Set([204, 205, 304]);
@@ -102,12 +103,38 @@ const noScope: RequestScope = Object.freeze({
   dispose: () => Promise.resolve(),
 });
 
+/** What the kernel knows about a request when it reports an error (spec 0007, AC-14). */
+interface Failure {
+  readonly logger: Logger | undefined;
+  readonly request: Request;
+  readonly path: string;
+  /** The metadata given to the request's scope, when one was opened. */
+  readonly metadata?: Record<string, unknown> | undefined;
+}
+
+/** Reports an unexpected error to the logger, or to console.error without one. */
+function reportFailure(message: string, error: unknown, failure: Failure): void {
+  const { logger, request, path, metadata } = failure;
+  if (logger === undefined) {
+    console.error(error);
+    return;
+  }
+  let fields: Record<string, unknown>;
+  try {
+    fields = { ...metadata, method: request.method, path, error };
+  } catch {
+    // A metadata getter that throws must not turn a 500 into a rejected fetch.
+    fields = { method: request.method, path, error };
+  }
+  logger.error(message, fields);
+}
+
 /** Maps a thrown value to a response, the same way for every step of a request. */
-function errorResponse(error: unknown): Response {
+function errorResponse(error: unknown, failure: Failure): Response {
   if (error instanceof HttpError) {
     return problem(error.status, { detail: error.detail });
   }
-  console.error(error);
+  reportFailure("Request failed.", error, failure);
   return problem(500);
 }
 
@@ -123,6 +150,8 @@ export interface KernelOptions {
   readonly scopes?: ScopeOpener | undefined;
   /** The metadata of each request's scope. Defaults to `{ requestId: crypto.randomUUID() }`. */
   readonly scopeMetadata?: ((request: Request) => Record<string, unknown>) | undefined;
+  /** Receives unexpected errors (spec 0007). Without one they go to console.error. */
+  readonly logger?: Logger | undefined;
 }
 
 /**
@@ -132,7 +161,7 @@ export interface KernelOptions {
 export function createKernel(routes: readonly Route[], options: KernelOptions = {}): HttpApp {
   for (const route of routes) checkStatus(route);
   const compiled = compileRoutes(routes);
-  const { scopes, scopeMetadata } = options;
+  const { scopes, scopeMetadata, logger } = options;
   if (scopeMetadata !== undefined && scopes === undefined) {
     throw new Error("scopeMetadata needs scopes. Pass a built container as scopes to createApp.");
   }
@@ -146,7 +175,8 @@ export function createKernel(routes: readonly Route[], options: KernelOptions = 
 
   return {
     async fetch(request: Request): Promise<Response> {
-      const found = match(compiled, request.method, new URL(request.url).pathname);
+      const path = new URL(request.url).pathname;
+      const found = match(compiled, request.method, path);
       if (found.kind === "none") return problem(404);
       if (found.kind === "method") {
         return problem(405, { headers: { allow: found.allow.join(", ") } });
@@ -159,26 +189,31 @@ export function createKernel(routes: readonly Route[], options: KernelOptions = 
         try {
           return await handle(route, request, params, noScope);
         } catch (error) {
-          return errorResponse(error);
+          return errorResponse(error, { logger, request, path });
         }
       }
 
       let scope: RequestScope;
+      let metadata: Record<string, unknown>;
       try {
-        scope = scopes.scope(metadataOf(request));
+        metadata = metadataOf(request);
+        scope = scopes.scope(metadata);
       } catch (error) {
-        return errorResponse(error);
+        return errorResponse(error, { logger, request, path });
       }
+      // The scope's run has returned by the time an error is handled, so the metadata is
+      // spread into the record here instead of read through the logger's context.
+      const failure: Failure = { logger, request, path, metadata };
       let response: Response;
       try {
         response = await scope.run(() => handle(route, request, params, scope));
       } catch (error) {
-        response = errorResponse(error);
+        response = errorResponse(error, failure);
       }
       try {
         await scope.dispose();
       } catch (error) {
-        console.error(error);
+        reportFailure("Request scope dispose failed.", error, failure);
       }
       return response;
     },

@@ -16,8 +16,8 @@ Re-exported from the root export `ala-js`:
 - `assertSupportedRuntime()`: throws an `Error` with a reason when the runtime is not Bun, or is older than `MIN_BUN_VERSION`. App boot (scope 007) and the CLI entry (scope 014) call it first.
 
 - `defineModule({ name, setup })`: an identity function that keeps the type of what `setup` needs.
-- `createApp({ modules, provide, scopes, scopeMetadata })`: calls each `setup` once, in list order, with a guarded view of `provide`, and returns an `App` (`fetch` plus `stop()`). `scopes` (any `ScopeOpener`, such as a built container) gives each matched request its own scope, and `scopeMetadata(request)` replaces the default `{ requestId }` metadata. `app.stop()` runs the module stop hooks in reverse, then `scopes.stop()`, and throws one flat `AggregateError` (`N stop hook(s) failed.`) when any failed. It throws before returning on a repeated module name, a duplicate route, a bad pattern, a route status the kernel cannot send, a `setup` that returns a promise, `scopeMetadata` given without `scopes`, or a key a module needs that `provide` lacks. A missing key is also a type error. Every call returns an independent app.
-- `serve(app, { port, hostname, engine, signals })`: starts the app on the native engine (or the one given) and resolves to a `RunningApp` (`url` plus `stop()`). Unless `signals` is `false`, the first `SIGINT` or `SIGTERM` stops the listener, then the app's stop hooks in reverse module order, then exits with code 0 (1 if a step failed); a second signal exits at once with code 1. It prints nothing and reads no environment variable.
+- `createApp({ modules, provide, scopes, scopeMetadata, logger })`: calls each `setup` once, in list order, with a guarded view of `provide`, and returns an `App` (`fetch` plus `stop()`). `scopes` (any `ScopeOpener`, such as a built container) gives each matched request its own scope, and `scopeMetadata(request)` replaces the default `{ requestId }` metadata. `app.stop()` runs the module stop hooks in reverse, then `scopes.stop()`, and throws one flat `AggregateError` (`N stop hook(s) failed.`) when any failed. It throws before returning on a repeated module name, a duplicate route, a bad pattern, a route status the kernel cannot send, a `setup` that returns a promise, `scopeMetadata` given without `scopes`, or a key a module needs that `provide` lacks. A missing key is also a type error. Every call returns an independent app. With `logger` (spec 0007), the kernel's unexpected errors go to `logger.error` instead of `console.error`; `createApp` never closes it.
+- `serve(app, { port, hostname, engine, signals, logger })`: starts the app on the native engine (or the one given) and resolves to a `RunningApp` (`url` plus `stop()`). Unless `signals` is `false`, the first `SIGINT` or `SIGTERM` stops the listener, then the app's stop hooks in reverse module order, then exits with code 0 (1 if a step failed); a second signal exits at once with code 1. It prints nothing and reads no environment variable. With `logger` (spec 0007), each stop failure after a signal is `logger.error("Stop step failed.", { error })`, the logger is flushed before the process exits, and the default engine gets the same logger.
 - Types: `App`, `Module`, `ModuleSetupResult`, `ModuleNeeds`, `CreateAppOptions`, `ServeAppOptions`, `RunningApp`.
 
 `unsupportedRuntimeReason` in `runtime.ts` and the guard view in `app.ts` are internal.
@@ -25,6 +25,7 @@ Re-exported from the root export `ala-js`:
 ## Dependencies
 
 - `http`: the kernel and the native engine that `createApp` and `serve` build on.
+- `logging`: the `Logger` type only, through `import type` (boundary rule 26), so nothing from `logging` loads at run time.
 
 ## Contracts
 

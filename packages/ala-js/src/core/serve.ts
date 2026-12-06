@@ -3,6 +3,7 @@
 // exits; a second one exits at once.
 
 import { bunEngine, type HttpEngine } from "../http/index.ts";
+import type { Logger } from "../logging/index.ts";
 import type { App } from "./app.ts";
 import { assertSupportedRuntime } from "./runtime.ts";
 
@@ -13,6 +14,11 @@ export interface ServeAppOptions {
   readonly engine?: HttpEngine | undefined;
   /** Register the stop signal listeners. Defaults to true. Tests pass false. */
   readonly signals?: boolean | undefined;
+  /**
+   * Receives the stop failures after a signal, and is flushed before the process exits
+   * (spec 0007). Also passed to the default engine. Without one they go to console.error.
+   */
+  readonly logger?: Logger | undefined;
 }
 
 export interface RunningApp {
@@ -26,7 +32,8 @@ const SIGNALS = ["SIGINT", "SIGTERM"] as const;
 /** Starts `app` on the engine. Prints nothing and reads no environment variable. */
 export async function serve(app: App, options: ServeAppOptions): Promise<RunningApp> {
   assertSupportedRuntime();
-  const engine = options.engine ?? bunEngine();
+  const { logger } = options;
+  const engine = options.engine ?? bunEngine({ logger });
   const running = await engine.serve(app, {
     port: options.port,
     ...(options.hostname === undefined ? {} : { hostname: options.hostname }),
@@ -55,8 +62,12 @@ export async function serve(app: App, options: ServeAppOptions): Promise<Running
 
   const onSignal = () => {
     if (graceful !== undefined) process.exit(1);
-    void stopBoth().then((failures) => {
-      for (const failure of failures) console.error(failure);
+    void stopBoth().then(async (failures) => {
+      for (const failure of failures) {
+        if (logger === undefined) console.error(failure);
+        else logger.error("Stop step failed.", { error: failure });
+      }
+      await logger?.flush();
       process.exit(failures.length > 0 ? 1 : 0);
     });
   };

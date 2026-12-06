@@ -4,6 +4,8 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import * as http from "./index.ts";
 import { bunEngine, type HttpApp } from "./index.ts";
+import { createLogger } from "../logging/index.ts";
+import { fakeLogSink } from "../testing/index.ts";
 
 const hello: HttpApp = { fetch: () => new Response("hello") };
 
@@ -90,6 +92,48 @@ describe("bunEngine", () => {
         "TypeError: app.fetch resolved to null, which is not a Response.",
         "TypeError: app.fetch resolved to Object, which is not a Response.",
       ]);
+    } finally {
+      logged.mockRestore();
+      await running.stop();
+    }
+  });
+
+  // Spec 0007, AC-14: with a logger, each bare 500 is one record and console.error is silent.
+  test("with a logger, a throw, a rejection, and a non Response give three records", async () => {
+    const logged = spyOn(console, "error").mockImplementation(() => {});
+    const sink = fakeLogSink();
+    const app: HttpApp = {
+      fetch(request) {
+        const { pathname } = new URL(request.url);
+        if (pathname === "/throw") throw new Error("thrown");
+        if (pathname === "/reject") return Promise.reject(new Error("rejected"));
+        return null as unknown as Response;
+      },
+    };
+    const running = await bunEngine({ logger: createLogger({ sinks: [sink] }) }).serve(app, {
+      port: 0,
+      hostname: "127.0.0.1",
+    });
+    try {
+      for (const path of ["/throw", "/reject", "/null"]) {
+        const response = await fetch(new URL(path, running.url));
+        expect(response.status).toBe(500);
+        expect(await response.text()).toBe("Internal Server Error");
+      }
+      expect(
+        sink.records.map((record) => [
+          record.message,
+          (record.fields.error as Record<string, unknown>).message,
+        ]),
+      ).toEqual([
+        ["app.fetch failed.", "thrown"],
+        ["app.fetch failed.", "rejected"],
+        [
+          "app.fetch did not resolve to a Response.",
+          "app.fetch resolved to null, which is not a Response.",
+        ],
+      ]);
+      expect(logged).not.toHaveBeenCalled();
     } finally {
       logged.mockRestore();
       await running.stop();

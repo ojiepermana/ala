@@ -7,16 +7,16 @@ Structured logs from the start, so every later scope reports what it does in the
 **Done when:** structured logs have configurable levels and format, and the output target is replaceable. Interleaved requests retain their own correlation IDs. Local output works without a telemetry exporter or an external service.
 
 - [x] Design it (spec): `/architect Logging`
-- [ ] Build it: `/develop Logging`
-  - [ ] The thin thread: `createLogger`, the memory sink, and the reference app logging a request with its own ID (AC-1, AC-3, AC-5, part of AC-15)
-  - [ ] Output: the console sink with JSON and pretty formats, and the `ala-js/logging` subpath (AC-9, AC-10, part of AC-17)
-  - [ ] Safe records: value conversion, errors, redaction, levels, and child loggers (AC-2, AC-4, AC-6, AC-7, AC-8)
-  - [ ] Failure handling, flush and close, and the optional logger in the kernel, the engine, and `serve` (AC-11, AC-12, AC-14)
-  - [ ] The sink conformance suite, boundary rule 26, the reference config, READMEs, and the outside view (AC-13, AC-15, AC-16, AC-17)
-- [ ] Verify it: `/check verify Logging`
-- [ ] Test it: `/test Logging`
-- [ ] Review it (fresh model): `/check review Logging`
-- [ ] Document it: `/document Logging`
+- [x] Build it: `/develop Logging`
+  - [x] The thin thread: `createLogger`, the memory sink, and the reference app logging a request with its own ID (AC-1, AC-3, AC-5, part of AC-15)
+  - [x] Output: the console sink with JSON and pretty formats, and the `ala-js/logging` subpath (AC-9, AC-10, part of AC-17)
+  - [x] Safe records: value conversion, errors, redaction, levels, and child loggers (AC-2, AC-4, AC-6, AC-7, AC-8)
+  - [x] Failure handling, flush and close, and the optional logger in the kernel, the engine, and `serve` (AC-11, AC-12, AC-14)
+  - [x] The sink conformance suite, boundary rule 26, the reference config, READMEs, and the outside view (AC-13, AC-15, AC-16, AC-17)
+- [x] Verify it: `/check verify Logging`
+- [x] Test it: `/test Logging`
+- [x] Review it (fresh model): `/check review Logging`
+- [x] Document it: `/document Logging`
 
 ## Requirements
 

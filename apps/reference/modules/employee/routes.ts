@@ -1,4 +1,5 @@
 import { HttpError } from "ala-js/http";
+import type { Logger } from "ala-js/logging";
 import { get, post } from "ala-js/routing";
 import * as v from "valibot";
 import { AuditTrailToken } from "../../audit.ts";
@@ -13,12 +14,13 @@ function parseId(raw: string): number {
   return /^[1-9][0-9]*$/.test(raw) ? Number(raw) : Number.NaN;
 }
 
-export function employeeRoutes(service: EmployeeService) {
+export function employeeRoutes(service: EmployeeService, log: Logger) {
   return [
     post("/employees", { body: NewEmployee, status: 201 }, async ({ body, scope }) => {
       const trail = scope.get(AuditTrailToken);
       trail.record("employee.create.started");
       const employee = await service.create(body.name);
+      log.info("Employee created.", { employeeId: employee.id });
       trail.record("employee.created");
       return employee;
     }),

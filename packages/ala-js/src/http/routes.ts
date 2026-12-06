@@ -2,7 +2,7 @@
 // list, and OpenAPI extraction can all read the same records.
 
 import type { RequestScope } from "./contracts.ts";
-import type { StandardSchemaV1 } from "./standard-schema.ts";
+import type { StandardSchemaV1 } from "../support/index.ts";
 
 /** The methods a route may declare today. `HEAD` and `OPTIONS` wait for scope 009. */
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";

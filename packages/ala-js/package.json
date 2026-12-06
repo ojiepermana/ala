@@ -19,6 +19,11 @@
       "types": "./dist/index.d.ts",
       "bun": "./src/index.ts"
     },
+    "./config": {
+      "@ala-js/source": "./src/config/index.ts",
+      "types": "./dist/config/index.d.ts",
+      "bun": "./src/config/index.ts"
+    },
     "./container": {
       "@ala-js/source": "./src/container/index.ts",
       "types": "./dist/container/index.d.ts",
@@ -29,10 +34,20 @@
       "types": "./dist/http/index.d.ts",
       "bun": "./src/http/index.ts"
     },
+    "./logging": {
+      "@ala-js/source": "./src/logging/index.ts",
+      "types": "./dist/logging/index.d.ts",
+      "bun": "./src/logging/index.ts"
+    },
     "./routing": {
       "@ala-js/source": "./src/routing/index.ts",
       "types": "./dist/routing/index.d.ts",
       "bun": "./src/routing/index.ts"
+    },
+    "./signing": {
+      "@ala-js/source": "./src/signing/index.ts",
+      "types": "./dist/signing/index.d.ts",
+      "bun": "./src/signing/index.ts"
     },
     "./testing": {
       "@ala-js/source": "./src/testing/index.ts",

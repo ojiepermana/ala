@@ -2,7 +2,7 @@
 //
 // Each rule is a function over the workspace model that returns violations.
 // The numbers are the rule numbers of spec 0001, plus 22 and 23 from spec 0002,
-// 24 from spec 0003, and 25 from spec 0005, so a message points straight at the
+// 24 from spec 0003, 25 from spec 0005, and 26 from spec 0007, so a message points straight at the
 // rule text. A new rule is one more function in RULES.
 
 import { posix } from "node:path";
@@ -486,6 +486,30 @@ const rule25: Rule = (workspace) =>
       message: `folder ${from} imports folder container. core and http reach the container only through the ScopeOpener contract in http.`,
     }));
 
+/**
+ * Rule 26 (spec 0007): only testing imports logging at run time. Every other folder, and the
+ * assembly point, uses `import type` only, so an app that never logs loads no logging code.
+ * A mixed `import { type Logger }` counts as a run time import.
+ */
+const rule26: Rule = (workspace) => {
+  const violations: Violation[] = [];
+  for (const [file, ref] of importsOf(workspace.alaJs.files)) {
+    if (file.isTest || ref.typeOnly) continue;
+    const from = file.path === ASSEMBLY_POINT ? null : folderOf(file.path);
+    if (from === null && file.path !== ASSEMBLY_POINT) continue;
+    if (from === "logging" || from === "testing") continue;
+    if (targetFolder(file.path, ref) !== "logging") continue;
+    const where = from === null ? "the assembly point" : `folder ${from}`;
+    violations.push({
+      rule: 26,
+      file: file.path,
+      line: ref.line,
+      message: `${where} imports folder logging at run time. Only testing may; use import type.`,
+    });
+  }
+  return violations;
+};
+
 export const RULES: Rule[] = [
   rule1,
   rule2,
@@ -504,4 +528,5 @@ export const RULES: Rule[] = [
   rule23,
   rule24,
   rule25,
+  rule26,
 ];

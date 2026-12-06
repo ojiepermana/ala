@@ -1,8 +1,12 @@
 // The isolation proof (spec 0005, AC-9): two requests with distinct identities
 // are held at the same await inside the store, released in reverse order, and
-// each must see only its own scoped audit trail and its own metadata.
+// each must see only its own scoped audit trail and its own metadata. Since spec
+// 0007 (AC-5), each must also log its own requestId.
 
 import { expect, test } from "bun:test";
+import { scopeMetadata } from "ala-js/container";
+import { createLogger } from "ala-js/logging";
+import { fakeLogSink } from "ala-js/testing";
 import { AuditLogToken, memoryAuditLog } from "./audit.ts";
 import { createReferenceApp } from "./app.ts";
 import { memoryEmployeeStore } from "./modules/employee/index.ts";
@@ -31,8 +35,11 @@ function gatedStore(nextId: () => number, expected: number) {
 
 test("two interleaved requests never see each other's scoped state (AC-9)", async () => {
   const log = memoryAuditLog();
+  const sink = fakeLogSink();
+  const logger = createLogger({ sinks: [sink], context: scopeMetadata });
   let gated: ReturnType<typeof gatedStore> | undefined;
   const app = await createReferenceApp({
+    logger,
     scopeMetadata: (request) => ({ requestId: request.headers.get("x-test-id") }),
     configure: (builder) =>
       builder
@@ -75,6 +82,19 @@ test("two interleaved requests never see each other's scoped state (AC-9)", asyn
       { action: "employee.create.started", seenRequestId: "req-b" },
       { action: "employee.created", seenRequestId: "req-b" },
     ]);
+
+    // Spec 0007, AC-5: Ben was released first, so his record comes first, each with its own id.
+    expect(sink.records.map((record) => record.fields)).toEqual([
+      { requestId: "req-b", module: "employee", employeeId: 1 },
+      { requestId: "req-a", module: "employee", employeeId: 2 },
+    ]);
+    expect(sink.records.map((record) => record.message)).toEqual([
+      "Employee created.",
+      "Employee created.",
+    ]);
+    // A record written outside any request has no requestId.
+    logger.info("Outside.");
+    expect(sink.records.at(-1)!.fields).toEqual({});
   } finally {
     await app.stop();
   }

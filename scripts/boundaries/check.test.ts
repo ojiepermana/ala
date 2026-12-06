@@ -739,3 +739,59 @@ describe("what the check reads", () => {
     ]);
   });
 });
+
+describe("rule 26: only testing imports logging at run time (spec 0007)", () => {
+  const logging = folder("logging", 1, "export const createLogger = () => 1;\n");
+
+  test.each([
+    [
+      "a value import",
+      'import { createLogger } from "../logging/index.ts";\nexport const http = createLogger;\n',
+    ],
+    [
+      "a mixed import",
+      'import { type createLogger } from "../logging/index.ts";\nexport type X = typeof createLogger;\n',
+    ],
+  ])("fails when http has %s of logging", async (_, source) => {
+    const result = await check({ ...logging, ...folder("http", 1, source, ["logging"]) });
+    expect(result.violations).toEqual([
+      {
+        rule: 26,
+        file: `${SRC}/http/index.ts`,
+        line: 1,
+        message:
+          "folder http imports folder logging at run time. Only testing may; use import type.",
+      },
+    ]);
+  });
+
+  test("fails when the assembly point exports logging again", async () => {
+    const result = await check({
+      ...logging,
+      "packages/ala-js/src/index.ts":
+        'export { core } from "./core/index.ts";\nexport { createLogger } from "./logging/index.ts";\n',
+    });
+    expect(rulesOf(result)).toEqual([26]);
+  });
+
+  test("passes import type, test files, and testing", async () => {
+    const result = await check({
+      ...logging,
+      ...folder(
+        "http",
+        1,
+        'import type { createLogger } from "../logging/index.ts";\nexport type X = typeof createLogger;\n',
+        ["logging"],
+      ),
+      [`${SRC}/http/kernel.test.ts`]:
+        'import { test } from "bun:test";\nimport { createLogger } from "../logging/index.ts";\ntest("x", () => void createLogger);\n',
+      ...folder(
+        "testing",
+        3,
+        'import { createLogger } from "../logging/index.ts";\nexport const fake = createLogger;\n',
+        ["logging"],
+      ),
+    });
+    expect(result.violations).toEqual([]);
+  });
+});

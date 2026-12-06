@@ -6,6 +6,8 @@ import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { createContainer, scopeMetadata, scopeMetadataToken, token } from "../container/index.ts";
 import { get, post } from "../routing/index.ts";
 import { HttpError, type Route } from "../http/index.ts";
+import { createLogger, type Logger } from "../logging/index.ts";
+import { fakeLogSink } from "../testing/index.ts";
 import { createApp } from "./app.ts";
 import { defineModule } from "./module.ts";
 
@@ -388,5 +390,140 @@ describe("more of the kernel flow (AC-10)", () => {
     const response = await app.fetch(new Request(url("/r")));
     expect(response.status).toBe(418);
     expect(await response.text()).toBe("raw");
+  });
+});
+
+// Spec 0007, AC-14: with a logger, a kernel error is one record that carries the request's
+// metadata, even though the error is handled after the scope's run has returned.
+const appWith = async (routes: Route[], logger?: Logger) => {
+  const built = await createContainer().build();
+  return createApp({ modules: [routesModule(routes)], scopes: built, logger });
+};
+
+describe("errors with a logger (spec 0007, AC-14)", () => {
+  test("a handler that throws gives a bare 500 and one Request failed. record", async () => {
+    const spy = silenceErrors();
+    const sink = fakeLogSink();
+    const logger = createLogger({ sinks: [sink], context: scopeMetadata });
+    let seen: unknown;
+    const app = await appWith(
+      [
+        get("/boom", () => {
+          seen = scopeMetadata()?.requestId;
+          throw new Error("boom");
+        }),
+      ],
+      logger,
+    );
+    const response = await app.fetch(new Request(url("/boom?token=abc")));
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      type: "about:blank",
+      title: "Internal Server Error",
+      status: 500,
+    });
+    expect(sink.records).toHaveLength(1);
+    const [record] = sink.records;
+    expect(record).toMatchObject({
+      level: "error",
+      message: "Request failed.",
+      fields: { requestId: seen, method: "GET", path: "/boom", error: { message: "boom" } },
+    });
+    expect(JSON.stringify(record)).not.toContain("abc");
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test("an HttpError is not logged, and a failed dispose is its own record", async () => {
+    silenceErrors();
+    const sink = fakeLogSink();
+    const built = await createContainer()
+      .scoped(Trail, {
+        make: () => [],
+        dispose: () => {
+          throw new Error("dispose failed");
+        },
+      })
+      .build();
+    const app = createApp({
+      modules: [
+        routesModule([
+          get("/missing", ({ scope }) => {
+            scope.get(Trail);
+            throw new HttpError(404);
+          }),
+        ]),
+      ],
+      scopes: built,
+      logger: createLogger({ sinks: [sink] }),
+    });
+    expect((await app.fetch(new Request(url("/missing")))).status).toBe(404);
+    expect(sink.records.map((record) => record.message)).toEqual(["Request scope dispose failed."]);
+    expect(sink.records[0]!.fields).toMatchObject({ method: "GET", path: "/missing" });
+    expect(sink.records[0]!.fields.requestId).toEqual(expect.any(String));
+  });
+
+  test("a scopeMetadata that throws gives one record with no metadata", async () => {
+    const spy = silenceErrors();
+    const sink = fakeLogSink();
+    const built = await createContainer().build();
+    const app = createApp({
+      modules: [routesModule([get("/x", () => "x")])],
+      scopes: built,
+      scopeMetadata: () => {
+        throw new Error("metadata failed");
+      },
+      logger: createLogger({ sinks: [sink] }),
+    });
+    expect((await app.fetch(new Request(url("/x")))).status).toBe(500);
+    expect(sink.records).toHaveLength(1);
+    expect(sink.records[0]!.message).toBe("Request failed.");
+    expect(Object.keys(sink.records[0]!.fields)).toEqual(["method", "path", "error"]);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test("a metadata getter that throws while the error is logged still answers 500", async () => {
+    silenceErrors();
+    const sink = fakeLogSink();
+    const built = await createContainer().build();
+    let reads = 0;
+    const app = createApp({
+      modules: [
+        routesModule([
+          get("/boom", () => {
+            throw new Error("boom");
+          }),
+        ]),
+      ],
+      scopes: built,
+      // The container reads it once when the scope opens; the second read is the kernel's spread.
+      scopeMetadata: () => ({
+        get requestId() {
+          if (++reads > 1) throw new Error("getter");
+          return "r1";
+        },
+      }),
+      logger: createLogger({ sinks: [sink] }),
+    });
+    const response = await app.fetch(new Request(url("/boom")));
+    expect(response.status).toBe(500);
+    expect(sink.records.map((record) => record.message)).toEqual(["Request failed."]);
+    // "boom", not "getter": the scope opened and the handler ran, so the guard caught the spread.
+    expect(sink.records[0]!.fields).toMatchObject({
+      method: "GET",
+      path: "/boom",
+      error: { message: "boom" },
+    });
+    expect(sink.records[0]!.fields.requestId).toBeUndefined();
+  });
+
+  test("without a logger the error still goes to console.error", async () => {
+    const spy = silenceErrors();
+    const app = await appWith([
+      get("/boom", () => {
+        throw new Error("boom");
+      }),
+    ]);
+    expect((await app.fetch(new Request(url("/boom")))).status).toBe(500);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,7 +1,7 @@
 # 0006. Configuration: one validated load, secret values, and the shared signer
 
 **Date**: 2026-12-06
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
@@ -24,7 +24,7 @@ An app describes its settings once, with any Standard Schema validator (the shar
 - **AC-4 (scrubbed messages, best effort)**: for a setting that is not secret, the text of an issue is the validator's message, with every exact copy of a received value replaced by `[redacted]`. This covers the value of the setting the issue is about and the value of every secret setting, in both raw form and JSON escaped form, when the value is 4 characters or longer. Longer values are replaced first. This is best effort: a validator that prints a transformed value (trimmed, parsed, or one element of a split list) is not caught. The strict guarantee is AC-5.
 - **AC-5 (secret settings, strict)**: a setting is secret when its name equals an entry of the `secrets` option exactly, or matches `/KEY|SECRET|TOKEN|PASS|CREDENTIAL|AUTH|PRIVATE|DSN|URL$/i` (so `DATABASE_URL`, `DB_PASSWORD`, and `SENTRY_DSN` are secret without being listed). An issue for a secret setting never uses the validator's message. Its text is `is missing.` when the variable is unset and `is invalid.` otherwise.
 - **AC-6 (environment)**: the environment name comes from `NODE_ENV`. Unset or empty means `development`. The allowed values are exactly `development`, `test`, and `production`, compared case sensitively. Any other value adds the issue `NODE_ENV: must be development, test, or production.` as the first line of the same `ConfigError`, together with the schema issues.
-- **AC-7 (synchronous)**: `loadConfig` is synchronous. A schema whose `validate` returns a thenable (an object with a `then` function) makes it throw a `ConfigError` with `code: "async_schema"`, the message `Invalid configuration: the schema must validate synchronously.`, and empty `issues`. Before throwing, `loadConfig` attaches an empty rejection handler to the thenable, so a later rejection cannot crash the process.
+- **AC-7 (synchronous)**: `loadConfig` is synchronous. A schema whose `validate` returns a thenable (an object with a `then` function) makes it throw a `ConfigError` with `code: "async_schema"`, the message `Invalid configuration: the schema must validate synchronously.`, and empty `issues`. Before throwing, `loadConfig` attaches an empty rejection handler to the thenable, so a later rejection cannot crash the process. A `map` that returns a thenable is handled the same way, with `code: "async_map"` and the message `Invalid configuration: the map function must return synchronously.` (added after the review of 2026-12-06).
 - **AC-8 (secret values)**: `secret(value)` returns a frozen `Secret`. Template strings and `String()` give `[redacted]`. `JSON.stringify` gives `"[redacted]"`. `console.log`, `Bun.inspect`, and `node:util` `inspect` give `Secret([redacted])`. `structuredClone` does not carry the value. Only `reveal()` returns it. `secret()` of a `Secret` returns the same object, and `isSecret` tells a `Secret` from anything else. `secretList` splits on commas, trims each part, drops empty parts, and wraps the rest.
 - **AC-9 (key format)**: an application key is the text `base64:` followed by the standard base64 form (with padding) of exactly 32 bytes. `generateKey()` returns a fresh one from `crypto.getRandomValues`. `isKey(value)` is true only for that exact shape in its canonical spelling (decoding the base64 text and encoding it again gives the same text). `isKeyList(value)` is true when every part of a comma separated string passes `isKey`, using the same split, trim, and drop empty rule as `secretList`.
 - **AC-10 (signer creation)**: `createSigner({ key, previousKeys })` takes `Secret<string>` values and resolves to a signer. A key that is not a `Secret`, or whose revealed value fails `isKey`, rejects with a `SigningError` whose `code` is `invalid_key` and whose message says which key is wrong (`the current key` or `previous key 2`, counted from 1) and never contains any part of a key.
@@ -112,7 +112,7 @@ export interface ConfigIssue {
 }
 export class ConfigError extends Error {
   /** `name` is "ConfigError". */
-  readonly code: "invalid" | "async_schema" | "schema_threw" | "map_threw";
+  readonly code: "invalid" | "async_schema" | "schema_threw" | "map_threw" | "async_map";
   readonly issues: readonly ConfigIssue[];
 }
 export type DeepReadonly<T> = T extends (...args: never[]) => unknown
@@ -130,9 +130,9 @@ How `loadConfig` works, in order:
 
 1. Copy the record and drop every key whose value is `""` or `undefined`.
 2. Read `NODE_ENV` from the copy. An unknown value becomes the first issue and the environment falls back to `development` for the rest of the pass.
-3. Call `schema["~standard"].validate(copy)` inside a `try`. The whole record is passed, so the schema should be a plain object schema that ignores unknown keys, not a strict one. A throw becomes `schema_threw` and a returned thenable becomes `async_schema` (AC-19, AC-7).
+3. Call `schema["~standard"].validate(copy)` inside a `try`. The whole record is passed, so the schema should be a plain object schema that ignores unknown keys, not a strict one. A throw becomes `schema_threw` and a returned thenable becomes `async_schema` (AC-19, AC-7). A result that is not an object breaks the Standard Schema contract and counts as a failure with an empty `issues` array, so it prints `config: is invalid.`.
 4. Turn each validator issue into a `ConfigIssue` (rules below). If the result has an `issues` array or step 2 added an issue, throw `ConfigError`.
-5. Call `map` inside a `try`, deep freeze the result, and return it. A throw becomes `map_threw` (AC-19). The original error is dropped on purpose, because its message may repeat a value. To debug a failing `map`, call it from a test.
+5. Call `map` inside a `try`, deep freeze the result, and return it. A throw becomes `map_threw` (AC-19), and a returned thenable becomes `async_map` (AC-7). The original error is dropped on purpose, because its message may repeat a value. To debug a failing `map`, call it from a test.
 
 The deep freeze walks plain objects (prototype `Object.prototype` or `null`) and arrays, keeps a set of visited objects so a cycle cannot loop, and leaves everything else (a `Secret`, a `Date`, a `URL`, a function) as it is. The `DeepReadonly` type cannot see that difference, so it also marks the fields of a class instance as read only, which is harmless.
 
@@ -143,6 +143,7 @@ How an issue is formatted:
 - **Other setting**: the validator's message after scrubbing (AC-4), with a full stop added when it does not end in `.`, `!`, or `?`.
 - **Scrubbing**: collect the value of the issue's own setting and the value of every secret setting present in the copy, keep those of 4 characters or more, add the JSON escaped form of each (`JSON.stringify(value).slice(1, -1)`), sort by length, longest first, and replace every occurrence of each with `[redacted]`.
 - **Several issues for one name**: keep the first.
+- **Malformed issues**: an issue that is not an object gets the name `config`. A message that is not a non empty string, or any getter on the issue that throws, gives the fixed text `is invalid.`. The thrown value is dropped, so a malformed issue can never print a value, and `loadConfig` still throws only `ConfigError`.
 
 `readEnvironment` applies only the `NODE_ENV` rule and throws the same `ConfigError` for an unknown value. It exists for code that needs the name before config is loaded, such as the CLI in scope 014.
 
@@ -200,7 +201,7 @@ The exact algorithms, so the build invents none:
 - **Caching**: `for(purpose)` is synchronous. It validates the purpose, then returns one cached object per purpose. Each derived key is created on first use and its promise is cached.
 - **`sign`**: a string is encoded as UTF-8. The output is the base64url form, without padding, of the 32 byte HMAC.
 - **`verify`**: a signature that is not a string of exactly 43 base64url characters gives `false`. So does one that is not canonical (decode it, encode the 32 bytes again, and compare with the input). Otherwise `crypto.subtle.verify` runs against the current derived key, then each previous one, and the first match gives `true`. `crypto.subtle.verify` compares in constant time, so no comparison is written by hand.
-- **`seal`**: the payload is `JSON.stringify({ v: value })` or `JSON.stringify({ v: value, e: expiry })`, where `expiry` is `Math.floor(now() / 1000) + expiresIn`. The payload text is encoded as base64url without padding, that text is signed with the `seal` key, and the result is `<payload>.<signature>`. An `expiresIn` that is present and not `undefined` must pass `Number.isSafeInteger(x) && x > 0`, or `seal` rejects with `invalid_expiry`. A top level value of `undefined`, a function, or a symbol is checked first and rejects with `invalid_value`, and so does any throw from `JSON.stringify` (a cycle or a `BigInt`). Anything else follows `JSON.stringify`, so the round trip can lose information: a nested `undefined` is dropped, `NaN` becomes `null`, and a `Date` becomes a string. The README says so.
+- **`seal`**: the payload is `JSON.stringify({ v: value })` or `JSON.stringify({ v: value, e: expiry })`, where `expiry` is `Math.floor(now() / 1000) + expiresIn`. The payload text is encoded as base64url without padding, that text is signed with the `seal` key, and the result is `<payload>.<signature>`. An `expiresIn` that is present and not `undefined` must pass `Number.isSafeInteger(x) && x > 0`, or `seal` rejects with `invalid_expiry`. The computed `expiry` must also be a safe integer (a sum past 2^53, or a `now()` that is not a number, would make a value `open` always rejects), or `seal` rejects with `invalid_expiry`. A top level value of `undefined`, a function, or a symbol is checked first and rejects with `invalid_value`, and so does any throw from `JSON.stringify` (a cycle or a `BigInt`). Anything else follows `JSON.stringify`, so the round trip can lose information: a nested `undefined` is dropped, `NaN` becomes `null`, and a `Date` becomes a string. The README says so.
 - **`open`**: an input that is not a string is `invalid`. Split at the last `.`. Verify the signature over the payload text first, with the same rules as `verify`. Only then decode and parse. The parsed value must be an object that is not `null` and not an array, with `Object.hasOwn(parsed, "v")` true and, when `e` is present, `Number.isSafeInteger(e)` true. If `e` is present and `Math.floor(now() / 1000) >= e`, the result is `expired`. Any other failure is `invalid`.
 - **`createSigner` errors**: keys are checked current first, then previous in order, and the first bad one rejects. A key is bad when `isSecret(key)` is false or `isKey(key.reveal())` is false.
 - **Failed derivation**: a derived key promise is cached only once it has resolved, so one failure is not remembered.
@@ -344,18 +345,18 @@ Bun behaviors this design leans on, probed on 1.4.5 on 2026-12-06: `Bun.env` is 
 
 Ordered as a tracer bullet: the first three tasks run one thin thread from the environment to the booted reference app, and the rest thicken it.
 
-1. [ ] Move `standard-schema.ts` to `src/support/` (tier 0, with its `README.md`), keep the type exported from `ala-js/http`, and update the `http` README. Satisfies **AC-18**
-2. [ ] Create `src/config/` with `loadConfig` (steps 1, 3, 5 and a first issue format), `ConfigError`, `DeepReadonly`, the thrown error rules, the subpath export, and the README. Satisfies **AC-1**, **AC-2**, **AC-7**, **AC-19**
-3. [ ] Switch the reference app's `config.ts` and `main.ts` to `loadConfig` with `PORT` and `HOST` only, and update its tests to the list format. Satisfies **AC-17** (first part)
-4. [ ] Finish the issue rules: one line per name, validator order, scrubbing, secret names, and the full stop rule. Satisfies **AC-3**, **AC-4**, **AC-5**
-5. [ ] Add `environment.ts`: the `NODE_ENV` rule inside `loadConfig`, the `map` context, and `readEnvironment`. Satisfies **AC-6**
-6. [ ] Add `secret.ts`: `secret`, `isSecret`, `secretList`. Satisfies **AC-8**
-7. [ ] Create `src/signing/` with `keys.ts` (`generateKey`, `isKey`, `isKeyList`), `SigningError`, `createSigner`, `for`, `sign`, and `verify` with previous keys, plus the subpath export and the README. Satisfies **AC-9**, **AC-10**, **AC-11**, **AC-12**, **AC-15**
-8. [ ] Add `seal` and `open` with the injected clock. Satisfies **AC-13**, **AC-15**
-9. [ ] Add `secret()` and `previousSecrets()`. Satisfies **AC-14**
-10. [ ] Add `testKey` and `testSigner` to `ala-js/testing` and its README. Satisfies **AC-16**
-11. [ ] Add `APP_KEY` and `APP_PREVIOUS_KEYS` to the reference app's schema and `map`, with the spawn test for the bad key case. Satisfies **AC-17**
-12. [ ] Add both subpaths to the outside view check, probe `.env.development` with `NODE_ENV` unset, add an "Environment files" row to the Bun behaviors table in `docs/js-bun-idioms.md`, and run `bun run gate`. Satisfies **AC-18**
+1. [x] Move `standard-schema.ts` to `src/support/` (tier 0, with its `README.md`), keep the type exported from `ala-js/http`, and update the `http` README. Satisfies **AC-18**
+2. [x] Create `src/config/` with `loadConfig` (steps 1, 3, 5 and a first issue format), `ConfigError`, `DeepReadonly`, the thrown error rules, the subpath export, and the README. Satisfies **AC-1**, **AC-2**, **AC-7**, **AC-19**
+3. [x] Switch the reference app's `config.ts` and `main.ts` to `loadConfig` with `PORT` and `HOST` only, and update its tests to the list format. Satisfies **AC-17** (first part)
+4. [x] Finish the issue rules: one line per name, validator order, scrubbing, secret names, and the full stop rule. Satisfies **AC-3**, **AC-4**, **AC-5**
+5. [x] Add `environment.ts`: the `NODE_ENV` rule inside `loadConfig`, the `map` context, and `readEnvironment`. Satisfies **AC-6**
+6. [x] Add `secret.ts`: `secret`, `isSecret`, `secretList`. Satisfies **AC-8**
+7. [x] Create `src/signing/` with `keys.ts` (`generateKey`, `isKey`, `isKeyList`), `SigningError`, `createSigner`, `for`, `sign`, and `verify` with previous keys, plus the subpath export and the README. Satisfies **AC-9**, **AC-10**, **AC-11**, **AC-12**, **AC-15**
+8. [x] Add `seal` and `open` with the injected clock. Satisfies **AC-13**, **AC-15**
+9. [x] Add `secret()` and `previousSecrets()`. Satisfies **AC-14**
+10. [x] Add `testKey` and `testSigner` to `ala-js/testing` and its README. Satisfies **AC-16**
+11. [x] Add `APP_KEY` and `APP_PREVIOUS_KEYS` to the reference app's schema and `map`, with the spawn test for the bad key case. Satisfies **AC-17**
+12. [x] Add both subpaths to the outside view check, probe `.env.development` with `NODE_ENV` unset, add an "Environment files" row to the Bun behaviors table in `docs/js-bun-idioms.md`, and run `bun run gate`. Satisfies **AC-18**
 
 ## Consequences
 

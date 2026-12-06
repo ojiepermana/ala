@@ -33,8 +33,8 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 | 002 | [Core Contracts](./002-core-contracts.md) | Foundation | done |
 | 003 | [Walking Skeleton](./003-walking-skeleton.md) | Skeleton | done |
 | 004 | [Container](./004-container.md) | M1 | in-progress |
-| 005 | [Configuration](./005-configuration.md) | M1 | in-progress |
-| 006 | [Logging](./006-logging.md) | M1 | in-progress |
+| 005 | [Configuration](./005-configuration.md) | M1 | done |
+| 006 | [Logging](./006-logging.md) | M1 | done |
 | 007 | [Application Lifecycle and Providers](./007-application-lifecycle-and-providers.md) | M1 | planned |
 | 008 | [Module System](./008-module-system.md) | M1 | planned |
 | 009 | [HTTP Kernel and Engine Adapter](./009-http-kernel-and-engine-adapter.md) | M1 | planned |
@@ -79,7 +79,7 @@ The scope number is the order for completing each capability. The early proofs a
 
 - **Foundation** (000 to 002, milestone M0 Architecture and RFC) · 3 of 3 done. The ground everything stands on: the workspace, the standards, and the contracts.
 - **Skeleton** (003, milestone M0 Architecture and RFC) · 1 of 1 done. One thin real thread through every layer, running in the reference app.
-- **M1** (004 to 015, milestone M1 Framework Alpha) · 0 of 12 done. Thicken the core and the HTTP path, then the command line.
+- **M1** (004 to 015, milestone M1 Framework Alpha) · 2 of 12 done. Thicken the core and the HTTP path, then the command line.
 - **M2** (016 to 033, milestone M2 Framework Beta) · 0 of 18 done. Data, identity, and the application services.
 - **M3** (034 to 040, milestone M3 Release Candidate) · 0 of 7 done. Prove it: testing, frontend, observability, security, performance, a real deployment, and docs.
 - **M4** (041 to 043, milestone M4 Version 1.0) · 0 of 3 done. Stabilize and release. [043](./043-authentication-starter.md) carries the next free number but completes beside 041, before the release in 042.

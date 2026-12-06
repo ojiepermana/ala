@@ -3,6 +3,7 @@
 // into one kernel, and returns an independent app.
 
 import { createKernel, type HttpApp, type Route, type ScopeOpener } from "../http/index.ts";
+import type { Logger } from "../logging/index.ts";
 import type { Module, ModuleSetupResult } from "./module.ts";
 
 /**
@@ -34,6 +35,11 @@ export type CreateAppOptions<Modules extends readonly Module<never>[]> = {
   readonly scopes?: ScopeOpener | undefined;
   /** The metadata of each request's scope. Defaults to `{ requestId: crypto.randomUUID() }`. */
   readonly scopeMetadata?: ((request: Request) => Record<string, unknown>) | undefined;
+  /**
+   * Receives the kernel's unexpected errors (spec 0007). Without one they go to console.error.
+   * `createApp` does not close it; whoever created it does.
+   */
+  readonly logger?: Logger | undefined;
 } & ({} extends ModuleNeeds<Modules>
   ? { readonly provide?: Readonly<Record<string, unknown>> | undefined }
   : { readonly provide: ModuleNeeds<Modules> & Readonly<Record<string, unknown>> });
@@ -105,7 +111,11 @@ export function createApp<const Modules extends readonly Module<never>[]>(
   }
 
   const { scopes } = options;
-  const kernel = createKernel(routes, { scopes, scopeMetadata: options.scopeMetadata });
+  const kernel = createKernel(routes, {
+    scopes,
+    scopeMetadata: options.scopeMetadata,
+    logger: options.logger,
+  });
   let stopping: Promise<void> | undefined;
 
   const runStops = async () => {

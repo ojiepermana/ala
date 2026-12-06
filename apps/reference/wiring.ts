@@ -3,15 +3,19 @@
 // `provide`.
 
 import { createContainer, scopeMetadataToken, token } from "ala-js/container";
+import { createLogger, type Logger } from "ala-js/logging";
 import { AuditLogToken, AuditTrailToken, auditTrail, memoryAuditLog } from "./audit.ts";
 import { memoryEmployeeStore, type EmployeeStore } from "./modules/employee/index.ts";
 
 /** A transient: every use gets its own counter that starts at 1. */
 export const IdMaker = token<() => number>()("idMaker");
 export const Employees = token<EmployeeStore>()("employees");
+/** Spec 0007: bound first with no needs, so it is created first and disposed last. */
+export const LoggerToken = token<Logger>()("logger");
 
-export function wiring() {
+export function wiring(logger: Logger = createLogger({ sinks: [] })) {
   return createContainer()
+    .singleton(LoggerToken, { make: () => logger, dispose: (log) => log.close() })
     .transient(IdMaker, {
       make: () => {
         let next = 1;

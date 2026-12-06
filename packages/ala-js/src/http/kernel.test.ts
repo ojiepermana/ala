@@ -3,6 +3,8 @@
 
 import { describe, expect, spyOn, test } from "bun:test";
 import { createKernel, HttpError, type Route, type StandardSchemaV1 } from "./index.ts";
+import { createLogger } from "../logging/index.ts";
+import { fakeLogSink } from "../testing/index.ts";
 
 const ok = () => ({ ok: true });
 const url = (path: string) => `http://ala.test${path}`;
@@ -323,6 +325,29 @@ describe("handler errors (AC-7)", () => {
       expect(text).not.toContain("secret");
       expect(spy).toHaveBeenCalledTimes(1);
       expect((await kernel.fetch(new Request(url("/ok")))).status).toBe(200);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Spec 0007, AC-14: an app without scopes has no metadata, so only method, path, and error.
+  test("with a logger and no scopes, the record has method, path, and error only", async () => {
+    const spy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const sink = fakeLogSink();
+      const kernel = createKernel(
+        [
+          route("GET", "/boom", () => {
+            throw new Error("boom");
+          }),
+        ],
+        { logger: createLogger({ sinks: [sink] }) },
+      );
+      expect((await kernel.fetch(new Request(url("/boom?q=1")))).status).toBe(500);
+      expect(sink.records).toHaveLength(1);
+      expect(Object.keys(sink.records[0]!.fields)).toEqual(["method", "path", "error"]);
+      expect(sink.records[0]!.fields).toMatchObject({ method: "GET", path: "/boom" });
+      expect(spy).not.toHaveBeenCalled();
     } finally {
       spy.mockRestore();
     }

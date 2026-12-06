@@ -6,6 +6,9 @@ import type { HttpEngine, Route } from "../http/index.ts";
 import { createApp } from "./app.ts";
 import { defineModule } from "./module.ts";
 import { serve } from "./serve.ts";
+import { createLogger } from "../logging/index.ts";
+import { fakeLogSink } from "../testing/index.ts";
+import { spyOn } from "bun:test";
 
 const hello: Route = { method: "GET", path: "/", handler: () => "hello" };
 
@@ -88,4 +91,32 @@ describe("serve", () => {
     expect(serve(appWith([]), { port: 0, engine })).rejects.toThrow("port taken");
     expect(listeners()).toBe(before);
   });
+});
+
+// Spec 0007, AC-14: serve passes its logger to the default engine it creates.
+test("serve hands its logger to the default engine", async () => {
+  const logged = spyOn(console, "error").mockImplementation(() => {});
+  const sink = fakeLogSink();
+  const failing = {
+    fetch: (): Response => {
+      throw new Error("engine level failure");
+    },
+    stop: () => Promise.resolve(),
+  };
+  const running = await serve(failing, {
+    port: 0,
+    hostname: "127.0.0.1",
+    signals: false,
+    logger: createLogger({ sinks: [sink] }),
+  });
+  try {
+    const response = await fetch(running.url);
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe("Internal Server Error");
+    expect(sink.records.map((record) => record.message)).toEqual(["app.fetch failed."]);
+    expect(logged).not.toHaveBeenCalled();
+  } finally {
+    logged.mockRestore();
+    await running.stop();
+  }
 });

@@ -1,7 +1,22 @@
 // The native engine (spec 0003, rules E1 to E8). The vendor server object never
 // leaves this file, and the public signature names only contract types (AC-1).
 
+import type { Logger } from "../logging/index.ts";
 import type { HttpApp, HttpEngine, RunningServer, ServeOptions } from "./contracts.ts";
+
+/** The options of `bunEngine` (spec 0007). */
+export interface BunEngineOptions {
+  /** Receives the errors behind each bare 500. Without one they go to console.error. */
+  readonly logger?: Logger | undefined;
+}
+
+/** Reports to the logger, or to console.error without one. */
+function reporter(logger: Logger | undefined) {
+  return (message: string, error: unknown): void => {
+    if (logger === undefined) console.error(error);
+    else logger.error(message, { error });
+  };
+}
 
 /** The bare safety net answer (rule E4). It says nothing about the error. */
 function failure(): Response {
@@ -19,15 +34,20 @@ function describeValue(value: unknown): string {
 }
 
 /** Rule E4: a throw, a rejection, or a value that is not a Response becomes a bare 500. */
-async function answer(app: HttpApp, request: Request): Promise<Response> {
+async function answer(
+  app: HttpApp,
+  request: Request,
+  report: ReturnType<typeof reporter>,
+): Promise<Response> {
   try {
     const response: unknown = await app.fetch(request);
     if (response instanceof Response) return response;
-    console.error(
+    report(
+      "app.fetch did not resolve to a Response.",
       new TypeError(`app.fetch resolved to ${describeValue(response)}, which is not a Response.`),
     );
   } catch (error) {
-    console.error(error);
+    report("app.fetch failed.", error);
   }
   return failure();
 }
@@ -40,7 +60,8 @@ function checkPort(port: number): void {
 }
 
 /** The native engine, the default HttpEngine. Each serve call starts an independent server. */
-export function bunEngine(): HttpEngine {
+export function bunEngine(engineOptions: BunEngineOptions = {}): HttpEngine {
+  const report = reporter(engineOptions.logger);
   return {
     name: "bun",
     async serve(app: HttpApp, options: ServeOptions): Promise<RunningServer> {
@@ -54,9 +75,9 @@ export function bunEngine(): HttpEngine {
       const server = Bun.serve({
         port: options.port,
         ...(options.hostname === undefined ? {} : { hostname: options.hostname }),
-        fetch: (request) => answer(app, request),
+        fetch: (request) => answer(app, request, report),
         error(error) {
-          console.error(error);
+          report("The server could not send a response.", error);
           return failure();
         },
       });

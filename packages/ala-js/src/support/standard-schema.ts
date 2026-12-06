@@ -1,7 +1,8 @@
 // A types only copy of the Standard Schema interface, version 1
 // (https://standardschema.dev). The specification is written to be copied, so
 // no package is needed (spec 0004). Any validator that implements it, such as
-// Valibot, Zod, or ArkType, can check a route's input.
+// Valibot, Zod, or ArkType, can check a route's input or an app's config. It
+// moved here from `http` in spec 0006, when `config` became its second user.
 
 /** The Standard Schema interface. */
 export interface StandardSchemaV1<Input = unknown, Output = Input> {

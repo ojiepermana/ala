@@ -97,6 +97,21 @@ describe.skipIf(process.platform === "win32")("shutdown on a stop signal (AC-12)
     expect(await stderr).toContain("second stop failed");
   });
 
+  // Spec 0007, AC-14: the failure goes to the logger, which is flushed before exit.
+  test("with a logger, a stop failure is logged and flushed before exit", async () => {
+    const { child, out, held } = await start("--fail-stop", "--logger");
+    const stderr = new Response(child.stderr).text();
+    child.kill("SIGTERM");
+    child.stdin.write("release\n");
+    await child.stdin.flush();
+    await held;
+    expect(await child.exited).toBe(1);
+    // The pipe may still hold the last line when the exit code arrives; wait a moment for it.
+    await Promise.race([out.next((line) => line.startsWith("logged ")), Bun.sleep(2_000)]);
+    expect(out.seen).toContain("logged Stop step failed. second stop failed");
+    expect(await stderr).not.toContain("second stop failed");
+  });
+
   test("a second signal while stopping exits at once with code 1", async () => {
     const { child, out, held } = await start();
     held.catch(() => {});

@@ -3,6 +3,8 @@
 // disposing the singletons in reverse creation order.
 
 import { describe, expect, test } from "bun:test";
+import { createLogger } from "ala-js/logging";
+import { fakeLogSink } from "ala-js/testing";
 import { AuditLogToken, auditTrail, memoryAuditLog } from "./audit.ts";
 import { createReferenceApp } from "./app.ts";
 import { memoryEmployeeStore } from "./modules/employee/index.ts";
@@ -54,9 +56,9 @@ describe("the reference wiring (AC-13)", () => {
     expect(log.closed).toBe(true);
   });
 
-  test("provide holds the store and the id maker, and no scoped value", async () => {
+  test("provide holds the logger, the store, and the id maker, and no scoped value", async () => {
     const built = await wiring().build();
-    expect(Object.keys(built.provide)).toEqual(["idMaker", "employees", "auditLog"]);
+    expect(Object.keys(built.provide)).toEqual(["logger", "idMaker", "employees", "auditLog"]);
     const counter = built.provide.idMaker();
     expect([counter(), counter()]).toEqual([1, 2]);
     expect(built.provide.idMaker()()).toBe(1);
@@ -68,6 +70,33 @@ describe("the reference wiring (AC-13)", () => {
     const created = await built.provide.employees.insert("Sam");
     await built.stop();
     expect(await built.provide.employees.find(created.id)).toBeUndefined();
+  });
+});
+
+// Spec 0007, AC-15: the logger is bound first, so app.stop() closes it once, last.
+describe("the logger singleton", () => {
+  test("app.stop() closes the logger once, after the store and the audit log", async () => {
+    const order: string[] = [];
+    const sink = fakeLogSink();
+    const logger = createLogger({ sinks: [sink] });
+    const app = await createReferenceApp({
+      logger,
+      configure: (builder) =>
+        builder.override(Employees, {
+          needs: [IdMaker],
+          make: (nextId) => memoryEmployeeStore(nextId),
+          dispose: (store) => {
+            order.push(`employees (logger closed: ${sink.closed})`);
+            store.close();
+          },
+        }),
+    });
+    await post(app, "Sam");
+    expect(sink.records.map((record) => record.message)).toEqual(["Employee created."]);
+    await app.stop();
+    await app.stop();
+    expect(order).toEqual(["employees (logger closed: 0)"]);
+    expect(sink.closed).toBe(1);
   });
 });
 

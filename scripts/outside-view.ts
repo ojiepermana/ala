@@ -8,12 +8,19 @@
 // Then (spec 0004, AC-14) it builds an app with one module and one `post` route
 // whose body schema is a hand written Standard Schema, and calls `app.fetch`.
 // Since spec 0005 (AC-14), that app's `provide` and `scopes` come from
-// `ala-js/container`, and its handler reads a scoped value.
+// `ala-js/container`, and its handler reads a scoped value. Since spec 0006
+// (AC-18), it also loads config through `ala-js/config` from a plain record,
+// seals and opens a value through `ala-js/signing`, and checks that the root
+// export carries neither. Since spec 0007 (AC-17), it creates a logger through
+// `ala-js/logging` with the fake sink from `ala-js/testing`, checks one record
+// with a context field and a redacted key, and checks that the root export does
+// not carry the logger.
 // The check passes only when:
 //   1. No `dist/http/*.d.ts` file matches the vendor name pattern (AC-1).
-//   2. `bun index.ts` prints exactly the floor version, then `200`, then `201`.
+//   2. `bun index.ts` prints exactly the floor version, then `200`, then `201`,
+//      then `8080 true`, then `hello r1 [redacted]`.
 //   3. `bun check` passes under a strict app tsconfig with no custom conditions.
-//   4. `bun build --compile` makes an executable that prints the same three lines.
+//   4. `bun build --compile` makes an executable that prints the same four lines.
 // Each child step runs through Bun.spawn with a 30 second timeout. The temp
 // folder is removed when the script ends. Installing `@types/bun` needs the npm
 // registry or a warm Bun cache.
@@ -33,7 +40,7 @@ const VENDOR_PATTERN = /\b(Server|BunRequest|Serve)\b|Bun\./;
 /** Any reference to the vendor module itself, which would let other vendor types in. */
 const VENDOR_MODULE = /from\s+["']bun["']|import\(\s*["']bun["']\s*\)|types\s*=\s*["']bun["']/;
 
-const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200\n201`;
+const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200\n201\n8080 true\nhello r1 [redacted]`;
 
 const appPackage = (tarball: string) => ({
   name: "ala-outside-view",
@@ -60,11 +67,15 @@ const appTsconfig = {
   include: ["index.ts"],
 };
 
-const appSource = `import { MIN_BUN_VERSION, assertSupportedRuntime, createApp, defineModule } from "ala-js";
+const appSource = `import * as root from "ala-js";
+import { MIN_BUN_VERSION, assertSupportedRuntime, createApp, defineModule } from "ala-js";
+import { loadConfig, secret, type Secret } from "ala-js/config";
+import { createSigner, generateKey, type OpenResult } from "ala-js/signing";
 import { bunEngine, type HttpApp, type HttpEngine, type StandardSchemaV1 } from "ala-js/http";
 import { createContainer, scopeMetadataToken, token } from "ala-js/container";
 import { post } from "ala-js/routing";
-import { httpEngineConformance } from "ala-js/testing";
+import { consoleSink, createLogger, type LogSink, type Logger } from "ala-js/logging";
+import { fakeLogSink, httpEngineConformance, logSinkConformance } from "ala-js/testing";
 
 assertSupportedRuntime();
 console.log(MIN_BUN_VERSION);
@@ -72,6 +83,9 @@ console.log(MIN_BUN_VERSION);
 // Typed but never called: describe throws outside the test runner.
 const suite: (label: string, create: () => HttpEngine) => void = httpEngineConformance;
 void suite;
+const sinkSuite: (label: string, create: () => { sink: LogSink; written: () => number }) => void =
+  logSinkConformance;
+void sinkSuite;
 
 const app: HttpApp = { fetch: () => new Response("hello from outside") };
 const running = await bunEngine().serve(app, { port: 0, hostname: "127.0.0.1" });
@@ -133,6 +147,42 @@ const created = await modular.fetch(
 await created.text();
 console.log(created.status);
 await modular.stop();
+
+// Spec 0006, AC-18: config and signing are their own subpaths, not root exports.
+for (const name of ["loadConfig", "createSigner", "secret"]) {
+  if (name in root) throw new Error(\`the root export carries \${name}\`);
+}
+const PortSchema: StandardSchemaV1<unknown, { PORT: number }> = {
+  "~standard": {
+    version: 1,
+    vendor: "outside-view",
+    validate: (value) => ({ value: { PORT: Number((value as { PORT?: string }).PORT ?? "0") } }),
+  },
+};
+const config = loadConfig({
+  schema: PortSchema,
+  env: { PORT: "8080" },
+  map: (values) => ({ port: values.PORT, key: secret(generateKey()) }),
+});
+const key: Secret<string> = config.key;
+const signer = await createSigner({ key });
+const sealed = await signer.for("outside").seal({ ok: 1 });
+const opened: OpenResult = await signer.for("outside").open(sealed);
+console.log(config.port, opened.ok);
+
+// Spec 0007, AC-17: logging is its own subpath, not a root export.
+for (const name of ["createLogger", "consoleSink"]) {
+  if (name in root) throw new Error(\`the root export carries \${name}\`);
+}
+const sink = fakeLogSink();
+const logger: Logger = createLogger({
+  sinks: [sink, consoleSink({ format: "json", write: () => {} })],
+  context: () => ({ requestId: "r1" }),
+});
+logger.child({ module: "outside" }).info("hello", { token: "t" });
+await logger.close();
+const [entry] = sink.records;
+console.log(entry?.message, entry?.fields.requestId, entry?.fields.token);
 `;
 
 type StepResult = { exitCode: number; stdout: string; stderr: string };

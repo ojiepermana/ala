@@ -16,12 +16,12 @@ Exported from the subpath `ala-js/http`:
 - `ServeOptions` (type): `{ port: number; hostname?: string | undefined }`. Port `0` asks the system for a free port.
 - `RunningServer` (type): `{ readonly url: URL; stop(): Promise<void> }`.
 - `HttpEngine` (type): `{ readonly name: string; serve(app, options): Promise<RunningServer> }`.
-- `bunEngine()`: returns the native `HttpEngine`, named `"bun"`.
-- `createKernel(routes, { scopes?, scopeMetadata? })`: builds an `HttpApp` from route records. It throws at boot on a bad pattern, a duplicate method and path, or a status that cannot carry a JSON body. Apps call it through `createApp` in `core`. `KernelOptions` is the type of the second argument.
+- `bunEngine({ logger? })`: returns the native `HttpEngine`, named `"bun"`. With `logger` (spec 0007), the error behind each bare `500` goes to `logger.error` (`app.fetch failed.`, `app.fetch did not resolve to a Response.`, or `The server could not send a response.`, each with `{ error }`) instead of `console.error`. `BunEngineOptions` is the type of the argument.
+- `createKernel(routes, { scopes?, scopeMetadata?, logger? })`: builds an `HttpApp` from route records. It throws at boot on a bad pattern, a duplicate method and path, or a status that cannot carry a JSON body. Apps call it through `createApp` in `core`. `KernelOptions` is the type of the second argument. With `logger` (spec 0007), an unexpected error is `logger.error("Request failed.", { ...metadata, method, path, error })` and a failed scope dispose is `Request scope dispose failed.` with the same fields, where `metadata` is what the request's scope was given (so its `requestId`) and `path` never holds the query string. Without one, both go to `console.error` as before. An `HttpError` is never logged.
 - `ScopeToken`, `RequestScope`, `ScopeOpener` (types, spec 0005): the seam through which the kernel opens one scope per request. A built container from `ala-js/container` satisfies `ScopeOpener` by shape; `http` never imports it (boundary rule 25).
 - `HttpError`: throw `new HttpError(status, detail?)` from a handler to answer a status from 400 to 599 in the problem shape.
 - `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams` (types): the plain route record and the handler context (`request`, decoded `params`, validated `body`, and the request's `scope`).
-- `StandardSchemaV1` (type): a types only copy of the Standard Schema interface, version 1.
+- `StandardSchemaV1` (type): a types only copy of the Standard Schema interface, version 1. It lives in `src/support/` since spec 0006 and is exported again here, so the public name did not move.
 
 Kernel behavior: no path match is `404`; a path that matches under other methods only is `405` with `Allow`. An empty or malformed body on a route with a schema is `400`, a failed validation is `422` with an `errors` record keyed by field path. A handler result that is plain data becomes JSON with the route's status (default `200`), `undefined` becomes `204`, and a `Response` is sent unchanged. Any other thrown value becomes a bare `500` and goes to `console.error`. Every error has `content-type: application/problem+json`.
 
@@ -31,7 +31,8 @@ Importing the subpath starts no server and opens no port.
 
 ## Dependencies
 
-None. It uses only the Bun global.
+- `support`: the `StandardSchemaV1` type (spec 0006). Otherwise it uses only the Bun global.
+- `logging`: the `Logger` type only, through `import type` (boundary rule 26), so nothing from `logging` loads at run time.
 
 ## Contracts
 

@@ -140,9 +140,15 @@ test("the checks follow the spec 0003 suite table, in order", () => {
   ]);
 });
 
-test("ala-js/testing exports only the suite, not the internal check list", async () => {
+test("ala-js/testing exports the suites, the fakes, and the test signer, not the internal check lists", async () => {
   const testing = await import("../index.ts");
-  expect(Object.keys(testing)).toEqual(["httpEngineConformance"]);
+  expect(Object.keys(testing).toSorted()).toEqual([
+    "fakeLogSink",
+    "httpEngineConformance",
+    "logSinkConformance",
+    "testKey",
+    "testSigner",
+  ]);
 });
 
 test("the suite reaches the http folder through import type only", async () => {
