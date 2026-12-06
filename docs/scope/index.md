@@ -33,7 +33,7 @@ These are early slices of the owning scopes, not new scopes or reasons to mark a
 | 002 | [Core Contracts](./002-core-contracts.md) | Foundation | done |
 | 003 | [Walking Skeleton](./003-walking-skeleton.md) | Skeleton | done |
 | 004 | [Container](./004-container.md) | M1 | in-progress |
-| 005 | [Configuration](./005-configuration.md) | M1 | planned |
+| 005 | [Configuration](./005-configuration.md) | M1 | in-progress |
 | 006 | [Logging](./006-logging.md) | M1 | planned |
 | 007 | [Application Lifecycle and Providers](./007-application-lifecycle-and-providers.md) | M1 | planned |
 | 008 | [Module System](./008-module-system.md) | M1 | planned |
@@ -106,6 +106,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 
 - **Real time WebSockets and broadcasting**: bidirectional channels on top of `Bun.serve` native WebSockets (one way HTTP streaming and Server Sent Events are covered in [009](./009-http-kernel-and-engine-adapter.md), [011](./011-controllers-and-resources.md), and [033](./033-openapi.md)) · needs a decision
 - **MCP integration**: `integrations/mcp` is in the package list of the requirements but has no requirement, milestone, or acceptance criterion · needs a decision
+- **Encryption with the application key**: an encrypter (AES GCM) beside the signer in [005](./005-configuration.md), for encrypted cookies or stored values. No requirement asks for it yet, and the key format already leaves room · from spec 0006
 - **Service extraction**: tooling and guidance for moving a module out into its own service (the product principle "Microservices Ready") · needs a decision
 
 ## Legend

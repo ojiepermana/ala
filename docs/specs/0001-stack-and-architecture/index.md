@@ -139,8 +139,9 @@ Tiers: 0 is the base, 1 is the kernel, 2 is a capability, 3 is an edge.
 | `core`, `foundation` | `src/core/` | `ala-js` (through the root export) | 1 | 002, 007, 008 |
 | `container` | `src/container/` | `ala-js/container` | 1 | 004 |
 | `contracts` | Not created ([spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001)). Each capability exports its own contract types from `src/<capability>/contracts.ts`. | None | None | 002 |
-| `support` | `src/support/`, not created until a second folder needs the same helper ([spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001)) | None until an app needs one | 0 | 002 |
+| `support` | `src/support/`, created by scope 005 for the Standard Schema types that `http` and `config` both need ([spec 0006](../0006-configuration/index.md#where-the-code-lands)) | None until an app needs one | 0 | 002, 005 |
 | `config` | `src/config/` | `ala-js/config` | 1 | 005 |
+| None (added by [spec 0006](../0006-configuration/index.md#where-the-code-lands)) | `src/signing/` | `ala-js/signing` | 1 | 005 |
 | `logging` | `src/logging/` | `ala-js/logging` | 1 | 006 |
 | `http` | `src/http/` | `ala-js/http` | 1 (the kernel boundary, [spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001)) | 002, 009 |
 | `routing`, `middleware` | `src/routing/` | `ala-js/routing` | 2 | 010 |
