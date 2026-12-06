@@ -1,10 +1,26 @@
-// Builds and exports the app. Importing this file opens no port and reads no
-// environment variable; only main.ts does those things.
+// Builds and exports the app. Importing this file builds the container but
+// opens no port and reads no environment variable; only main.ts does those
+// things.
 
-import { createApp } from "ala-js";
-import { employee, memoryEmployeeStore } from "./modules/employee/index.ts";
+import { createApp, type App } from "ala-js";
+import { employee } from "./modules/employee/index.ts";
+import { wiring } from "./wiring.ts";
 
-export const app = createApp({
-  provide: { employees: memoryEmployeeStore() },
-  modules: [employee],
-});
+type Wiring = ReturnType<typeof wiring>;
+
+/** Builds a fresh app. `configure` can override bindings, for example with test fakes. */
+export async function createReferenceApp(options?: {
+  readonly configure?: ((builder: Wiring) => Wiring) | undefined;
+  readonly scopeMetadata?: ((request: Request) => Record<string, unknown>) | undefined;
+}): Promise<App> {
+  const configure = options?.configure ?? ((builder: Wiring) => builder);
+  const built = await configure(wiring()).build();
+  return createApp({
+    provide: built.provide,
+    scopes: built,
+    scopeMetadata: options?.scopeMetadata,
+    modules: [employee],
+  });
+}
+
+export const app = await createReferenceApp();

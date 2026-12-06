@@ -17,12 +17,15 @@ Exported from the subpath `ala-js/http`:
 - `RunningServer` (type): `{ readonly url: URL; stop(): Promise<void> }`.
 - `HttpEngine` (type): `{ readonly name: string; serve(app, options): Promise<RunningServer> }`.
 - `bunEngine()`: returns the native `HttpEngine`, named `"bun"`.
-- `createKernel(routes)`: builds an `HttpApp` from route records. It throws at boot on a bad pattern, a duplicate method and path, or a status that cannot carry a JSON body. Apps call it through `createApp` in `core`.
+- `createKernel(routes, { scopes?, scopeMetadata? })`: builds an `HttpApp` from route records. It throws at boot on a bad pattern, a duplicate method and path, or a status that cannot carry a JSON body. Apps call it through `createApp` in `core`. `KernelOptions` is the type of the second argument.
+- `ScopeToken`, `RequestScope`, `ScopeOpener` (types, spec 0005): the seam through which the kernel opens one scope per request. A built container from `ala-js/container` satisfies `ScopeOpener` by shape; `http` never imports it (boundary rule 25).
 - `HttpError`: throw `new HttpError(status, detail?)` from a handler to answer a status from 400 to 599 in the problem shape.
-- `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams` (types): the plain route record and the handler context (`request`, decoded `params`, validated `body`).
+- `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams` (types): the plain route record and the handler context (`request`, decoded `params`, validated `body`, and the request's `scope`).
 - `StandardSchemaV1` (type): a types only copy of the Standard Schema interface, version 1.
 
 Kernel behavior: no path match is `404`; a path that matches under other methods only is `405` with `Allow`. An empty or malformed body on a route with a schema is `400`, a failed validation is `422` with an `errors` record keyed by field path. A handler result that is plain data becomes JSON with the route's status (default `200`), `undefined` becomes `204`, and a `Response` is sent unchanged. Any other thrown value becomes a bare `500` and goes to `console.error`. Every error has `content-type: application/problem+json`.
+
+Scopes (spec 0005): with `scopes` set, each matched request gets `scopes.scope(metadata)`, where the metadata is `scopeMetadata(request)` or, by default, `{ requestId: crypto.randomUUID() }`. A `scopeMetadata` that returns anything but a plain object answers `500`. Body validation and the handler run inside `scope.run`, and the scope is disposed after the handler settles, also when it throws; a failed dispose goes to `console.error` and leaves the response alone. A `404`, `405`, or bad param `400` opens no scope. Without `scopes`, `context.scope.get()` and `run()` throw `This app has no scopes. Pass a built container as scopes to createApp.` The scope ends when the handler settles, not when a streamed body ends.
 
 Importing the subpath starts no server and opens no port.
 
@@ -32,7 +35,7 @@ None. It uses only the Bun global.
 
 ## Contracts
 
-`HttpApp` and `HttpEngine` live in `contracts.ts`, which has no imports. Every engine follows rules E1 to E8 of spec 0003:
+`HttpApp`, `HttpEngine`, and the scope seam live in `contracts.ts`, which has no imports. `ScopeOpener` is a kernel seam with one real implementation, not an adapter contract, so it has no fake and no conformance suite. Every engine follows rules E1 to E8 of spec 0003:
 
 - It hands `app.fetch` the standard `Request` it received and returns the app's `Response` unchanged, streams included.
 - It never sees routes.
@@ -47,7 +50,7 @@ No fake ships for the engine: the portless path is `app.fetch` itself. The test 
 
 ## Testing requirements
 
-`packages/ala-js/tests/conformance/bun-engine.test.ts` runs `httpEngineConformance` against `bunEngine`. `kernel.test.ts` covers matching, the boot checks, validation, result mapping, and error mapping. Every new engine, inside `ala-js` or in an adapter package, runs the same suite and passes it unchanged. `bun run outside-view` checks that the built `dist/http/*.d.ts` names no vendor type.
+`packages/ala-js/tests/conformance/bun-engine.test.ts` runs `httpEngineConformance` against `bunEngine`. `kernel.test.ts` covers matching, the boot checks, validation, result mapping, and error mapping. `core/scopes.test.ts` covers the scope flow with the real container. Every new engine, inside `ala-js` or in an adapter package, runs the same suite and passes it unchanged. `bun run outside-view` checks that the built `dist/http/*.d.ts` names no vendor type.
 
 ## Compatibility policy
 

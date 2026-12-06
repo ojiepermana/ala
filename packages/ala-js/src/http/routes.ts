@@ -1,6 +1,7 @@
 // The route record (spec 0004). A route is a plain value, so tests, a route
 // list, and OpenAPI extraction can all read the same records.
 
+import type { RequestScope } from "./contracts.ts";
 import type { StandardSchemaV1 } from "./standard-schema.ts";
 
 /** The methods a route may declare today. `HEAD` and `OPTIONS` wait for scope 009. */
@@ -27,6 +28,11 @@ export interface RouteContext<Path extends string = string, Body = undefined> {
   readonly params: PathParams<Path>;
   /** The validated output of the route's body schema, or `undefined` when the route declares none. */
   readonly body: Body;
+  /**
+   * The request's scope. `scope.get(Token)` reads a scoped value. Without `scopes` on `createApp`,
+   * `get` and `run` throw.
+   */
+  readonly scope: RequestScope;
 }
 
 /**

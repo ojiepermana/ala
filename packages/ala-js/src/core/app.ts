@@ -2,7 +2,7 @@
 // once, in list order, with a guarded view of `provide`, collects the routes
 // into one kernel, and returns an independent app.
 
-import { createKernel, type HttpApp, type Route } from "../http/index.ts";
+import { createKernel, type HttpApp, type Route, type ScopeOpener } from "../http/index.ts";
 import type { Module, ModuleSetupResult } from "./module.ts";
 
 /**
@@ -27,13 +27,20 @@ export type ModuleNeeds<Modules extends readonly unknown[]> = Modules extends re
 /** The options of `createApp`. `provide` may hold extra keys, and may be left out when nothing is needed. */
 export type CreateAppOptions<Modules extends readonly Module<never>[]> = {
   readonly modules: Modules;
+  /**
+   * Opens one scope per matched request, such as a built container from `ala-js/container`.
+   * `app.stop()` calls its `stop()` after the module stop hooks.
+   */
+  readonly scopes?: ScopeOpener | undefined;
+  /** The metadata of each request's scope. Defaults to `{ requestId: crypto.randomUUID() }`. */
+  readonly scopeMetadata?: ((request: Request) => Record<string, unknown>) | undefined;
 } & ({} extends ModuleNeeds<Modules>
   ? { readonly provide?: Readonly<Record<string, unknown>> | undefined }
   : { readonly provide: ModuleNeeds<Modules> & Readonly<Record<string, unknown>> });
 
 /** An app: the fetch that serves every module's routes, plus a graceful stop. */
 export interface App extends HttpApp {
-  /** Runs the modules' stop hooks in reverse order. Safe to call twice. */
+  /** Runs the modules' stop hooks in reverse order, then stops `scopes`. Safe to call twice. */
   stop(): Promise<void>;
 }
 
@@ -97,7 +104,8 @@ export function createApp<const Modules extends readonly Module<never>[]>(
     if (result.stop !== undefined) stops.push(result.stop);
   }
 
-  const kernel = createKernel(routes);
+  const { scopes } = options;
+  const kernel = createKernel(routes, { scopes, scopeMetadata: options.scopeMetadata });
   let stopping: Promise<void> | undefined;
 
   const runStops = async () => {
@@ -109,8 +117,13 @@ export function createApp<const Modules extends readonly Module<never>[]>(
         failures.push(error);
       }
     }
+    try {
+      await scopes?.stop?.();
+    } catch (error) {
+      failures.push(...(error instanceof AggregateError ? error.errors : [error]));
+    }
     if (failures.length > 0) {
-      throw new AggregateError(failures, `${failures.length} module stop hook(s) failed.`);
+      throw new AggregateError(failures, `${failures.length} stop hook(s) failed.`);
     }
   };
 

@@ -19,6 +19,11 @@
       "types": "./dist/index.d.ts",
       "bun": "./src/index.ts"
     },
+    "./container": {
+      "@ala-js/source": "./src/container/index.ts",
+      "types": "./dist/container/index.d.ts",
+      "bun": "./src/container/index.ts"
+    },
     "./http": {
       "@ala-js/source": "./src/http/index.ts",
       "types": "./dist/http/index.d.ts",

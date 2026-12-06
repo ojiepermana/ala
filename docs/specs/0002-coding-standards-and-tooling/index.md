@@ -163,6 +163,7 @@ type CheckResult = { filesRead: number; violations: Violation[] };
 | 22 | Test files in every checked package | They import a test runner other than `bun:test` (`vitest`, `jest`, `@jest/globals`, `mocha`). This is AC-10. |
 | 23 | Each `ala-js` folder, and each published package | The README is missing, a folder README does not have the exact first line `Tier: N`, or one of the six headings is missing. A heading matches only as an exact level two line: `## Responsibility`, `## Public API`, `## Dependencies`, `## Contracts`, `## Testing requirements`, `## Compatibility policy`. A package is published when its manifest has no `"private": true` (today `ala-js` and `create-ala`). |
 | 24 | Non test files in tier 1 `ala-js` folders | A tier 1 folder other than `core` imports `http`. Added by [spec 0003](../0003-core-contracts/index.md#tiers-and-folders-updates-spec-0001), which moved `http` to tier 1. |
+| 25 | Non test files in `core` and `http` | They import the `container` folder. Added by [spec 0005](../0005-container/index.md#the-kernel-seam-ala-jshttp): the container meets the kernel only through the `ScopeOpener` contract in `http`. |
 
 Rules 22 and 23 are new numbers. They automate spec 0001's governance bullets (the six package facts) and the scope 001 criterion on test runners. Rules 9, 10, 11, 12, 16, 18, and 20 stay review rules: they need meaning a text scan cannot see. Rule 10 is partly covered by `bun run outside-view`, which type checks an outside app against the `.d.ts` files.
 

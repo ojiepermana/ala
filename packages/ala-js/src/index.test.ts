@@ -22,3 +22,13 @@ test("the manifest has no runtime dependencies and exports ./routing", () => {
   expect("dependencies" in manifest).toBe(false);
   expect(Object.keys(manifest.exports["./routing"])).toEqual(["@ala-js/source", "types", "bun"]);
 });
+
+// Spec 0005, AC-14: the container is its own public subpath, and the root
+// export does not export it again.
+test("./container is a public subpath with the same three conditions", () => {
+  expect(manifest.exports["./container"]).toEqual({
+    "@ala-js/source": "./src/container/index.ts",
+    types: "./dist/container/index.d.ts",
+    bun: "./src/container/index.ts",
+  });
+});

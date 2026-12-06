@@ -31,7 +31,9 @@ Every error uses the problem shape: `{"type":"about:blank","title":...,"status":
 ## Layout
 
 - `main.ts`: the only file with side effects (config, serve, the `Listening on` line).
-- `app.ts`: builds the app. Importing it opens no port.
+- `app.ts`: `createReferenceApp()` builds the container and the app; `app` is one built at import. Importing it opens no port.
+- `wiring.ts`: the container wiring (spec 0005): the store behind the `Employees` token, a transient id maker it needs, the audit log, and a scoped audit trail.
+- `audit.ts`: the audit trail, a scoped value the `POST /employees` handler records into, flushed to the audit log when the request's scope is disposed.
 - `config.ts`: `loadConfig`, the only place the app reads the environment.
 - `modules/employee/`: the module, its routes, its service, and a temporary in memory store, which the database replaces in the employee proof.
 
@@ -39,4 +41,4 @@ The store lives only in memory, so a restart empties it. The routes are public a
 
 ## Testing
 
-`bun test apps/reference` runs `app.test.ts` (the routes through `app.fetch`, plus one request through `serve`), `config.test.ts`, and `main.test.ts` (the real boot command).
+`bun test apps/reference` runs `app.test.ts` (the routes through `app.fetch`, plus one request through `serve`), `config.test.ts`, `main.test.ts` (the real boot command), `wiring.test.ts` (the container wiring and the dispose order), and `isolation.test.ts` (two interleaved requests that never see each other's scoped audit trail).

@@ -1,0 +1,82 @@
+// The reference wiring (spec 0005, AC-13): the store behind a contract token,
+// the transient id maker it needs, the scoped audit trail, and app.stop()
+// disposing the singletons in reverse creation order.
+
+import { describe, expect, test } from "bun:test";
+import { AuditLogToken, auditTrail, memoryAuditLog } from "./audit.ts";
+import { createReferenceApp } from "./app.ts";
+import { memoryEmployeeStore } from "./modules/employee/index.ts";
+import { Employees, IdMaker, wiring } from "./wiring.ts";
+
+const post = (app: { fetch(request: Request): Response | Promise<Response> }, name: string) =>
+  app.fetch(
+    new Request("http://ala.test/employees", { method: "POST", body: JSON.stringify({ name }) }),
+  );
+
+describe("the reference wiring (AC-13)", () => {
+  test("boot, POST, GET, stop: the audit log is disposed before the store", async () => {
+    const order: string[] = [];
+    const log = memoryAuditLog();
+    const app = await createReferenceApp({
+      configure: (builder) =>
+        builder
+          .override(Employees, {
+            needs: [IdMaker],
+            make: (nextId) => memoryEmployeeStore(nextId),
+            dispose: (store) => {
+              order.push("employees");
+              store.close();
+            },
+          })
+          .override(AuditLogToken, {
+            make: () => log,
+            dispose: (value) => {
+              order.push("auditLog");
+              value.close();
+            },
+          }),
+    });
+    const created = await post(app, "Sam");
+    expect(created.status).toBe(201);
+    expect(await created.json()).toEqual({ id: 1, name: "Sam" });
+    const read = await app.fetch(new Request("http://ala.test/employees/1"));
+    expect(await read.json()).toEqual({ id: 1, name: "Sam" });
+
+    const [requestId] = [...log.trails.keys()];
+    expect(requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(log.trails.get(requestId!)?.map((entry) => entry.action)).toEqual([
+      "employee.create.started",
+      "employee.created",
+    ]);
+
+    await app.stop();
+    expect(order).toEqual(["auditLog", "employees"]);
+    expect(log.closed).toBe(true);
+  });
+
+  test("provide holds the store and the id maker, and no scoped value", async () => {
+    const built = await wiring().build();
+    expect(Object.keys(built.provide)).toEqual(["idMaker", "employees", "auditLog"]);
+    const counter = built.provide.idMaker();
+    expect([counter(), counter()]).toEqual([1, 2]);
+    expect(built.provide.idMaker()()).toBe(1);
+    await built.stop();
+  });
+
+  test("the real store is emptied when the app stops", async () => {
+    const built = await wiring().build();
+    const created = await built.provide.employees.insert("Sam");
+    await built.stop();
+    expect(await built.provide.employees.find(created.id)).toBeUndefined();
+  });
+});
+
+describe("the audit trail", () => {
+  test("outside a scope an entry has no request id, and flush writes once", () => {
+    const log = memoryAuditLog();
+    const trail = auditTrail("r1", log);
+    trail.record("x");
+    trail.flush();
+    expect(log.trails.get("r1")).toEqual([{ action: "x", seenRequestId: undefined }]);
+  });
+});

@@ -662,6 +662,48 @@ describe("rule 24: among tier 1 folders, only core imports http (spec 0003)", ()
   });
 });
 
+describe("rule 25: core and http never import container (spec 0005)", () => {
+  const container = folder("container", 1, "export const container = 1;\n");
+
+  test.each(["core", "http"])("fails when %s imports container", async (from) => {
+    const result = await check({
+      ...container,
+      ...folder(
+        from,
+        1,
+        `import type { container } from "../container/index.ts";\nexport type X = typeof container;\n`,
+        ["container"],
+      ),
+    });
+    expect(result.violations).toEqual([
+      {
+        rule: 25,
+        file: `${SRC}/${from}/index.ts`,
+        line: 1,
+        message: `folder ${from} imports folder container. core and http reach the container only through the ScopeOpener contract in http.`,
+      },
+    ]);
+  });
+
+  test("passes test files in core and http, and other folders importing container", async () => {
+    const result = await check({
+      ...container,
+      [`${SRC}/core/scopes.test.ts`]:
+        'import { test } from "bun:test";\nimport { container } from "../container/index.ts";\ntest("x", () => void container);\n',
+      ...folder("http", 1, "export const http = 1;\n"),
+      [`${SRC}/http/kernel.test.ts`]:
+        'import { test } from "bun:test";\nimport { container } from "../container/index.ts";\ntest("x", () => void container);\n',
+      ...folder(
+        "queue",
+        1,
+        'import { container } from "../container/index.ts";\nexport const queue = container;\n',
+        ["container"],
+      ),
+    });
+    expect(result.violations).toEqual([]);
+  });
+});
+
 describe("what the check reads", () => {
   test("it skips dist, node_modules, and glob matches without a package.json", async () => {
     const result = await check({

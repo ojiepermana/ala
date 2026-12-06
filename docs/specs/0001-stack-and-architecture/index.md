@@ -208,6 +208,7 @@ How the dependency rules from the requirements map:
 | Domain must not depend on HTTP | Inside `ala-js`: rule 6 (tier 0 imports nothing), rule 3 (tier 1 never imports `routing`), and rule 24 (among tier 1 folders only `core` imports `http`, see spec 0003). Inside app modules: scope 008 and the boundary check in 001. |
 | Application must not depend on database implementations | App modules receive a database handle as an argument. Scope 008 and 001 check layered modules. |
 | Modules communicate through explicit public contracts, with no cycles | Rules 4 and 5 for folders. Scope 008 for app modules. |
+| Explicit dependency injection, with no reflection | Rule 25 (spec 0005): `core` and `http` never import `container`, so the kernel stays usable without the container, which meets it only through the `ScopeOpener` contract in `http`. |
 
 ### Package manifest rules
 

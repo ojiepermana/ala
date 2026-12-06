@@ -2,7 +2,7 @@
 //
 // Each rule is a function over the workspace model that returns violations.
 // The numbers are the rule numbers of spec 0001, plus 22 and 23 from spec 0002
-// and 24 from spec 0003, so a message points straight at the rule text. A new
+// 24 from spec 0003, and 25 from spec 0005, so a message points straight at the rule text. A new
 // rule is one more function in RULES.
 
 import { posix } from "node:path";
@@ -475,6 +475,17 @@ const rule24: Rule = (workspace) =>
       message: `folder ${from} is tier 1 and imports folder http. Among tier 1 folders, only core may import http.`,
     }));
 
+/** Rule 25 (spec 0005): core and http never import container; the container meets http by shape. */
+const rule25: Rule = (workspace) =>
+  [...folderEdges(workspace)]
+    .filter(({ from, to }) => to === "container" && (from === "core" || from === "http"))
+    .map(({ file, ref, from }) => ({
+      rule: 25,
+      file: file.path,
+      line: ref.line,
+      message: `folder ${from} imports folder container. core and http reach the container only through the ScopeOpener contract in http.`,
+    }));
+
 export const RULES: Rule[] = [
   rule1,
   rule2,
@@ -492,4 +503,5 @@ export const RULES: Rule[] = [
   rule22,
   rule23,
   rule24,
+  rule25,
 ];

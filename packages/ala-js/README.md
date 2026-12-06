@@ -13,7 +13,8 @@ Each public subpath is listed by hand in `exports`. Anything not listed is priva
 | Subpath | Exports |
 |---|---|
 | `ala-js` | `MIN_BUN_VERSION`, `assertSupportedRuntime`, `createApp`, `defineModule`, `serve`, and their types (from `src/core/`) |
-| `ala-js/http` | The types `HttpApp`, `HttpEngine`, `ServeOptions`, `RunningServer`, `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams`, `StandardSchemaV1`, plus `bunEngine()`, `createKernel()`, and `HttpError` (from `src/http/`) |
+| `ala-js/container` | `token`, `createContainer`, `scopeMetadata`, `scopeMetadataToken`, `ContainerError`, and their types (from `src/container/`). Optional: an app that never imports it loads none of it. |
+| `ala-js/http` | The types `HttpApp`, `HttpEngine`, `ServeOptions`, `RunningServer`, `Route`, `RouteContext`, `Handler`, `HttpMethod`, `PathParams`, `StandardSchemaV1`, `ScopeToken`, `RequestScope`, `ScopeOpener`, `KernelOptions`, plus `bunEngine()`, `createKernel()`, and `HttpError` (from `src/http/`) |
 | `ala-js/routing` | `get` and `post`, which declare plain route records (from `src/routing/`) |
 | `ala-js/testing` | `httpEngineConformance(label, createEngine)` (from `src/testing/`). It imports `bun:test`, so import it from test files only. |
 

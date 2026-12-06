@@ -11,18 +11,25 @@ export interface EmployeeStore {
   find(id: number): Promise<Employee | undefined>;
 }
 
-/** A new, empty store on every call. Ids start at 1 and rise by 1. */
-export function memoryEmployeeStore(): EmployeeStore {
+/**
+ * A new, empty store on every call. Ids come from `nextId`; without it they start at 1 and rise
+ * by 1. `close()` empties the store.
+ */
+export function memoryEmployeeStore(nextId?: () => number): EmployeeStore & { close(): void } {
   const rows = new Map<number, Employee>();
-  let nextId = 1;
+  let counter = 1;
+  const makeId = nextId ?? (() => counter++);
   return {
     async insert(name) {
-      const employee: Employee = Object.freeze({ id: nextId++, name });
+      const employee: Employee = Object.freeze({ id: makeId(), name });
       rows.set(employee.id, employee);
       return employee;
     },
     async find(id) {
       return rows.get(id);
+    },
+    close() {
+      rows.clear();
     },
   };
 }

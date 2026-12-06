@@ -1,0 +1,61 @@
+// The audit trail (spec 0005): a scoped value that collects what one request
+// did and writes it to a shared log when the request's scope is disposed. It
+// imports nothing from the modules.
+
+import { scopeMetadata, token } from "ala-js/container";
+
+export interface AuditEntry {
+  readonly action: string;
+  /** The request id `scopeMetadata()` returned when the entry was recorded. */
+  readonly seenRequestId: string | undefined;
+}
+
+export interface AuditLog {
+  write(requestId: string, entries: readonly AuditEntry[]): void;
+  close(): void;
+}
+
+export interface AuditTrail {
+  record(action: string): void;
+  flush(): void;
+}
+
+/** An audit log in memory. `trails` holds the entries written for each request id. */
+export function memoryAuditLog(): AuditLog & {
+  readonly trails: ReadonlyMap<string, readonly AuditEntry[]>;
+  readonly closed: boolean;
+} {
+  const trails = new Map<string, readonly AuditEntry[]>();
+  let closed = false;
+  return {
+    trails,
+    get closed() {
+      return closed;
+    },
+    write(requestId, entries) {
+      trails.set(requestId, [...(trails.get(requestId) ?? []), ...entries]);
+    },
+    close() {
+      closed = true;
+    },
+  };
+}
+
+/** The trail of one request. `flush()` writes its entries to the log once. */
+export function auditTrail(requestId: string, log: AuditLog): AuditTrail {
+  const entries: AuditEntry[] = [];
+  return {
+    record(action) {
+      const id = scopeMetadata()?.requestId;
+      entries.push(
+        Object.freeze({ action, seenRequestId: id === undefined ? undefined : String(id) }),
+      );
+    },
+    flush() {
+      log.write(requestId, entries);
+    },
+  };
+}
+
+export const AuditLogToken = token<AuditLog>()("auditLog");
+export const AuditTrailToken = token<AuditTrail>()("auditTrail");

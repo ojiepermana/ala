@@ -1,8 +1,9 @@
 // The kernel (spec 0004, "What the kernel does with one request"). It turns
 // route records into the app's fetch: match, read and validate the body, call
-// the handler, and map the result or the thrown value to a Response.
+// the handler, and map the result or the thrown value to a Response. With
+// `scopes` (spec 0005), each matched request runs inside its own scope.
 
-import type { HttpApp } from "./contracts.ts";
+import type { HttpApp, RequestScope, ScopeOpener } from "./contracts.ts";
 import { HttpError, problem } from "./errors.ts";
 import { compileRoutes, match } from "./matcher.ts";
 import type { Handler, Route, RouteContext } from "./routes.ts";
@@ -67,7 +68,12 @@ function toResponse(result: unknown, route: Route): Response {
   return Response.json(result, { status: route.status ?? 200 });
 }
 
-async function handle(route: Route, request: Request, params: Record<string, string>) {
+async function handle(
+  route: Route,
+  request: Request,
+  params: Record<string, string>,
+  scope: RequestScope,
+) {
   let body: unknown;
   if (route.body !== undefined) {
     const json = await readJson(request);
@@ -78,15 +84,60 @@ async function handle(route: Route, request: Request, params: Record<string, str
     }
     body = result.value;
   }
-  const context: RouteContext = { request, params, body: body as undefined };
+  const context: RouteContext = { request, params, body: body as undefined, scope };
   const result = await (route.handler as Handler<RouteContext>)(context);
   return toResponse(result, route);
 }
 
+const NO_SCOPES = "This app has no scopes. Pass a built container as scopes to createApp.";
+
+/** The one scope of an app without `scopes`: reading from it is a clear error. */
+const noScope: RequestScope = Object.freeze({
+  get(): never {
+    throw new Error(NO_SCOPES);
+  },
+  run(): never {
+    throw new Error(NO_SCOPES);
+  },
+  dispose: () => Promise.resolve(),
+});
+
+/** Maps a thrown value to a response, the same way for every step of a request. */
+function errorResponse(error: unknown): Response {
+  if (error instanceof HttpError) {
+    return problem(error.status, { detail: error.detail });
+  }
+  console.error(error);
+  return problem(500);
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype = Object.getPrototypeOf(value) as unknown;
+  return prototype === Object.prototype || prototype === null;
+}
+
+/** The second argument of `createKernel`. */
+export interface KernelOptions {
+  /** Opens one scope per matched request. A built container from `ala-js/container` is one. */
+  readonly scopes?: ScopeOpener | undefined;
+  /** The metadata of each request's scope. Defaults to `{ requestId: crypto.randomUUID() }`. */
+  readonly scopeMetadata?: ((request: Request) => Record<string, unknown>) | undefined;
+}
+
 /** Builds the app's fetch from route records. Throws on a bad pattern, status, or duplicate route. */
-export function createKernel(routes: readonly Route[]): HttpApp {
+export function createKernel(routes: readonly Route[], options: KernelOptions = {}): HttpApp {
   for (const route of routes) checkStatus(route);
   const compiled = compileRoutes(routes);
+  const { scopes, scopeMetadata } = options;
+
+  const metadataOf = (request: Request): Record<string, unknown> => {
+    if (scopeMetadata === undefined) return { requestId: crypto.randomUUID() };
+    const metadata: unknown = scopeMetadata(request);
+    if (!isPlainObject(metadata)) throw new TypeError("scopeMetadata must return a plain object.");
+    return metadata;
+  };
+
   return {
     async fetch(request: Request): Promise<Response> {
       const found = match(compiled, request.method, new URL(request.url).pathname);
@@ -96,15 +147,34 @@ export function createKernel(routes: readonly Route[]): HttpApp {
       }
       const params = decodeParams(found.rawParams);
       if (params === undefined) return problem(400);
-      try {
-        return await handle(found.route, request, params);
-      } catch (error) {
-        if (error instanceof HttpError) {
-          return problem(error.status, { detail: error.detail });
+      const { route } = found;
+
+      if (scopes === undefined) {
+        try {
+          return await handle(route, request, params, noScope);
+        } catch (error) {
+          return errorResponse(error);
         }
-        console.error(error);
-        return problem(500);
       }
+
+      let scope: RequestScope;
+      try {
+        scope = scopes.scope(metadataOf(request));
+      } catch (error) {
+        return errorResponse(error);
+      }
+      let response: Response;
+      try {
+        response = await scope.run(() => handle(route, request, params, scope));
+      } catch (error) {
+        response = errorResponse(error);
+      }
+      try {
+        await scope.dispose();
+      } catch (error) {
+        console.error(error);
+      }
+      return response;
     },
   };
 }

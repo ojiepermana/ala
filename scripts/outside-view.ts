@@ -7,6 +7,8 @@
 // `ala-js/testing`, serves a one line app on port 0, fetches it, and stops it.
 // Then (spec 0004, AC-14) it builds an app with one module and one `post` route
 // whose body schema is a hand written Standard Schema, and calls `app.fetch`.
+// Since spec 0005 (AC-14), that app's `provide` and `scopes` come from
+// `ala-js/container`, and its handler reads a scoped value.
 // The check passes only when:
 //   1. No `dist/http/*.d.ts` file matches the vendor name pattern (AC-1).
 //   2. `bun index.ts` prints exactly the floor version, then `200`, then `201`.
@@ -60,6 +62,7 @@ const appTsconfig = {
 
 const appSource = `import { MIN_BUN_VERSION, assertSupportedRuntime, createApp, defineModule } from "ala-js";
 import { bunEngine, type HttpApp, type HttpEngine, type StandardSchemaV1 } from "ala-js/http";
+import { createContainer, scopeMetadataToken, token } from "ala-js/container";
 import { post } from "ala-js/routing";
 import { httpEngineConformance } from "ala-js/testing";
 
@@ -97,10 +100,18 @@ interface Greeter {
   greet(name: string): string;
 }
 
+const GreeterToken = token<Greeter>()("greeter");
+const RequestIdToken = token<string>()("requestId");
+
 const things = defineModule({
   name: "things",
   setup: ({ greeter }: { greeter: Greeter }) => ({
-    routes: [post("/things", { body: NewThing, status: 201 }, ({ body }) => greeter.greet(body.name))],
+    routes: [
+      post("/things", { body: NewThing, status: 201 }, ({ body, scope }) => ({
+        greeting: greeter.greet(body.name),
+        requestId: scope.get(RequestIdToken),
+      })),
+    ],
   }),
 });
 
@@ -111,15 +122,17 @@ function missingProvide() {
 }
 void missingProvide;
 
-const modular = createApp({
-  modules: [things],
-  provide: { greeter: { greet: (name: string) => \`hello \${name}\` } },
-});
+const built = await createContainer()
+  .singleton(GreeterToken, { make: () => ({ greet: (name: string) => \`hello \${name}\` }) })
+  .scoped(RequestIdToken, { needs: [scopeMetadataToken], make: (metadata) => String(metadata.requestId) })
+  .build();
+const modular = createApp({ modules: [things], provide: built.provide, scopes: built });
 const created = await modular.fetch(
   new Request("http://outside.test/things", { method: "POST", body: '{"name":"Sam"}' }),
 );
 await created.text();
 console.log(created.status);
+await modular.stop();
 `;
 
 type StepResult = { exitCode: number; stdout: string; stderr: string };

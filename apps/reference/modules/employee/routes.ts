@@ -1,6 +1,7 @@
 import { HttpError } from "ala-js/http";
 import { get, post } from "ala-js/routing";
 import * as v from "valibot";
+import { AuditTrailToken } from "../../audit.ts";
 import type { EmployeeService } from "./service.ts";
 
 const NewEmployee = v.object({
@@ -14,7 +15,13 @@ function parseId(raw: string): number {
 
 export function employeeRoutes(service: EmployeeService) {
   return [
-    post("/employees", { body: NewEmployee, status: 201 }, ({ body }) => service.create(body.name)),
+    post("/employees", { body: NewEmployee, status: 201 }, async ({ body, scope }) => {
+      const trail = scope.get(AuditTrailToken);
+      trail.record("employee.create.started");
+      const employee = await service.create(body.name);
+      trail.record("employee.created");
+      return employee;
+    }),
     get("/employees/:id", async ({ params }) => {
       const id = parseId(params.id);
       const employee = Number.isSafeInteger(id) ? await service.find(id) : undefined;

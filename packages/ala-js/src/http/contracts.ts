@@ -29,3 +29,22 @@ export interface HttpEngine {
   readonly name: string;
   serve(app: HttpApp, options: ServeOptions): Promise<RunningServer>;
 }
+
+/** A typed handle a request scope resolves. The container's `Token` has this shape. */
+export interface ScopeToken<T> {
+  readonly name: string;
+  readonly "~type"?: T;
+}
+
+/** The scope of one request: its scoped values, and a run() that carries its metadata. */
+export interface RequestScope {
+  get<T>(token: ScopeToken<T>): T;
+  run<R>(fn: () => R): R;
+  dispose(): Promise<void>;
+}
+
+/** What createApp needs to give each request a scope. A built container satisfies it by shape. */
+export interface ScopeOpener {
+  scope(metadata: Readonly<Record<string, unknown>>): RequestScope;
+  stop?(): Promise<void>;
+}
