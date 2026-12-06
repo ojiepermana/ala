@@ -1,11 +1,13 @@
 // The reference wiring (spec 0005, AC-13): the store behind a contract token,
 // the transient id maker it needs, the scoped audit trail, and app.stop()
-// disposing the singletons in reverse creation order.
+// disposing the singletons in reverse creation order. Since spec 0008 the audit
+// log comes from its own provider, which a test replaces with a fake.
 
 import { describe, expect, test } from "bun:test";
+import { defineProvider } from "ala-js";
 import { createLogger } from "ala-js/logging";
 import { fakeLogSink } from "ala-js/testing";
-import { AuditLogToken, auditTrail, memoryAuditLog } from "./audit.ts";
+import { auditTrail, memoryAuditLog, type AuditLog } from "./audit.ts";
 import { createReferenceApp } from "./app.ts";
 import { memoryEmployeeStore } from "./modules/employee/index.ts";
 import { Employees, IdMaker, wiring } from "./wiring.ts";
@@ -15,28 +17,36 @@ const post = (app: { fetch(request: Request): Response | Promise<Response> }, na
     new Request("http://ala.test/employees", { method: "POST", body: JSON.stringify({ name }) }),
   );
 
+/** A provider that adds `log` in place of the real audit log, and closes it at shutdown. */
+const fakeAuditLog = (log: AuditLog, onStop: () => void = () => {}) =>
+  defineProvider({
+    name: "auditLog",
+    setup: () => ({
+      provide: { auditLog: log },
+      stop: () => {
+        onStop();
+        log.close();
+      },
+    }),
+  });
+
 describe("the reference wiring (AC-13)", () => {
-  test("boot, POST, GET, stop: the audit log is disposed before the store", async () => {
+  test("boot, POST, GET, stop: the store, then the audit log, then the logger", async () => {
     const order: string[] = [];
     const log = memoryAuditLog();
+    const sink = fakeLogSink();
     const app = await createReferenceApp({
+      logger: createLogger({ sinks: [sink] }),
+      auditLog: fakeAuditLog(log, () => order.push(`auditLog (logger closed: ${sink.closed})`)),
       configure: (builder) =>
-        builder
-          .override(Employees, {
-            needs: [IdMaker],
-            make: (nextId) => memoryEmployeeStore(nextId),
-            dispose: (store) => {
-              order.push("employees");
-              store.close();
-            },
-          })
-          .override(AuditLogToken, {
-            make: () => log,
-            dispose: (value) => {
-              order.push("auditLog");
-              value.close();
-            },
-          }),
+        builder.override(Employees, {
+          needs: [IdMaker],
+          make: (nextId) => memoryEmployeeStore(nextId),
+          dispose: (store) => {
+            order.push("employees");
+            store.close();
+          },
+        }),
     });
     const created = await post(app, "Sam");
     expect(created.status).toBe(201);
@@ -52,13 +62,14 @@ describe("the reference wiring (AC-13)", () => {
     ]);
 
     await app.stop();
-    expect(order).toEqual(["auditLog", "employees"]);
+    expect(order).toEqual(["employees", "auditLog (logger closed: 0)"]);
     expect(log.closed).toBe(true);
+    expect(sink.closed).toBe(1);
   });
 
-  test("provide holds the logger, the store, and the id maker, and no scoped value", async () => {
-    const built = await wiring().build();
-    expect(Object.keys(built.provide)).toEqual(["logger", "idMaker", "employees", "auditLog"]);
+  test("provide holds the id maker and the store, and no scoped value", async () => {
+    const built = await wiring(memoryAuditLog()).build();
+    expect(Object.keys(built.provide)).toEqual(["idMaker", "employees"]);
     const counter = built.provide.idMaker();
     expect([counter(), counter()]).toEqual([1, 2]);
     expect(built.provide.idMaker()()).toBe(1);
@@ -66,14 +77,14 @@ describe("the reference wiring (AC-13)", () => {
   });
 
   test("the real store is emptied when the app stops", async () => {
-    const built = await wiring().build();
+    const built = await wiring(memoryAuditLog()).build();
     const created = await built.provide.employees.insert("Sam");
     await built.stop();
     expect(await built.provide.employees.find(created.id)).toBeUndefined();
   });
 });
 
-// Spec 0007, AC-15: the logger is bound first, so app.stop() closes it once, last.
+// Spec 0007, AC-15, and spec 0008, AC-10: bootApp closes the logger once, last.
 describe("the logger singleton", () => {
   test("app.stop() closes the logger once, after the store and the audit log", async () => {
     const order: string[] = [];
@@ -115,7 +126,7 @@ const appWithLog = async () => {
   const log = memoryAuditLog();
   const app = await createReferenceApp({
     scopeMetadata: (request) => ({ requestId: request.headers.get("x-id") ?? "none" }),
-    configure: (builder) => builder.override(AuditLogToken, { make: () => log }),
+    auditLog: fakeAuditLog(log),
   });
   return { app, log };
 };
@@ -147,7 +158,7 @@ describe("the audit trail's request id (review nit)", () => {
     const log = memoryAuditLog();
     const app = await createReferenceApp({
       scopeMetadata: () => ({ tenant: "t1" }),
-      configure: (builder) => builder.override(AuditLogToken, { make: () => log }),
+      auditLog: fakeAuditLog(log),
     });
     await post(app, "Sam");
     expect([...log.trails.keys()]).toEqual(["unknown"]);

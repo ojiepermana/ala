@@ -120,3 +120,78 @@ test("serve hands its logger to the default engine", async () => {
     await running.stop();
   }
 });
+
+// Spec 0008, AC-10: without a logger option, serve uses app.logger for the default engine.
+test("serve defaults to app.logger", async () => {
+  const logged = spyOn(console, "error").mockImplementation(() => {});
+  const sink = fakeLogSink();
+  const failing = {
+    fetch: (): Response => {
+      throw new Error("engine level failure");
+    },
+    stop: () => Promise.resolve(),
+    logger: createLogger({ sinks: [sink] }),
+  };
+  const running = await serve(failing, { port: 0, hostname: "127.0.0.1", signals: false });
+  try {
+    expect((await fetch(running.url)).status).toBe(500);
+    expect(sink.records.map((record) => record.message)).toEqual(["app.fetch failed."]);
+    expect(logged).not.toHaveBeenCalled();
+  } finally {
+    logged.mockRestore();
+    await running.stop();
+  }
+});
+
+// Spec 0008, AC-11: a bad stopTimeout throws before serve listens.
+describe("stopTimeout validation (AC-11)", () => {
+  const MESSAGE =
+    "stopTimeout must be false or a positive number of milliseconds, at most 2147483647.";
+
+  test.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, 2_147_483_648, true, "10"])(
+    "%p throws before any engine starts",
+    async (stopTimeout) => {
+      let started = false;
+      const engine: HttpEngine = {
+        name: "never",
+        serve: async () => {
+          started = true;
+          return { url: new URL("http://127.0.0.1:1/"), stop: async () => {} };
+        },
+      };
+      const call = serve(appWith([]), {
+        port: 0,
+        engine,
+        signals: false,
+        stopTimeout: stopTimeout as number,
+      });
+      expect(call).rejects.toThrow(MESSAGE);
+      await call.catch(() => {});
+      expect(started).toBe(false);
+    },
+  );
+
+  test.each([false, 1, 2_147_483_647, 0.5])("%p is accepted", async (stopTimeout) => {
+    const running = await serve(appWith([]), {
+      port: 0,
+      hostname: "127.0.0.1",
+      signals: false,
+      stopTimeout,
+    });
+    await running.stop();
+  });
+});
+
+// Spec 0008, AC-10: running.stop() called by code rejects but records nothing itself.
+test("running.stop() from code records nothing, even with a logger", async () => {
+  const sink = fakeLogSink();
+  const running = await serve(appWith([], true), {
+    port: 0,
+    hostname: "127.0.0.1",
+    signals: false,
+    logger: createLogger({ sinks: [sink] }),
+  });
+  expect(running.stop()).rejects.toThrow("1 stop step(s) failed.");
+  await running.stop().catch(() => {});
+  expect(sink.records).toEqual([]);
+});

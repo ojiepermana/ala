@@ -1,4 +1,4 @@
-// The only file with side effects: read the config, create the logger, build
+// The only file with side effects: read the config, create the logger, boot
 // and serve the app, print where it listens. Run it with
 // `bun apps/reference/main.ts` or `bun run start`.
 
@@ -26,18 +26,27 @@ const logger = createLogger({
   context: scopeMetadata,
 });
 
+// From here the logger reports startup failures. It is handed over once: the
+// booted app owns it, serve reads it from the app, and app.stop() closes it last.
 let app: App;
 try {
   app = await createReferenceApp({ logger });
 } catch (error) {
-  fail(error);
+  // bootApp already stopped what it opened, and leaves the logger open for this record.
+  logger.fatal("Startup failed.", { error });
+  await logger.close();
+  process.exit(1);
 }
 
 let running: RunningApp;
 try {
-  running = await serve(app, { ...config.http, logger });
+  running = await serve(app, config.http);
 } catch (error) {
-  fail(error);
+  // For example a taken port. app.stop() runs every provider hook, then closes the logger;
+  // it records its own failures, so its rejection is ignored here.
+  logger.fatal("Startup failed.", { error });
+  await app.stop().catch(() => {});
+  process.exit(1);
 }
 
 // The program's own output, not a log record: tests read this line.

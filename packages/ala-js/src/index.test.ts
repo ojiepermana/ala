@@ -3,13 +3,16 @@ import manifest from "../package.json";
 import * as ala from "./index.ts";
 
 // Spec 0001 and spec 0004: the root export exposes the runtime floor API plus
-// createApp, defineModule, and serve. The reason function stays internal.
+// createApp, defineModule, and serve; spec 0008 adds bootApp and defineProvider.
+// The reason function stays internal.
 test("the root export exposes exactly the floor API and the app functions", () => {
   expect(Object.keys(ala).toSorted()).toEqual([
     "MIN_BUN_VERSION",
     "assertSupportedRuntime",
+    "bootApp",
     "createApp",
     "defineModule",
+    "defineProvider",
     "serve",
   ]);
   expect(ala.MIN_BUN_VERSION).toBe("1.4.5");

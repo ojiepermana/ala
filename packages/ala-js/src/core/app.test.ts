@@ -172,3 +172,38 @@ describe("app.stop (AC-12)", () => {
     ]);
   });
 });
+
+// Spec 0008: createApp exposes its logger option and names the stop step now running.
+describe("createApp logger and stopStep (spec 0008)", () => {
+  test("app.logger is the option, and ownsLogger is not set", () => {
+    const logger = { name: "stand in" } as unknown as NonNullable<
+      Parameters<typeof createApp>[0]["logger"]
+    >;
+    const app = createApp({ modules: [], logger });
+    expect(app.logger).toBe(logger);
+    expect(app.ownsLogger).toBeUndefined();
+    expect(createApp({ modules: [] }).logger).toBeUndefined();
+  });
+
+  test("stopStep names each module hook, then scopes, then clears", async () => {
+    const steps: (string | undefined)[] = [];
+    let app: ReturnType<typeof createApp> | undefined;
+    const probe = () => void steps.push(app?.stopStep);
+    app = createApp({
+      modules: [
+        defineModule({ name: "a", setup: () => ({ stop: probe }) }),
+        defineModule({ name: "b", setup: () => ({ stop: probe }) }),
+      ],
+      scopes: {
+        scope: () => {
+          throw new Error("unused");
+        },
+        stop: async () => probe(),
+      },
+    });
+    expect(app.stopStep).toBeUndefined();
+    await app.stop();
+    expect(steps).toEqual(['module "b"', 'module "a"', "scopes"]);
+    expect(app.stopStep).toBeUndefined();
+  });
+});

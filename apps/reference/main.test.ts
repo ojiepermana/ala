@@ -132,6 +132,53 @@ describe("bun apps/reference/main.ts", () => {
     expect(stderr.trim()).toBe(`Invalid configuration:\n  ${name}: ${rule}`);
   });
 
+  // Spec 0008, AC-13: serve fails after a good boot, so main.ts logs, stops the app, and exits 1.
+  test.skipIf(process.platform === "win32")(
+    "a taken port logs Startup failed. through the logger and exits 1",
+    async () => {
+      const taken = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response() });
+      try {
+        const child = boot({ PORT: String(taken.port), HOST: "127.0.0.1" });
+        const [stdout, stderr, code] = await Promise.all([
+          new Response(child.stdout).text(),
+          new Response(child.stderr).text(),
+          child.exited,
+        ]);
+        expect(code).toBe(1);
+        expect(stdout).not.toContain("Listening on");
+        const records = stdout
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line) as Record<string, unknown>);
+        expect(records.map((record) => [record.level, record.message])).toEqual([
+          ["fatal", "Startup failed."],
+        ]);
+        expect(stderr).not.toContain("    at ");
+      } finally {
+        await taken.stop(true);
+      }
+    },
+  );
+
+  // Spec 0008, AC-13: the startup failure goes through the configured logger, so it follows LOG_FORMAT.
+  test.skipIf(process.platform === "win32")(
+    "with LOG_FORMAT=pretty a taken port logs Startup failed. in the pretty format",
+    async () => {
+      const taken = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response() });
+      try {
+        const child = boot({ PORT: String(taken.port), HOST: "127.0.0.1", LOG_FORMAT: "pretty" });
+        const [stdout, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+        expect(code).toBe(1);
+        expect(stdout).not.toContain("Listening on");
+        const first = stdout.split("\n")[0] ?? "";
+        expect(first).toContain("FATAL Startup failed.");
+        expect(first.startsWith("{")).toBe(false);
+      } finally {
+        await taken.stop(true);
+      }
+    },
+  );
+
   // Spec 0006, AC-17: both names, neither value, no stack trace.
   test("a malformed APP_KEY and a bad PORT stop startup with one message", async () => {
     const child = boot({ APP_KEY: "base64:short-key-value", PORT: "abc" });
@@ -153,6 +200,7 @@ describe("bun apps/reference/main.ts", () => {
 
 // AC-9: importing app.ts builds nothing and opens no port (since spec 0007, main.ts
 // builds the app), so the process has nothing keeping it alive and exits on its own.
+// Spec 0008, AC-7: the providers it defines run no setup on import either.
 test("importing apps/reference/app.ts opens no port and exits by itself", async () => {
   const child = Bun.spawn({
     cmd: [process.execPath, "-e", 'await import("./apps/reference/app.ts")'],

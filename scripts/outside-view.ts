@@ -14,13 +14,15 @@
 // export carries neither. Since spec 0007 (AC-17), it creates a logger through
 // `ala-js/logging` with the fake sink from `ala-js/testing`, checks one record
 // with a context field and a redacted key, and checks that the root export does
-// not carry the logger.
+// not carry the logger. Since spec 0008 (AC-14), it boots the same module
+// through `bootApp` with a `defineProvider` provider and a `containerProvider`,
+// calls `app.fetch`, and keeps a missing `provide` key a type error.
 // The check passes only when:
 //   1. No `dist/http/*.d.ts` file matches the vendor name pattern (AC-1).
 //   2. `bun index.ts` prints exactly the floor version, then `200`, then `201`,
-//      then `8080 true`, then `hello r1 [redacted]`.
+//      then `booted 201`, then `8080 true`, then `hello r1 [redacted]`.
 //   3. `bun check` passes under a strict app tsconfig with no custom conditions.
-//   4. `bun build --compile` makes an executable that prints the same four lines.
+//   4. `bun build --compile` makes an executable that prints the same lines.
 // Each child step runs through Bun.spawn with a 30 second timeout. The temp
 // folder is removed when the script ends. Installing `@types/bun` needs the npm
 // registry or a warm Bun cache.
@@ -40,7 +42,7 @@ const VENDOR_PATTERN = /\b(Server|BunRequest|Serve)\b|Bun\./;
 /** Any reference to the vendor module itself, which would let other vendor types in. */
 const VENDOR_MODULE = /from\s+["']bun["']|import\(\s*["']bun["']\s*\)|types\s*=\s*["']bun["']/;
 
-const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200\n201\n8080 true\nhello r1 [redacted]`;
+const EXPECTED_OUTPUT = `${MIN_BUN_VERSION}\n200\n201\nbooted 201\n8080 true\nhello r1 [redacted]`;
 
 const appPackage = (tarball: string) => ({
   name: "ala-outside-view",
@@ -68,11 +70,18 @@ const appTsconfig = {
 };
 
 const appSource = `import * as root from "ala-js";
-import { MIN_BUN_VERSION, assertSupportedRuntime, createApp, defineModule } from "ala-js";
+import {
+  MIN_BUN_VERSION,
+  assertSupportedRuntime,
+  bootApp,
+  createApp,
+  defineModule,
+  defineProvider,
+} from "ala-js";
 import { loadConfig, secret, type Secret } from "ala-js/config";
 import { createSigner, generateKey, type OpenResult } from "ala-js/signing";
 import { bunEngine, type HttpApp, type HttpEngine, type StandardSchemaV1 } from "ala-js/http";
-import { createContainer, scopeMetadataToken, token } from "ala-js/container";
+import { containerProvider, createContainer, scopeMetadataToken, token } from "ala-js/container";
 import { post } from "ala-js/routing";
 import { consoleSink, createLogger, type LogSink, type Logger } from "ala-js/logging";
 import { fakeLogSink, httpEngineConformance, logSinkConformance } from "ala-js/testing";
@@ -147,6 +156,38 @@ const created = await modular.fetch(
 await created.text();
 console.log(created.status);
 await modular.stop();
+
+// Spec 0008, AC-14: the same module booted from providers.
+const prefixProvider = defineProvider({
+  name: "prefix",
+  setup: () => ({ provide: { prefix: "hello" } }),
+});
+const booted = await bootApp({
+  logger: createLogger({ sinks: [] }),
+  providers: [
+    prefixProvider,
+    containerProvider("wiring", ({ prefix }: { prefix: string }) =>
+      createContainer()
+        .singleton(GreeterToken, { make: () => ({ greet: (name: string) => \`\${prefix} \${name}\` }) })
+        .scoped(RequestIdToken, { needs: [scopeMetadataToken], make: (metadata) => String(metadata.requestId) }),
+    ),
+  ],
+  modules: [things],
+});
+const bootedResponse = await booted.fetch(
+  new Request("http://outside.test/things", { method: "POST", body: '{"name":"Sam"}' }),
+);
+await bootedResponse.text();
+console.log("booted", bootedResponse.status);
+await booted.stop();
+
+// Referenced but never called: a provider key nothing adds must stay a type error.
+function missingBootProvide() {
+  const needsUrl = defineProvider({ name: "db", setup: ({ url }: { url: string }) => ({ provide: { db: url } }) });
+  // @ts-expect-error: provide lacks "url".
+  return bootApp({ logger: createLogger({ sinks: [] }), provide: {}, providers: [needsUrl], modules: [] });
+}
+void missingBootProvide;
 
 // Spec 0006, AC-18: config and signing are their own subpaths, not root exports.
 for (const name of ["loadConfig", "createSigner", "secret"]) {

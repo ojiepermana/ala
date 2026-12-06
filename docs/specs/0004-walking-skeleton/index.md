@@ -241,7 +241,7 @@ export function serve(app: App, options: ServeAppOptions): Promise<RunningApp>;
 - It calls `assertSupportedRuntime()`, then `engine.serve(app, { port, hostname })`. If that rejects, `serve` rejects and no signal listener is left behind.
 - Unless `signals` is `false`, it then registers one listener each for `SIGINT` and `SIGTERM` with `process.on`. The first signal runs the graceful path: `await running.stop()` (the engine's), then `await app.stop()`, with both attempted even if the first rejects. A failure is written to `console.error`. Then it calls `process.exit(0)`, or `process.exit(1)` if any step failed.
 - A second signal during the graceful path calls `process.exit(1)` at once.
-- There is no timeout. A request that never finishes is cut by the engine's 10 second idle reset (spec 0003, AC-5), and a second signal is the way out before that. A configurable timeout is scope 007's.
+- There is no timeout. A request that never finishes is cut by the engine's 10 second idle reset (spec 0003, AC-5), and a second signal is the way out before that. A configurable timeout is scope 007's. Update from [spec 0008](../0008-application-lifecycle-and-providers/index.md): `serve` now takes `stopTimeout`, default 10 seconds.
 - `RunningApp.stop()` runs the same two steps, removes both listeners, and never exits the process. If any step failed it rejects with one `AggregateError` that holds every failure.
 - `bun --watch` restarts the process without sending these signals, so stop hooks do not run on a watch restart.
 - `serve` prints nothing and reads no environment variable. The caller prints the address.
@@ -432,7 +432,7 @@ Tracer Bullet: tasks 1 to 4 stand up the thinnest thread through every layer (a 
 ## Follow-up
 
 - [ ] Scope 005: replace the app's `config.ts` with the real config system, keeping `PORT` and `HOST`, and the rule that an error never prints a value.
-- [ ] Scope 007: async providers, a configurable shutdown timeout as an optional argument of `serve`, and a logger in place of `console.error`.
+- [x] Scope 007: async providers, a configurable shutdown timeout as an optional argument of `serve`, and a logger in place of `console.error`. Decided in [spec 0008](../0008-application-lifecycle-and-providers/index.md).
 - [ ] Scope 008: use the collected `exports` for `uses`, and decide whether the guard view stays.
 - [ ] Scope 009: `HEAD` and `OPTIONS`, how `null` and bare strings serialize, and whether static routes are matched before parameter routes.
 - [ ] Scope 010: `put`, `patch`, the `DELETE` helper's name, names, groups, and middleware on the same route record.

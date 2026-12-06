@@ -10,7 +10,7 @@ From the repository root:
 bun apps/reference/main.ts
 ```
 
-It prints `Listening on http://127.0.0.1:3000/`. Inside this folder, `bun run start` does the same, and `bun run dev` restarts on every change (`bun --watch`). Stop it with Ctrl+C: requests in flight finish, then it exits.
+It prints `Listening on http://127.0.0.1:3000/`. Inside this folder, `bun run start` does the same, and `bun run dev` restarts on every change (`bun --watch`). Stop it with Ctrl+C: requests in flight finish, the store, the audit log, and the logger close in that order, then it exits. A shutdown that takes longer than 10 seconds exits with code 1 and logs the step still running.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -43,10 +43,10 @@ Every error uses the problem shape: `{"type":"about:blank","title":...,"status":
 
 ## Layout
 
-- `main.ts`: the only file with side effects (config, the logger, building and serving the app, the `Listening on` line).
-- `app.ts`: `createReferenceApp({ logger? })` builds the container and the app. Without a logger it uses one with no sinks, so tests stay silent. Importing the file builds nothing and opens no port.
-- `wiring.ts`: the container wiring (spec 0005): the logger under the `logger` key, bound first so `app.stop()` closes it last (spec 0007), the store behind the `Employees` token, a transient id maker it needs, the audit log, and a scoped audit trail.
-- `audit.ts`: the audit trail, a scoped value the `POST /employees` handler records into, flushed to the audit log when the request's scope is disposed.
+- `main.ts`: the only file with side effects (config, the logger, booting and serving the app, the `Listening on` line). It hands the logger over once. A boot or serve failure after the logger exists is logged as `Startup failed.` at `fatal`; when `serve` fails (for example a taken port), it first awaits `app.stop()` so every provider hook runs.
+- `app.ts`: `createReferenceApp({ logger?, auditLog?, configure?, scopeMetadata? })` boots the app through `bootApp` (spec 0008) with two providers, in order: `auditLog`, then `wiring` (the container, which needs the audit log). Without a logger it uses one with no sinks, so tests stay silent. A test passes its own `auditLog` provider to swap in a fake. Importing the file builds nothing and opens no port.
+- `wiring.ts`: `wiring(auditLog)`, the container wiring (spec 0005): the store behind the `Employees` token, a transient id maker it needs, and a scoped audit trail that writes to the audit log it receives as a plain argument. The logger and the audit log are not container bindings since spec 0008.
+- `audit.ts`: `auditLogProvider`, the provider that adds the audit log and closes it at shutdown, and the audit trail, a scoped value the `POST /employees` handler records into, flushed to the audit log when the request's scope is disposed.
 - `config.ts`: `loadReferenceConfig`, built on `loadConfig` from `ala-js/config`, the only place the app reads the environment.
 - `modules/employee/`: the module, its routes, its service, and a temporary in memory store, which the database replaces in the employee proof.
 
@@ -54,4 +54,4 @@ The store and the audit log live only in memory, so a restart empties them. The 
 
 ## Testing
 
-`bun test apps/reference` runs `app.test.ts` (the routes through `app.fetch`, plus one request through `serve`), `config.test.ts`, `main.test.ts` (the real boot command), `wiring.test.ts` (the container wiring and the dispose order), and `isolation.test.ts` (two interleaved requests that never see each other's scoped audit trail, and each log their own `requestId`).
+`bun test apps/reference` runs `app.test.ts` (the routes through `app.fetch`, plus one request through `serve`), `config.test.ts`, `main.test.ts` (the real boot command), `boot.test.ts` (a clean boot), `wiring.test.ts` (the container wiring, a replaced audit log provider, and the stop order), and `isolation.test.ts` (two interleaved requests that never see each other's scoped audit trail, and each log their own `requestId`).

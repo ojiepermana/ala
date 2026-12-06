@@ -1,12 +1,22 @@
-# 007 - Application Lifecycle and Providers · needs a decision
+# 007 - Application Lifecycle and Providers
 
-[Scope index](./index.md) · Phase: M1
+[Scope index](./index.md) · Phase: M1 · spec [0008](../specs/0008-application-lifecycle-and-providers/index.md) · code `packages/ala-js/src/core/`, `packages/ala-js/src/container/`, `packages/ala-js/src/support/`, `apps/reference/`
 
 The boot sequence of an app: providers register services and adapters, boot in dependency order, and the app shuts down gracefully. Design it in one pass with [004](./004-container.md) and [008](./008-module-system.md), following the wiring decision in [002](./002-core-contracts.md).
 
 **Done when:** the reference app's providers wire dependencies explicitly, then boot in declared dependency order. A provider is a plain function that receives what it needs and returns what it registers; no class or base class is required. A missing dependency stops startup with a clear message. Importing a provider alone does not open a connection or start a listener; on shutdown, the app finishes work in flight and releases resources in reverse order.
 
-- [ ] Design it (spec): `/architect Application Lifecycle and Providers`
+- [x] Design it (spec): `/architect Application Lifecycle and Providers`
+- [x] Build it: `/develop Application Lifecycle and Providers`
+  - [x] The thin thread: `defineProvider`, a first `bootApp`, and the reference audit log as a provider (AC-1, AC-2, AC-13)
+  - [x] Boot checks and cleanup: the guard, the error table, and a failed boot that stops what it opened (AC-3, AC-5, AC-6, AC-7)
+  - [x] The container as a provider, and one logger hand off with the stop order (AC-8, AC-9, AC-10, AC-13)
+  - [x] Bounded shutdown: `stopTimeout`, the step label, and the fixture flags (AC-11, AC-12)
+  - [x] The `BootNeeds` types, READMEs, and the outside view (AC-4, AC-14)
+- [x] Verify it: `/check verify Application Lifecycle and Providers`
+- [x] Test it: `/test Application Lifecycle and Providers`
+- [x] Review it (fresh model): `/check review Application Lifecycle and Providers`
+- [ ] Document it: `/document Application Lifecycle and Providers`
 
 ## Requirements
 

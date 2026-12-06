@@ -1,7 +1,9 @@
 // The audit trail (spec 0005): a scoped value that collects what one request
 // did and writes it to a shared log when the request's scope is disposed. It
-// imports nothing from the modules.
+// imports nothing from the modules. Since spec 0008 the shared log comes from
+// its own provider, which closes it after the container stops.
 
+import { defineProvider } from "ala-js";
 import { scopeMetadata, token } from "ala-js/container";
 
 export interface AuditEntry {
@@ -61,5 +63,14 @@ export function auditTrail(requestId: string, log: AuditLog): AuditTrail {
   };
 }
 
-export const AuditLogToken = token<AuditLog>()("auditLog");
+/** Adds `auditLog` and closes it at shutdown. Tests pass their own provider instead. */
+export const auditLogProvider = defineProvider({
+  name: "auditLog",
+  // Async on purpose: a real log opens a connection here (spec 0008, AC-13).
+  async setup() {
+    const auditLog: AuditLog = memoryAuditLog();
+    return { provide: { auditLog }, stop: () => auditLog.close() };
+  },
+});
+
 export const AuditTrailToken = token<AuditTrail>()("auditTrail");

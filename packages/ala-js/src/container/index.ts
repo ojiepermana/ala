@@ -10,3 +10,4 @@ export type { BuiltContainer, Scope } from "./built.ts";
 export { scopeMetadata, scopeMetadataToken } from "./context.ts";
 export { ContainerError, type ContainerErrorCode } from "./errors.ts";
 export { token, type Token } from "./token.ts";
+export { containerProvider } from "./provider.ts";

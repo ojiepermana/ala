@@ -295,7 +295,7 @@ Order follows Tracer Bullet: step 1 is one thin thread from a handler in the ref
 - Each record is walked and copied before any sink sees it, even when the only sink would have serialized it anyway. This buys the redaction guarantee at some cost per line.
 - Redaction by key name gives false comfort if developers put secrets in message text. Over matching (a harmless key that ends in `token`) can also hide a useful value.
 - An app without scopes gets no request ID in its logs. That is the price of keeping the flat default path free of `AsyncLocalStorage`.
-- The logger is passed twice in `main.ts`: once to the framework and once to modules through `provide`. Scope 007 may fold these into one.
+- The logger is passed twice in `main.ts`: once to the framework and once to modules through `provide`. Scope 007 may fold these into one. Update from [spec 0008](../0008-application-lifecycle-and-providers/index.md): `bootApp` takes it once, the reference `LoggerToken` is removed, and the booted app closes it last.
 - The console sink writes with `process.stdout.write` on every line. Under very heavy logging to a slow pipe this can hold the event loop. A buffered sink is possible through the contract but is not shipped.
 - There is no size limit on a record, no sampling, no per sink level, and no file sink.
 - When the reader of stdout goes away (a closed pipe), `process.stdout.write` does not throw. Bun raises an `error` event on `process.stdout` later, and with no listener the process prints the error and exits with code 1 (probed, see rationale.md). The console sink registers no listener, because a listener on a process global is state it does not own. An app that must outlive its log reader adds its own listener.
@@ -321,7 +321,7 @@ These are small and are recorded here instead of editing the older specs.
 ## Follow-up
 
 - [ ] Scope 005 must be built before step 3 of the build plan. If it is not, the `Secret` test uses any object with a `toJSON` method and is tightened later.
-- [ ] Scope 007: replace the remaining `console.error` in the reference `main.ts` `fail` helper if startup gets a logger, decide whether `serve` or a lifecycle hook closes the logger, and fold the two logger hand offs into one.
+- [x] Scope 007: replace the remaining `console.error` in the reference `main.ts` `fail` helper if startup gets a logger, decide whether `serve` or a lifecycle hook closes the logger, and fold the two logger hand offs into one. Decided in [spec 0008](../0008-application-lifecycle-and-providers/index.md).
 - [ ] Scope 009: a per request line (method, path, status, duration) as a kernel event, off by default.
 - [ ] Scopes 013 and 030: trusting or echoing a request ID header, and the correlation ID in `500` responses.
 - [ ] Scope 014: the CLI's own logger should send all levels to stderr, which needs a `stream` or `write` choice on the console sink (the `write` option already allows it).

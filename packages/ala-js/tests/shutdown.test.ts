@@ -112,6 +112,32 @@ describe.skipIf(process.platform === "win32")("shutdown on a stop signal (AC-12)
     expect(await stderr).not.toContain("second stop failed");
   });
 
+  // Spec 0008, AC-10: a booted app records its own stop failures, once each, before it closes
+  // the logger; serve neither records them again nor flushes the closed logger.
+  test("a booted app logs each stop failure once and exits 1", async () => {
+    const { child, out, held } = await start("--boot", "--fail-stop");
+    const stderr = new Response(child.stderr).text();
+    child.kill("SIGTERM");
+    child.stdin.write("release\n");
+    await child.stdin.flush();
+    await held;
+    expect(await child.exited).toBe(1);
+    await Promise.race([
+      out.next((line) => line === "logged Stop step failed. res stop failed"),
+      Bun.sleep(2_000),
+    ]);
+    expect(out.seen.filter((line) => line.startsWith("stop "))).toEqual([
+      "stop second",
+      "stop holder",
+      "stop res",
+    ]);
+    expect(out.seen.filter((line) => line.startsWith("logged "))).toEqual([
+      "logged Stop step failed. second stop failed",
+      "logged Stop step failed. res stop failed",
+    ]);
+    expect(await stderr).not.toContain("stop failed");
+  });
+
   test("a second signal while stopping exits at once with code 1", async () => {
     const { child, out, held } = await start();
     held.catch(() => {});
@@ -120,5 +146,81 @@ describe.skipIf(process.platform === "win32")("shutdown on a stop signal (AC-12)
     child.kill("SIGTERM");
     expect(await child.exited).toBe(1);
     expect(out.seen.some((line) => line.startsWith("stop "))).toBe(false);
+  });
+
+  test("a clean stop under the default limit writes no timeout record", async () => {
+    const { child, held } = await start();
+    const stderr = new Response(child.stderr).text();
+    child.kill("SIGTERM");
+    child.stdin.write("release\n");
+    await child.stdin.flush();
+    await held;
+    expect(await child.exited).toBe(0);
+    expect(await stderr).not.toContain("Shutdown");
+  });
+});
+
+/** Lets the fixture's held request finish. */
+async function release(child: Awaited<ReturnType<typeof start>>["child"]) {
+  child.stdin.write("release\n");
+  await child.stdin.flush();
+}
+
+// Spec 0008, AC-11: a shutdown that does not finish within stopTimeout exits 1 and names the step.
+describe.skipIf(process.platform === "win32")("bounded shutdown (AC-11)", () => {
+  test("a stop hook that never settles is cut at stopTimeout, naming the module", async () => {
+    const { child, out, held } = await start("--hang-stop", "--stop-timeout=200");
+    const stderr = new Response(child.stderr).text();
+    const started = performance.now();
+    child.kill("SIGTERM");
+    await release(child);
+    expect((await held).status).toBe(200);
+    expect(await child.exited).toBe(1);
+    expect(performance.now() - started).toBeLessThan(5_000);
+    expect(out.seen).toContain("stop hanger");
+    expect(await stderr).toContain(
+      'Shutdown did not finish in 200 ms. Still running: module "hanger".',
+    );
+  });
+
+  test("with a logger the timeout is a log record with the step", async () => {
+    const { child, out, held } = await start("--hang-stop", "--stop-timeout=200", "--logger");
+    child.kill("SIGTERM");
+    await release(child);
+    await held;
+    expect(await child.exited).toBe(1);
+    await Promise.race([out.next((line) => line.startsWith("logged ")), Bun.sleep(2_000)]);
+    expect(out.seen).toContain('logged Shutdown timed out. module "hanger"');
+  });
+
+  test("a flush that never settles still exits within the limit", async () => {
+    const { child, out, held } = await start("--hang-flush", "--fail-stop", "--stop-timeout=300");
+    const started = performance.now();
+    child.kill("SIGTERM");
+    await release(child);
+    await held;
+    expect(await child.exited).toBe(1);
+    // The limit, plus at most 1000 ms for the timeout record's own flush, plus process overhead.
+    expect(performance.now() - started).toBeLessThan(5_000);
+    await Promise.race([
+      out.next((line) => line === "logged Shutdown timed out. flush"),
+      Bun.sleep(2_000),
+    ]);
+    expect(out.seen).toContain("logged Stop step failed. second stop failed");
+    expect(out.seen).toContain("logged Shutdown timed out. flush");
+  });
+
+  test("stopTimeout false waits; a second signal still exits 1 at once", async () => {
+    const { child, out, held } = await start("--hang-stop", "--stop-timeout=false");
+    const stderr = new Response(child.stderr).text();
+    child.kill("SIGTERM");
+    await release(child);
+    await held;
+    await out.next((line) => line === "stop hanger");
+    await Bun.sleep(300);
+    expect(child.exitCode).toBeNull();
+    child.kill("SIGTERM");
+    expect(await child.exited).toBe(1);
+    expect(await stderr).not.toContain("Shutdown");
   });
 });

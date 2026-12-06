@@ -4,10 +4,11 @@
 // 0007 (AC-5), each must also log its own requestId.
 
 import { expect, test } from "bun:test";
+import { defineProvider } from "ala-js";
 import { scopeMetadata } from "ala-js/container";
 import { createLogger } from "ala-js/logging";
 import { fakeLogSink } from "ala-js/testing";
-import { AuditLogToken, memoryAuditLog } from "./audit.ts";
+import { memoryAuditLog } from "./audit.ts";
 import { createReferenceApp } from "./app.ts";
 import { memoryEmployeeStore } from "./modules/employee/index.ts";
 import { Employees, IdMaker } from "./wiring.ts";
@@ -41,13 +42,12 @@ test("two interleaved requests never see each other's scoped state (AC-9)", asyn
   const app = await createReferenceApp({
     logger,
     scopeMetadata: (request) => ({ requestId: request.headers.get("x-test-id") }),
+    auditLog: defineProvider({ name: "auditLog", setup: () => ({ provide: { auditLog: log } }) }),
     configure: (builder) =>
-      builder
-        .override(Employees, {
-          needs: [IdMaker],
-          make: (nextId) => (gated = gatedStore(nextId, 2)).store,
-        })
-        .override(AuditLogToken, { make: () => log }),
+      builder.override(Employees, {
+        needs: [IdMaker],
+        make: (nextId) => (gated = gatedStore(nextId, 2)).store,
+      }),
   });
 
   try {

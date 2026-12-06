@@ -389,7 +389,7 @@ Ordered as a tracer bullet: the first three tasks run one thin thread from the e
 
 - [ ] Encryption is out of scope. The 32 byte key and the per purpose derivation already fit AES GCM, so an encrypter can be added under a new `encrypt` use without changing keys. Enroll a scope if one needs it.
 - [ ] Scope 006: the logger should rely on `toJSON` so a `Secret` prints as `[redacted]`, and its tests should include a config object with a secret.
-- [ ] Scope 007: decide whether a provider receives the signer as a plain argument from `main.ts` or builds it from config.
+- [x] Scope 007: decide whether a provider receives the signer as a plain argument from `main.ts` or builds it from config. Decided in [spec 0008](../0008-application-lifecycle-and-providers/index.md): a `signing` provider builds it from config, when the first module signs something.
 - [ ] Scope 014: `ala key:generate` prints `generateKey()`, and `readEnvironment` picks the CLI defaults.
 - [ ] Scope 015: the scaffold writes `.env.example`, the `.gitignore` entry for `.env` files, and a generated `APP_KEY` only when the chosen starter signs something.
 - [ ] Scopes 021, 022, 029, 043: fix one purpose name each (suggested `token`, `session`, `url`, and one per mail link kind) and add `createSigner` to the wiring.

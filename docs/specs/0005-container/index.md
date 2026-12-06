@@ -261,8 +261,8 @@ These are fixed here so the three scopes stay one design. 007 and 008 may add to
 
 - **S1. The container fills `provide`, nothing else.** Modules, `setup`, and services never see a token, the builder, or the built container (W2, W5). Only route handlers see `context.scope`.
 - **S2. Build comes before `createApp`.** Anything async at boot happens in `await builder.build()`. `createApp` stays synchronous.
-- **S3. The builder can be passed through plain functions.** Wiring split across files is a function from builder to builder (`(c) => c.singleton(...)`), composed by plain calls. This does not define a provider. W4 already says a provider maps what it needs to the named values it adds, and scope 007 decides its shape and how, or whether, it meets the builder.
-- **S4. One shutdown path.** `app.stop()` is the only stop a caller needs: modules in reverse, then the container. Scope 007 places provider stop hooks between those two.
+- **S3. The builder can be passed through plain functions.** Wiring split across files is a function from builder to builder (`(c) => c.singleton(...)`), composed by plain calls. This does not define a provider. W4 already says a provider maps what it needs to the named values it adds, and scope 007 decides its shape and how, or whether, it meets the builder. Update from [spec 0008](../0008-application-lifecycle-and-providers/index.md): a provider is a `defineProvider` record, and the container joins through `containerProvider`.
+- **S4. One shutdown path.** `app.stop()` is the only stop a caller needs: modules in reverse, then the container. Scope 007 places provider stop hooks between those two. Update from [spec 0008](../0008-application-lifecycle-and-providers/index.md): under `bootApp` the container is one provider, so its stop runs at its place in the reverse provider order.
 - **S5. Scopes are not HTTP only.** The queue (027) and the CLI (014) call `built.scope(metadata).run(...)` and `dispose()` themselves. A job never inherits a request's scope.
 - **S6. Module `exports` and `uses` (008) are untouched.** A module that needs a bound value names its plain key in its `setup` argument, exactly as with a hand written `provide`.
 
@@ -407,7 +407,7 @@ Ordered as a tracer bullet: one thin thread from a token to a served request fir
 
 ## Follow-up
 
-- [ ] Scope 007: name the provider shape from seam S3, order providers, and place provider stop hooks between module hooks and the container in `app.stop()`.
+- [x] Scope 007: name the provider shape from seam S3, order providers, and place provider stop hooks between module hooks and the container in `app.stop()`. Decided in [spec 0008](../0008-application-lifecycle-and-providers/index.md).
 - [ ] Scope 008: confirm that the guard view and `uses` work unchanged with a container built `provide`.
 - [ ] Scope 006 and 013: replace the kernel's `console.error` for a failed scope dispose, and decide correlation headers on top of `requestId`.
 - [ ] Scope 009: decide whether a scope should live until a streamed body ends.

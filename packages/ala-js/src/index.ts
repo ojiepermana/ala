@@ -2,16 +2,22 @@
 export {
   MIN_BUN_VERSION,
   assertSupportedRuntime,
+  bootApp,
   createApp,
   defineModule,
+  defineProvider,
   serve,
 } from "./core/index.ts";
 export type {
   App,
+  BootAppOptions,
+  BootNeeds,
   CreateAppOptions,
   Module,
   ModuleNeeds,
   ModuleSetupResult,
+  Provider,
+  ProviderSetupResult,
   RunningApp,
   ServeAppOptions,
 } from "./core/index.ts";

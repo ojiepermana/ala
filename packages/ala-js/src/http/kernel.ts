@@ -8,7 +8,7 @@ import { HttpError, problem } from "./errors.ts";
 import { compileRoutes, match } from "./matcher.ts";
 import type { Handler, Route, RouteContext } from "./routes.ts";
 import type { Logger } from "../logging/index.ts";
-import type { StandardSchemaV1 } from "../support/index.ts";
+import { isPlainObject, type StandardSchemaV1 } from "../support/index.ts";
 
 /** Statuses that cannot carry a JSON body, so a route may not declare them. */
 const BODYLESS = new Set([204, 205, 304]);
@@ -136,12 +136,6 @@ function errorResponse(error: unknown, failure: Failure): Response {
   }
   reportFailure("Request failed.", error, failure);
   return problem(500);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null) return false;
-  const prototype = Object.getPrototypeOf(value) as unknown;
-  return prototype === Object.prototype || prototype === null;
 }
 
 /** The second argument of `createKernel`. */

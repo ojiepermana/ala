@@ -4,6 +4,7 @@
 
 import { createKernel, type HttpApp, type Route, type ScopeOpener } from "../http/index.ts";
 import type { Logger } from "../logging/index.ts";
+import { guardView } from "./guard.ts";
 import type { Module, ModuleSetupResult } from "./module.ts";
 
 /**
@@ -48,26 +49,21 @@ export type CreateAppOptions<Modules extends readonly Module<never>[]> = {
 export interface App extends HttpApp {
   /** Runs the modules' stop hooks in reverse order, then stops `scopes`. Safe to call twice. */
   stop(): Promise<void>;
+  /** The logger the app was given, if any. */
+  readonly logger?: Logger | undefined;
+  /** True when `stop()` records its own failures and closes the logger (a booted app). */
+  readonly ownsLogger?: boolean | undefined;
+  /** The label of the stop step now running, or undefined when none is. */
+  readonly stopStep?: string | undefined;
 }
 
-const UNGUARDED = new Set(["then", "toJSON"]);
+/** Who builds the app, so a missing module key names the right source. Internal. */
+export type AppCaller = "createApp" | "bootApp";
 
-/** A view of `provide` that turns a missing key into a clear boot error while `setup` runs. */
-function guardView(moduleName: string, provide: object) {
-  const copy = Object.freeze({ ...provide });
-  let active = true;
-  const view = new Proxy(copy, {
-    get(target, key, receiver) {
-      if (active && typeof key === "string" && !UNGUARDED.has(key) && !Object.hasOwn(target, key)) {
-        throw new Error(
-          `Module "${moduleName}" needs "${key}", but createApp was given no such key in provide.`,
-        );
-      }
-      return Reflect.get(target, key, receiver) as unknown;
-    },
-  });
-  return { view, release: () => (active = false) };
-}
+const MISSING_SOURCE: Record<AppCaller, string> = {
+  createApp: "createApp was given no such key in provide",
+  bootApp: "bootApp has no such key from provide or a provider",
+};
 
 function isThenable(value: unknown): boolean {
   return (
@@ -81,6 +77,14 @@ function isThenable(value: unknown): boolean {
 export function createApp<const Modules extends readonly Module<never>[]>(
   options: CreateAppOptions<Modules>,
 ): App {
+  return buildApp(options as CreateAppOptions<readonly Module<never>[]>, "createApp");
+}
+
+/** The body of `createApp`. `bootApp` calls it with its own caller label. Internal. */
+export function buildApp(
+  options: CreateAppOptions<readonly Module<never>[]>,
+  caller: AppCaller,
+): App {
   // The needs type is erased here; the guard view checks it again at run time.
   const modules = options.modules as unknown as readonly Module<object>[];
   const provide: object = options.provide ?? {};
@@ -92,9 +96,12 @@ export function createApp<const Modules extends readonly Module<never>[]>(
   }
 
   const routes: Route[] = [];
-  const stops: (() => void | Promise<void>)[] = [];
+  const stops: { label: string; run: () => void | Promise<void> }[] = [];
   for (const module of modules) {
-    const { view, release } = guardView(module.name, provide);
+    const { view, release } = guardView(
+      provide,
+      (key) => `Module "${module.name}" needs "${key}", but ${MISSING_SOURCE[caller]}.`,
+    );
     let result: ModuleSetupResult;
     try {
       result = module.setup(view);
@@ -107,31 +114,38 @@ export function createApp<const Modules extends readonly Module<never>[]>(
       );
     }
     routes.push(...(result.routes ?? []));
-    if (result.stop !== undefined) stops.push(result.stop);
+    if (result.stop !== undefined)
+      stops.push({ label: `module "${module.name}"`, run: result.stop });
   }
 
-  const { scopes } = options;
+  const { scopes, logger } = options;
   const kernel = createKernel(routes, {
     scopes,
     scopeMetadata: options.scopeMetadata,
-    logger: options.logger,
+    logger,
   });
   let stopping: Promise<void> | undefined;
+  let stopStep: string | undefined;
 
   const runStops = async () => {
     const failures: unknown[] = [];
     for (const stop of stops.toReversed()) {
+      stopStep = stop.label;
       try {
-        await stop();
+        await stop.run();
       } catch (error) {
         failures.push(error);
       }
     }
-    try {
-      await scopes?.stop?.();
-    } catch (error) {
-      failures.push(...(error instanceof AggregateError ? error.errors : [error]));
+    if (scopes?.stop !== undefined) {
+      stopStep = "scopes";
+      try {
+        await scopes.stop();
+      } catch (error) {
+        failures.push(...(error instanceof AggregateError ? error.errors : [error]));
+      }
     }
+    stopStep = undefined;
     if (failures.length > 0) {
       throw new AggregateError(failures, `${failures.length} stop hook(s) failed.`);
     }
@@ -139,6 +153,10 @@ export function createApp<const Modules extends readonly Module<never>[]>(
 
   return {
     fetch: (request) => kernel.fetch(request),
+    logger,
+    get stopStep() {
+      return stopStep;
+    },
     stop() {
       stopping ??= runStops();
       return stopping;

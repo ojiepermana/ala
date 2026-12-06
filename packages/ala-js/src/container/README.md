@@ -24,6 +24,7 @@ Exported from the subpath `ala-js/container`:
 - `Scope`: `metadata` (frozen), `get(Token)`, `run(fn)`, `dispose()`.
 - `scopeMetadata()`: the metadata of the scope whose `run` this code is inside, or `undefined`.
 - `scopeMetadataToken`: a scoped token bound in every container; a scoped factory that lists it receives the metadata as a plain argument.
+- `containerProvider(name, build)` (spec 0008): a provider for `bootApp` whose `setup` awaits `build(needs).build()`, adds the built `provide`, returns the built container as `scopes`, and stops it in its `stop`, at its place in the reverse provider order. A `ContainerError` from `build()` fails the boot as `Provider "<name>" failed during setup: ...` with the error as `cause`.
 - `ContainerError` with a `code` (`ContainerErrorCode`), and the types `Token`, `Values`, `SingletonBinding`, `ScopedBinding`, `TransientBinding`, `ContainerBuilder`, `BuiltContainer`.
 
 ```ts
@@ -32,6 +33,13 @@ const built = await createContainer()
   .singleton(Mailer, { needs: [Config], make: (config) => smtpMailer(config), dispose: (m) => m.close() })
   .build();
 const app = createApp({ provide: built.provide, scopes: built, modules: [orders] });
+
+// Or, through bootApp (spec 0008):
+const booted = await bootApp({
+  logger,
+  providers: [containerProvider("wiring", () => createContainer().singleton(Mailer, { make: () => smtpMailer() }))],
+  modules: [orders],
+});
 ```
 
 Rules the signatures do not show:
@@ -45,7 +53,9 @@ Rules the signatures do not show:
 
 ## Dependencies
 
-None. It imports only `node:async_hooks`. `core` and `http` never import this folder (boundary rule 25): `BuiltContainer` satisfies the `ScopeOpener` contract in `http` by shape, and `Token` matches `ScopeToken`.
+- `core`: the `Provider` type only, for `containerProvider` (spec 0008). Both folders are tier 1.
+
+Otherwise it imports only `node:async_hooks`. `core` and `http` never import this folder (boundary rule 25): `BuiltContainer` satisfies the `ScopeOpener` contract in `http` by shape, and `Token` matches `ScopeToken`.
 
 ## Contracts
 
