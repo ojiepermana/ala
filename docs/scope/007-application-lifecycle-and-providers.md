@@ -16,7 +16,7 @@ The boot sequence of an app: providers register services and adapters, boot in d
 - [x] Verify it: `/check verify Application Lifecycle and Providers`
 - [x] Test it: `/test Application Lifecycle and Providers`
 - [x] Review it (fresh model): `/check review Application Lifecycle and Providers`
-- [ ] Document it: `/document Application Lifecycle and Providers`
+- [x] Document it: `/document Application Lifecycle and Providers`
 
 ## Requirements
 
